@@ -30,6 +30,7 @@
 - [Bounded Context Canvas](schemas/bounded-context-canvas.schema.json)
 - [Aggregate Design Canvas](schemas/aggregate-design-canvas.schema.json)
 - [Command API](schemas/command-api.schema.json)
+- [Query API](schemas/query-api.schema.json)
 
 ## 4. Очередь передачи остальных контекстов
 

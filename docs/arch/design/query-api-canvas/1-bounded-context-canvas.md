@@ -2,7 +2,8 @@
 
 > **Ревизия:** 0.1, в проектировании  
 > **Вкладка DMA:** 4. Query API (канонический порядок)  
-> **Источники:** [DMA Query API](../../../../../DMA/src/canvases/QueryApiCanvas.jsx), [EDM template](../../../../../edm-skills/common/query-api.md)
+> **Источники:** [DMA Query API](../../../../../DMA/src/canvases/QueryApiCanvas.jsx), [EDM template](../../../../../edm-skills/common/query-api.md)  
+> **Каноническая JSON Schema:** [query-api.schema.json](../../schemas/query-api.schema.json)
 
 ## 1. Имя
 

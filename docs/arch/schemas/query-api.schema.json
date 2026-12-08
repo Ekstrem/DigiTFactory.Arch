@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitfactory.local/schemas/query-api.schema.json",
+  "title": "Query API Document",
+  "description": "Канонический Query API Document для DMA, HTTP, MCP и миграции. designId/contextName/version обязательны при Start; Consumers, GET Endpoints, Response DTO и MV Sources проверяются доменными инвариантами.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["designId", "contextName", "version"],
+  "properties": {
+    "queryApiId": { "$ref": "#/$defs/uuid" },
+    "designId": { "$ref": "#/$defs/uuid" },
+    "contextName": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "version": {
+      "description": "SemVer контракта или монотонная версия документа",
+      "anyOf": [
+        { "$ref": "#/$defs/semVer" },
+        { "type": "integer", "minimum": 1 }
+      ]
+    },
+    "apiVersion": { "$ref": "#/$defs/semVer" },
+    "status": { "$ref": "#/$defs/canvasStatus" },
+    "endpoints": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/queryEndpointDefinition" }
+    },
+    "responseDtos": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/responseDtoDefinition" }
+    },
+    "consumers": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/consumerDefinition" }
+    },
+    "contentHash": { "$ref": "#/$defs/contentHash" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sourceFields": {
+      "type": "object",
+      "description": "Исходные аннотированные поля legacy, не влияющие на канонический Query API до подтверждения MV Sources",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "semVer": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "canvasStatus": {
+      "type": "string",
+      "enum": ["Draft", "Published", "Deprecated"]
+    },
+    "httpQueryMethod": {
+      "type": "string",
+      "enum": ["GET"]
+    },
+    "queryEndpointDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "uri", "description", "responseDto", "mvSource"],
+      "properties": {
+        "method": { "$ref": "#/$defs/httpQueryMethod" },
+        "uri": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "responseDto": { "type": "string", "minLength": 1 },
+        "mvSource": { "type": "string", "minLength": 1 }
+      }
+    },
+    "responseFieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "sourceColumn": { "type": "string" },
+        "computedExpression": { "type": "string" }
+      }
+    },
+    "responseDtoDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "fields"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "fields": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/responseFieldDefinition" }
+        },
+        "isList": { "type": "boolean", "default": false },
+        "pagination": { "$ref": "#/$defs/paginationDefinition" }
+      }
+    },
+    "paginationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "pageSize", "total", "sort"],
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "pageSize": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "total": { "type": "integer", "minimum": 0 },
+        "sort": { "type": "string", "minLength": 1 }
+      }
+    },
+    "consumerDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["consumer", "endpoints", "purpose"],
+      "properties": {
+        "consumer": { "type": "string", "minLength": 1 },
+        "endpoints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "purpose": { "type": "string", "minLength": 1 }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
