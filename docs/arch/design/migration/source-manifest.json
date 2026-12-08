@@ -1,0 +1,252 @@
+{
+  "manifestVersion": 1,
+  "generatedAt": "2026-12-09",
+  "description": "Машинный source manifest для миграции XDiary и Chat по всем пяти артефактам. Содержит только публичные пути и метаданные, без секретов.",
+  "sources": [
+    {
+      "sourceRef": "Chat/03-ddd/BC-Messages",
+      "repository": "Chat",
+      "path": "03-ddd/BC-Messages",
+      "sourceSha": "9476a3df",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Полный набор; дополнительные 06/07/08 не входят в пять DMA"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Agents",
+      "repository": "Chat",
+      "path": "03-ddd/BC-Agents",
+      "sourceSha": "9476a3df",
+      "sourceFormat": "N01",
+      "sourceKind": "draft",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "draft_with_questions",
+      "notes": "Черновик с открытыми вопросами; designId/status/version в исходнике отсутствуют"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Access-Control",
+      "repository": "Chat",
+      "path": "03-ddd/BC-Access-Control",
+      "sourceSha": "9476a3df",
+      "sourceFormat": "N01",
+      "sourceKind": "draft",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "draft_with_questions",
+      "notes": "Дополнительные §8а–8в и client-paths.md требуют отдельного решения"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Communication",
+      "repository": "Chat",
+      "path": "03-ddd/BC-Communication",
+      "sourceSha": "9476a3df",
+      "sourceFormat": "N01",
+      "sourceKind": "incomplete",
+      "artifacts": ["01"],
+      "migrationAction": "owner_decision_required",
+      "notes": "Только BCC; нельзя считать полным дизайном"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Board",
+      "repository": "Chat",
+      "path": "03-ddd/BC-Board",
+      "sourceSha": "9476a3df",
+      "sourceFormat": "N01",
+      "sourceKind": "tobe",
+      "artifacts": ["01"],
+      "migrationAction": "owner_decision_required",
+      "notes": "TOBE/placeholders; переносить или отложить — решение владельца"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Analytics",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Analytics",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Read-only вариант; Analytics.Events описан только в 02"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-AppleHealthGateway",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-AppleHealthGateway",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "AppleHealthGateway.State только в 02; ProcessedFiles сохранить"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Catalog",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Catalog",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Kind и словари не нормализовать молча"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Client",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Client",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Сохранить задокументированные расхождения канвас ↔ код; throughput/size не измерены"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-DailyMetrics",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-DailyMetrics",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "DailyMetrics.Series только в 02; null и ноль различать по исходной семантике"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-GarminGateway",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-GarminGateway",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "GarminGateway.State только в 02; есть 06-connect-contract.md; секретные значения не читать"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Journal",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Journal",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Основной претендент; расширенная §2.2 и внешние operationId сохранить"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Partners",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Partners",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Сохранить расхождения с кодом/DDL и правила владения внешними id"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Portability",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Portability",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Portability.Document только в 02; плоские Headers/Rows не типизировать молча"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Privacy",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-Privacy",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Открыта принадлежность ClientId; часть операций во внешнем api-index"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-SomaticSeries",
+      "repository": "XDiary",
+      "path": "03-ddd/BC-SomaticSeries",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N01",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "SomaticSeries.Slice только в 02; идемпотентность пакетного импорта по t вопрос"
+    },
+    {
+      "sourceRef": "XDiary/6-msa/BC-Journal/Docs/Discovery",
+      "repository": "XDiary",
+      "path": "6-msa/BC-Journal/Docs/Discovery",
+      "sourceSha": "40be3956",
+      "sourceFormat": "N1",
+      "sourceKind": "conflict",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "owner_decision_required",
+      "notes": "Конкурирующая копия Journal; 02–05 различаются; не переносить как независимый дизайн без решения владельца"
+    },
+    {
+      "sourceRef": "Chat.Go/Docs/Discovery",
+      "repository": "Chat.Go",
+      "path": "Docs/Discovery",
+      "sourceSha": "cbd12426",
+      "sourceFormat": "N1",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Канонические имена; enum-таблицы маппируются в schema; designId генерируется детерминированно"
+    },
+    {
+      "sourceRef": "DigiTFactory.BoundedContextCanvas/Docs/Discovery",
+      "repository": "DigiTFactory.BoundedContextCanvas",
+      "path": "Docs/Discovery",
+      "sourceSha": "3a6f349a",
+      "sourceFormat": "N1",
+      "sourceKind": "active",
+      "artifacts": ["01", "02", "03", "04", "05"],
+      "migrationAction": "import",
+      "notes": "Самоописание BCC; designId/status/version/contentHash сохранить"
+    }
+  ],
+  "excluded": [
+    {
+      "sourceRef": "Chat/03-ddd/_legacy/customer-support-discovery",
+      "reason": "Явный legacy, не ТЗ"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Registry",
+      "reason": "Superseded, заменён на Agents"
+    },
+    {
+      "sourceRef": "Chat.Rust/.tools/tmp",
+      "reason": "Generated smoke/fixtures"
+    },
+    {
+      "sourceRef": "edm-skills/output",
+      "reason": "Generated output, не миграционные данные"
+    },
+    {
+      "sourceRef": "DMA/src/lib/demo-data.js",
+      "reason": "Демонстрационный support-chat, не подтверждённый действующий дизайн"
+    },
+    {
+      "sourceRef": "XDiary/.tmp-* и .wt/**",
+      "reason": "Временные worktree/копии, не независимые источники"
+    },
+    {
+      "sourceRef": "_backup, target, bin, obj и generated/vendor",
+      "reason": "Архивные и generated/vendor-каталоги"
+    }
+  ],
+  "requiredOwnerDecisions": [
+    "Авторитетность 03-ddd/BC-Journal против 6-msa/BC-Journal",
+    "Перенос или отложение Chat/03-ddd/BC-Board и BC-Communication",
+    "Публикационная готовность drafts Agents/Access-Control",
+    "Судьба дополнительных 06+ контрактов и client-paths/connect-contract"
+  ]
+}
