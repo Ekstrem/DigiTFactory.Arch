@@ -45,6 +45,8 @@
 | Наблюдаемость | ADR-014, ADR-037 | [ADR-014](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-014.md), [ADR-037](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-037.md) | ADR-037 также принят по содержимому при пути `proposed/`; статус папки не используется как источник истины. |
 
 Полный внешний реестр: [XDiary ADL](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md).
+Приоритизированная очередь переноса инфраструктуры, развёртывания и Gravitee —
+[platform-adr-backlog](../platform-adr-backlog.md).
 В `GitHub/Chat` отдельный ADL не найден; действующие предметные источники — его `03-ddd` канвасы.
 
 ## 3. Категории ожидаемых решений фабрики
