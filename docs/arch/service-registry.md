@@ -20,6 +20,7 @@
 - **Публичная форма:** `DMA / MCP → Gravitee → BCC Service (Rust)`.
 - **API prefix:** `/api/v1/bounded-contexts`.
 - **Identity:** `designId = aggregateId`; реестр — `GET /api/v1/bounded-contexts`.
+- **JSON Schema:** [bounded-context-canvas.schema.json](schemas/bounded-context-canvas.schema.json).
 - **OpenAPI:** генерируется из кода в Git и импортируется в Gravitee, не редактируется вручную в APIM.
 - **Base URL / health / secrets / среда:** назначает @DO в DO-002; в реестре появятся только фактические значения после deploy.
 - **Прямой доступ мимо Gravitee:** запрещён.
