@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitfactory.local/schemas/aggregate-design-canvas.schema.json",
+  "title": "Aggregate Design Canvas Document",
+  "description": "Канонический документ Aggregate Design для DMA, HTTP, MCP и миграции. designId/aggregateKey/name/createdWhen обязательны при Start; полнота Publish проверяется доменными инвариантами.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["designId", "aggregateKey", "name", "createdWhen"],
+  "properties": {
+    "aggregateDesignId": { "$ref": "#/$defs/uuid" },
+    "designId": { "$ref": "#/$defs/uuid" },
+    "aggregateKey": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "createdWhen": { "type": "string", "minLength": 1 },
+    "endsWhen": { "type": "string" },
+    "description": { "type": "string" },
+    "status": { "$ref": "#/$defs/canvasStatus" },
+    "version": { "type": "integer", "minimum": 1 },
+    "valueObjects": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/valueObjectDefinition" }
+    },
+    "transitions": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/transitionDefinition" }
+    },
+    "invariants": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/invariantDefinition" }
+    },
+    "policies": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/policyDefinition" }
+    },
+    "commands": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/commandDefinition" }
+    },
+    "events": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/eventDefinition" }
+    },
+    "tps": { "type": "string" },
+    "concurrency": { "type": "string" },
+    "onePerClient": { "type": ["boolean", "null"] },
+    "eventsPerLife": { "type": "string" },
+    "lifetime": { "type": "string" },
+    "snapshots": { "type": "string" },
+    "contentHash": { "$ref": "#/$defs/contentHash" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sourceFields": {
+      "type": "object",
+      "description": "Исходные неразобранные поля legacy, включая props/inputVo/changedVo, не влияющие на каноническую модель до подтверждения",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "canvasStatus": {
+      "type": "string",
+      "enum": ["Draft", "Published", "Deprecated"]
+    },
+    "domainOperationResult": {
+      "type": "string",
+      "enum": ["Success", "WithWarnings", "Exception"]
+    },
+    "attributeDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required", "cardinality"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "cardinality": { "type": "string", "minLength": 1 }
+      }
+    },
+    "valueObjectDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "isRoot"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "isRoot": { "type": "boolean", "default": false },
+        "attributes": {
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/attributeDefinition" }
+        },
+        "sourceProps": { "type": "string" }
+      }
+    },
+    "transitionDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "command", "to"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 }
+      }
+    },
+    "invariantDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "validator": { "type": "string" },
+        "domainResult": { "$ref": "#/$defs/domainOperationResult" }
+      }
+    },
+    "policyDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["condition", "action"],
+      "properties": {
+        "condition": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "sourceText": { "type": "string" }
+      }
+    },
+    "commandDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "inputVo", "description"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "inputVo": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "initialState": { "type": "string" }
+      }
+    },
+    "eventDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "changedVo", "when"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "changedVo": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "when": { "type": "string", "minLength": 1 }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

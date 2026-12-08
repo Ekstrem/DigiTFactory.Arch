@@ -2,7 +2,8 @@
 
 > **Ревизия:** 0.1, в проектировании  
 > **Вкладка DMA:** 2. Aggregate Design  
-> **Источники:** [DMA Aggregate Canvas](../../../../../DMA/src/canvases/AggregateCanvas.jsx), [EDM template](../../../../../edm-skills/common/aggregate-design-canvas.md), [BCC 0.2](../bounded-context-canvas/1-bounded-context-canvas.md)
+> **Источники:** [DMA Aggregate Canvas](../../../../../DMA/src/canvases/AggregateCanvas.jsx), [EDM template](../../../../../edm-skills/common/aggregate-design-canvas.md), [BCC 0.2](../bounded-context-canvas/1-bounded-context-canvas.md)  
+> **Каноническая JSON Schema:** [aggregate-design-canvas.schema.json](../../schemas/aggregate-design-canvas.schema.json)
 
 ## 1. Имя
 
