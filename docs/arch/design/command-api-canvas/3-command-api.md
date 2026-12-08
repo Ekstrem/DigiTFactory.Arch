@@ -1,0 +1,172 @@
+# Command API: CommandApiCanvas — контракт BE ↔ FE
+
+> **Ревизия:** 0.1, в проектировании  
+> **Источники:** [Aggregate Design 0.1](2-aggregate-design-canvas.md), [DMA form](../../../../../DMA/src/canvases/CommandApiCanvas.jsx), [DMA schema](../../../../../DMA/src/lib/schema.js)  
+> **Отличие:** это authoring API для Command API-документов, а не `endpoints[]` производимого домена
+
+## 1. Общие правила
+
+- Префикс: `/api/v1/command-apis`.
+- Authoring-изменения — только `POST`; полный документ сохраняется атомарно.
+- `designId + apiVersion` уникально через command-side atomic registration.
+- `commandApiId` — отдельный идентификатор документа, не доменный AggregateId.
+- `expectedVersion` обязателен после Start; конфликт → **409**.
+- `X-Correlation-Id: UUID` необязателен; сервер генерирует при отсутствии. Exact retry не
+  дублирует событие; token + другой payload → **409**.
+- `401/403`, `400`, `404`, `409`, `5xx` сохраняют смысл через Gravitee.
+- Frontend и MCP используют одни прикладные операции и один `CommandApiDocument`.
+
+## 2. Authoring-команды
+
+| # | Метод и URI | Операция | Request | Успех |
+|---:|---|---|---|---|
+| 1 | `POST /api/v1/command-apis` | `StartCommandApi` | `StartCommandApiRequest` | 200 + Draft v1 |
+| 2 | `POST /api/v1/command-apis/{id}/draft` | `SaveCommandApiDraft` | `SaveCommandApiDraftRequest` | 200 или no-op 200 |
+| 3 | `POST /api/v1/command-apis/{id}/publish` | `PublishCommandApi` | `VersionRequest` | 200 + Published |
+| 4 | `POST /api/v1/command-apis/{id}/revise` | `ReviseCommandApi` | `VersionRequest` | 200 + Draft |
+| 5 | `POST /api/v1/command-apis/{id}/deprecate` | `DeprecateCommandApi` | `DeprecateRequest` | 200 + Deprecated |
+
+`{id} = commandApiId`. Deprecated терминален; новая major API создаётся отдельным документом.
+
+## 3. Request DTO
+
+### StartCommandApiRequest
+
+```json
+{
+  "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
+  "contextName": "Chat",
+  "version": "1.0.0",
+  "endpoints": [
+    {
+      "method": "POST",
+      "uri": "/api/v1/chat",
+      "command": "SubscriberRequestQuestion",
+      "requestDto": "SubscriberRequestQuestionRequest",
+      "state": "New"
+    }
+  ],
+  "busEvents": [],
+  "requestDtos": [],
+  "responseDto": {
+    "aggregateId": "Guid",
+    "version": "long",
+    "result": "Success | Exception | WithWarnings",
+    "reasons": "string[]",
+    "isSuccess": true
+  }
+}
+```
+
+`designId`, `contextName`, `version` обязательны. Неполный Draft допускает пустые коллекции,
+но неизвестные HTTP methods, типы и default substitutions запрещены.
+
+### SaveCommandApiDraftRequest
+
+Все поля документа, кроме `designId` и `commandApiId`, плюс:
+
+```json
+{ "expectedVersion": 3 }
+```
+
+`apiVersion` не меняется через Draft. Для новой major создаётся отдельный документ.
+
+### VersionRequest / DeprecateRequest
+
+```json
+{ "expectedVersion": 3 }
+```
+
+```json
+{
+  "expectedVersion": 3,
+  "reason": "Заменено версией 2.0.0; deprecation-окно до 2027-01-31"
+}
+```
+
+`reason` и deprecation policy сохраняются в доменном состоянии и событии.
+
+## 4. Маппинг `initCmd()` ↔ API
+
+| Состояние DMA | API/домен | Правило |
+|---|---|---|
+| `contextName` | `contextName` | Согласуется с BCC, не выдумывается |
+| `version` | `apiVersion` | SemVer; связано с версией сервиса и deprecation-окном |
+| `endpoints[].method` | `endpoints[].method` | Только POST; PUT/DELETE → 400 |
+| `endpoints[].uri` | `endpoints[].uri` | `POST /api/v{major}/{context}[/{id}/{action}]` |
+| `endpoints[].command` | `endpoints[].command` | Объявленная Handled Command |
+| `endpoints[].requestDto` | `endpoints[].requestDto` | Существующий RequestDtoDefinition |
+| `endpoints[].state` | `endpoints[].initialState` | Состояние из state machine агрегата |
+| `busEvents[].event` | `busEvents[].event` | Внешнее событие, не HTTP endpoint |
+| `busEvents[].command` | `busEvents[].command` | Объявленная Handled Command |
+| `busEvents[].source` | `busEvents[].source` | Источник события, не секретный endpoint |
+| `requestDtos[].name` | `requestDtos[].name` | Уникальное имя DTO в документе |
+| `requestDtos[].fields` | `requestDtos[].fields[]` | Структурированные `name,type,required,source,voCorrelation` |
+| `requestDtos[].voCorrelation` | `requestDtos[].fields[].voCorrelation` | Корреляция с VO или metadata/auth |
+| `responseDto` | `responseDto` | Единый Operation Response всех доменных команд |
+
+Legacy `fields` как JSON-like строка сохраняется в `sourceFields` до подтверждения типов;
+не подменяется автоматически подтверждёнными `FieldDefinition[]`.
+
+Обязательные свойства Response DTO: `aggregateId`, `version`, `result`, `reasons`, `isSuccess`.
+`result` = `Success | WithWarnings | Exception`; `reasons` массив, а не `null` по умолчанию.
+
+## 5. Response DTO
+
+```json
+{
+  "commandApiId": "3f4b1c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
+  "apiVersion": "1.0.0",
+  "version": 4,
+  "status": "Draft",
+  "result": "Success",
+  "reasons": [],
+  "isSuccess": true
+}
+```
+
+- No-op → 200 с прежней версией/status, новых authoring events/history нет.
+- `WithWarnings` → 200 с причинами; `Exception` → 400.
+- Duplicate `designId + apiVersion`, ExpectedVersion или correlation conflict → 409.
+- Отсутствие документа → 404; durable/infrastructure failure → 5xx с correlation.
+
+## 6. Authoring events
+
+| Операция | Authoring event | Payload |
+|---|---|---|
+| Start | `CommandApiStarted` | Полный канонический документ |
+| Save changed | `CommandApiDraftSaved` | Полный канонический документ |
+| Publish | `CommandApiPublished` | Полный документ + Publication |
+| Revise | `CommandApiRevised` | Полный документ |
+| Deprecate | `CommandApiDeprecated` | Полный документ + Reason |
+
+Created Events производимых доменных агрегатов (`busEvents` и события Aggregate Design)
+остаются данными документа и не смешиваются с этими authoring-событиями.
+
+## 7. Обязательная работа backend
+
+1. Реализовать пять authoring-команд, DTO и OpenAPI из одних routes.
+2. Разрешить только POST в `endpoints[]`; валидировать Handled Command/InitialState/DTO/codes.
+3. Обеспечить атомарную уникальность `designId + apiVersion`, ExpectedVersion и correlation.
+4. Сохранять полный документ и детерминированный ContentHash в authoring events.
+5. Не заменять неизвестные enum/types/URI/fields defaults и не путать authoring/доменные events.
+
+## 8. Обязательная работа frontend после готовности сервиса
+
+1. `contextName/version` связаны с общим `designId`; для новой major создаётся новый документ.
+2. Методы формы ограничены POST; `PUT/DELETE` не предлагаются как канон.
+3. Каждая Handled Command отображается в endpoint, bus event или явное «без маршрута» с причиной.
+4. Повторный Save идёт в `/draft`; `_apiVersion` обновляется из каждого response.
+5. Сохранять все `fields/voCorrelation` без превращения JSON-like в непроверенные defaults.
+6. Base URL только от Gravitee; OpenAPI не копируется вручную в отдельную frontend-схему.
+
+## 9. Совместные проверки приёмки
+
+- Start → Save → Load сохраняет все поля `initCmd`, включая bus events и correlations.
+- PUT/DELETE в endpoint → 400; POST с несуществующей Handled Command/InitialState → 400.
+- Duplicate `designId + apiVersion` → 409; новая major создаётся отдельным документом.
+- Повторный Save обновляет тот же `commandApiId`; no-op не меняет версию/history.
+- Stale version → 409; durable failure → 5xx без committed projection.
+- Все authoring events имеют full document; incremental и clean Rebuild совпадают.
+- `sub`, correlation и коды ошибок сохраняются через Gravitee; прямой обход запрещён.
