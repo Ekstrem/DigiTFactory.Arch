@@ -37,6 +37,9 @@ originalId?, originalHash, migrationRunId
 - Если существует подтверждённый `designId`, он сохраняется.
 - Иначе используется детерминированный UUID v5:
   `uuid_v5(DTF_DMA_DESIGN_V1, "<sourceRoot>/<contextKey>")`.
+- **Подтверждённый namespace `DTF_DMA_DESIGN_V1`:** `d1f7a2e4-9c3b-4f56-8a2d-6e1c0b7a5f90`.
+  Алгоритм — UUID v5 (SHA-1), **не** `uuid.NAMESPACE_URL`. Значения и алгоритм проверки
+  зафиксированы в [identity-map.json](identity-map.json).
 - `sourceRoot`: `Chat/03-ddd`, `XDiary/03-ddd`, `Chat.Go`, `DigiTFactory.BoundedContextCanvas`.
 - `contextKey`: стабильное имя контекста из BCC (`BC-Messages`, `BC-Journal`, …).
 - `6-msa/BC-Journal` получает `sourceKind=conflict` и **не сливается** с `03-ddd/BC-Journal`.
