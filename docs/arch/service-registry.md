@@ -25,7 +25,7 @@
 - **Base URL / health / secrets / среда:** назначает @DO в DO-002; в реестре появятся только фактические значения после deploy.
 - **Прямой доступ мимо Gravitee:** запрещён.
 
-## 3. Канонические JSON Schema
+## 3. [Канонические JSON Schema](schemas/README.md)
 
 - [Bounded Context Canvas](schemas/bounded-context-canvas.schema.json)
 - [Aggregate Design Canvas](schemas/aggregate-design-canvas.schema.json)

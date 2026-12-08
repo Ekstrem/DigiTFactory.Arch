@@ -1,0 +1,39 @@
+{
+  "queryApiId": "3f4b1c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
+  "contextName": "Chat",
+  "version": "1.0.0",
+  "status": "Published",
+  "endpoints": [
+    {
+      "method": "GET",
+      "uri": "/api/v1/chat/{id}",
+      "description": "Детали сессии",
+      "responseDto": "ChatDetailResponse",
+      "mvSource": "chat_sessions"
+    },
+    {
+      "method": "GET",
+      "uri": "/api/v1/chat?status=active&operator=unassigned",
+      "description": "Очередь необработанных обращений",
+      "responseDto": "ChatQueueResponse",
+      "mvSource": "chat_queue"
+    }
+  ],
+  "responseDtos": [
+    {
+      "name": "ChatQueueResponse",
+      "isList": true,
+      "fields": [
+        { "name": "id", "type": "Guid", "sourceColumn": "chat_queue.id" },
+        { "name": "subscriberLogin", "type": "string", "sourceColumn": "chat_queue.subscriber_login" },
+        { "name": "waitingSince", "type": "DateTimeOffset", "sourceColumn": "chat_queue.created_at" }
+      ],
+      "pagination": { "page": 1, "pageSize": 20, "total": 137, "sort": "created_at ASC" }
+    }
+  ],
+  "consumers": [
+    { "consumer": "UI оператора", "endpoints": ["GET /api/v1/chat?status=active&operator=unassigned"], "purpose": "Очередь обращений" },
+    { "consumer": "UI абонента", "endpoints": ["GET /api/v1/chat/{id}"], "purpose": "Просмотр своей сессии" }
+  ]
+}

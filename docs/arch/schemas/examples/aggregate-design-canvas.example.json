@@ -1,0 +1,52 @@
+{
+  "aggregateDesignId": "3f4b1c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
+  "aggregateKey": "chat",
+  "name": "Chat",
+  "createdWhen": "Абонент задаёт вопрос",
+  "endsWhen": "Сессия закрыта по триггеру",
+  "description": "Одна сессия чата поддержки с согласованностью абонент, бот и оператор",
+  "status": "Draft",
+  "version": 1,
+  "valueObjects": [
+    {
+      "name": "ChatRoot",
+      "isRoot": true,
+      "attributes": [
+        { "name": "userId", "type": "Guid", "required": true, "cardinality": "1" },
+        { "name": "sessionId", "type": "int", "required": true, "cardinality": "1" }
+      ]
+    },
+    {
+      "name": "ChatMessage",
+      "isRoot": false,
+      "sourceProps": "Type, Text, Platform, Application, ContentId"
+    }
+  ],
+  "transitions": [
+    { "from": "New", "command": "SubscriberRequestQuestion", "to": "Active" },
+    { "from": "Active", "command": "OperatorDequeueRequest", "to": "InProgress" },
+    { "from": "InProgress", "command": "SessionEndingByTrigger", "to": "Closed" }
+  ],
+  "invariants": [
+    { "text": "IsNewSubscriberRequest", "validator": "IsNewSubscriberRequestValidator", "domainResult": "Exception" },
+    { "text": "IsNotAlreadyDequeued", "validator": "IsNotAlreadyDequeuedValidator", "domainResult": "Exception" }
+  ],
+  "policies": [
+    { "condition": "Оператор не отвечает 5 минут", "action": "Вернуть обращение в очередь" }
+  ],
+  "commands": [
+    { "name": "SubscriberRequestQuestion", "inputVo": ["ChatRoot", "ChatMessage"], "description": "Абонент задал вопрос", "initialState": "New" },
+    { "name": "OperatorDequeueRequest", "inputVo": ["ChatActor"], "description": "Оператор взял обращение", "initialState": "Active" }
+  ],
+  "events": [
+    { "name": "ChatSessionCreated", "changedVo": ["ChatRoot", "ChatMessage"], "when": "После SubscriberRequestQuestion" },
+    { "name": "RequestDequeued", "changedVo": ["ChatActor"], "when": "После OperatorDequeueRequest" }
+  ],
+  "tps": "40–3000+ tps",
+  "concurrency": "Низкая на агрегат",
+  "onePerClient": true,
+  "eventsPerLife": "3–30",
+  "lifetime": "Минуты–часы",
+  "snapshots": "Нет"
+}
