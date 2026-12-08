@@ -1,6 +1,6 @@
 # Command API: BoundedContextCanvas — контракт BE ↔ FE
 
-> **Ревизия:** 0.3, в проектировании (AR-002)  
+> **Ревизия:** 0.4, в проектировании (AR-002)  
 > **Источники:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/3-command-api.md), [DMA form](../../../../../DMA/src/canvases/BoundedContextCanvas.jsx), [DMA API client](../../../../../DMA/src/lib/bc-api.js), [ApiPanel](../../../../../DMA/src/components/ApiPanel.jsx)  
 > **Назначение:** единый контракт для backend @MRD и frontend-задачи DMA, без sectional-копий
 
@@ -19,6 +19,26 @@
 - `401/403` — периметр; `400` — malformed input/инвариант; `404` — агрегат не найден;
   `409` — ExpectedVersion/correlation/storage concurrency; `5xx` — durable/infrastructure error
   с correlation. Gateway не подменяет смысл кодов.
+
+## 1.1. Топология DMA ↔ Gravitee ↔ сервис
+
+**Решение владельца 2026-12-08:** интерфейс DMA сейчас не менять; интеграция выполняется
+после появления сервисов и **только через Gravitee, не напрямую**.
+
+```text
+DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service (Rust)
+```
+
+- Публичный Base URL и маршруты назначает @DO отдельной deployment-конфигурацией;
+  `localhost:5000` допустим только как local dev baseline, не как production-контракт.
+- Внешние пути остаются `/api/v1/bounded-contexts...`; внутренний адрес сервиса в DMA не зашивается.
+- OpenAPI поставляется из кода в Git → импортируется в Gravitee. Gravitee не является местом
+  ручного авторинга спецификации и не создаёт второй источник DTO.
+- JWT/`sub`, `X-Correlation-Id`, тела `401/400/409/5xx` проходят без смысловой подмены;
+  сервис продолжает собственную авторизацию.
+- Публичный `/health` и его маршрутизация фиксируются @DO; бизнес-запрос списка не используется
+  как health check.
+- Прямой доступ DMA к сервису мимо Gravitee в acceptance не разрешён.
 
 ## 2. Команды
 
@@ -146,7 +166,10 @@
 5. Не использовать старые sectional routes, C# fallback-и, `technicalName/ownerTeam`,
    `targetContextId=000…` или `total=rows.Count` текущей страницы.
 
-## 7. Обязательная работа frontend DMA (отдельная задача владельца)
+## 7. Обязательная работа frontend DMA (после появления сервиса, отдельная задача владельца)
+
+До готовности BCC Service и Gravitee интерфейс DMA не меняется (FE-001 в паузе).
+После готовности:
 
 1. **`bc-api.js`:** заменить orchestration из восьми sectional вызовов на Start/Save/Publish/
    Revise/Deprecate; сохранять `_apiId`, `_apiVersion`, `_designId`; повторный Save идёт в `/draft`,
@@ -159,6 +182,8 @@
 4. **`App.jsx`:** хранить общий `designId` пяти артефактов; канонический порядок вкладок —
    Query API №4, MV №5; экспорт и серверный Markdown не создают второй канон.
 5. Не редактировать независимую схему frontend: типы генерируются/сверяются с OpenAPI backend.
+6. `bc-api.js` обращается только к публичному Base URL Gravitee, назначенному @DO;
+   прямых обращений к внутреннему BCC Service нет.
 
 ## 8. Совместные BE+FE проверки приёмки
 
@@ -173,6 +198,9 @@
 | Старый список | `name/status` отображаются корректно; total = полное filtered count |
 | Retry с тем же token/payload | Тот же результат, второго события нет |
 | Token + другой payload | 409 |
+| DMA мимо Gravitee | Прямой внутренний адрес сервиса не используется и недоступен для acceptance |
+| Gravitee → сервис | `sub`, correlation и `401/400/409/5xx` сохраняют смысл; нет подмены 5xx на безразличный 502 |
+| Gravitee недоступен | Срабатывает probe/alert и проверенный runbook; отсутствие пробы = UNKNOWN, не OK |
 | OpenAPI/frontend drift | Красный гейт до приёмки |
 
 Этот документ является общим входом для backend MRD-001 и отдельной frontend-задачи DMA.
