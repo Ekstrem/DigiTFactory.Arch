@@ -1,0 +1,49 @@
+# Реестр микросервисов фабрики — поставка и готовность
+
+- **Версия:** 0.1, 2026-12-08
+- **Владелец:** @AR
+- **Назначение:** фактический реестр дизайна, разработки, deployment, миграций и FE-перехода
+- **Правило:** наличие строки не означает готовность; статус подтверждается ссылками и фактическими проверками
+
+## 1. Текущий реестр
+
+| Контекст / сервис | Design | Разработка @MRD | Deployment @DO / Gravitee | Миграции | FE-переход |
+|---|---|---|---|---|---|
+| **BoundedContextCanvas** | **Готов пакет 1–5** + BE↔FE/test: [1](design/bounded-context-canvas/1-bounded-context-canvas.md), [2](design/bounded-context-canvas/2-aggregate-design-canvas.md), [3](design/bounded-context-canvas/3-command-api.md), [4](design/bounded-context-canvas/4-query-api.md), [5](design/bounded-context-canvas/5-materialized-views.md) | [MRD-001](../../5-backlog/mrd/MRD-001.md) — Rust BCC, план принят @AR D1–D9 | [DO-002](../../5-backlog/devops/DO-002.md) — ToDo, OpenAPI Git→APIM | [MRD-002](../../5-backlog/mrd/MRD-002.md) — ToDo, XDiary/Chat | [FE-001](../../5-backlog/fe/FE-001.md) — В паузе до BCC+Gravitee |
+| **AggregateDesignCanvas** | Только [BCC 0.1](design/aggregate-design-canvas/1-bounded-context-canvas.md); 2–5 не готовы | Не назначено; после полного Discovery | Не назначено | Не назначено | Не назначено |
+| **CommandApiCanvas** | Есть только DMA/EDM-анализ; контекстный пакет не начат | Не назначено | Не назначено | Не назначено | Не назначено |
+| **QueryApiCanvas** | Есть только DMA/EDM-анализ; контекстный пакет не начат | Не назначено | Не назначено | Не назначено | Не назначено |
+| **MaterializedViews** | Есть только DMA/EDM-анализ; контекстный пакет не начат | Не назначено | Не назначено | Не назначено | Не назначено |
+
+## 2. BCC — маршрут и публичный контракт
+
+- **Публичная форма:** `DMA / MCP → Gravitee → BCC Service (Rust)`.
+- **API prefix:** `/api/v1/bounded-contexts`.
+- **Identity:** `designId = aggregateId`; реестр — `GET /api/v1/bounded-contexts`.
+- **OpenAPI:** генерируется из кода в Git и импортируется в Gravitee, не редактируется вручную в APIM.
+- **Base URL / health / secrets / среда:** назначает @DO в DO-002; в реестре появятся только фактические значения после deploy.
+- **Прямой доступ мимо Gravitee:** запрещён.
+
+## 3. Очередь передачи остальных контекстов
+
+| Порядок | Контекст | Условие передачи @MRD | Последующие условия |
+|---:|---|---|---|
+| 1 | AggregateDesignCanvas | Полный Discovery 1–5 + test acceptance | Задача разработки, deployment/Gravitee, миграции `02-*`, FE |
+| 2 | CommandApiCanvas | Полный Discovery 1–5 + связи с Aggregate/MV/Query | То же |
+| 3 | QueryApiCanvas | Полный Discovery 1–5 + Response DTO из MV | То же |
+| 4 | MaterializedViews | Полный Discovery 1–5 + projection/rebuild contracts | То же |
+
+Порядок итераций не является догмой о числе физических deployment-единиц: фактические
+границы сервисов фиксируются в их Discovery и реестре.
+
+## 4. DoD владельца
+
+- [ ] Все пять контекстов имеют полный и согласованный Discovery 1–5.
+- [ ] Сервисы реализованы на Rust и имеют фактические ссылки на репозитории/SHA.
+- [ ] Реестр доступен через Gravitee; OpenAPI/маршруты/health/JWT/errors/probes проверены.
+- [ ] XDiary и Chat мигрированы с отчётами, идемпотентностью и rollback; исходники не изменены.
+- [ ] Нет вторых источников правды: frontend/MCP/петли используют одни контракты.
+- [ ] FE-переход выполнен; roundtrip и test coverage matrix зелёные.
+- [ ] Для каждого сервиса указаны deployment environment, Base URL, image digest и доказательства.
+
+После каждой итерации эта таблица обновляется фактическими ссылками, а не декларациями.
