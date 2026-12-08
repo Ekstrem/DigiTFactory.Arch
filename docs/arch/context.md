@@ -2,7 +2,7 @@
 
 - **Дата:** 2026-12-08
 - **Статус:** архитектурная карта AR-001, **не ADR**
-- **Источники:** [factory-brief](factory-brief.md), [inventory](inventory.md), [ADL](ADL/README.md)
+- **Источники:** [factory-brief](factory-brief.md), [manifest](manifest.md), [inventory](inventory.md), [ADL](ADL/README.md)
 
 > Карта разделяет фактическое текущее состояние и целевой контур владельца. Пунктирные
 > связи Вех 2–3 — требуемые направления, а не уже выбранные runtime-зависимости.
