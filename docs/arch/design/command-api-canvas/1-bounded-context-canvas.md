@@ -2,7 +2,8 @@
 
 > **Ревизия:** 0.1, в проектировании  
 > **Вкладка DMA:** 3. Command API  
-> **Источники:** [DMA Command API](../../../../../DMA/src/canvases/CommandApiCanvas.jsx), [EDM template](../../../../../edm-skills/common/command-api.md), [AggregateDesign 0.1](../aggregate-design-canvas/2-aggregate-design-canvas.md)
+> **Источники:** [DMA Command API](../../../../../DMA/src/canvases/CommandApiCanvas.jsx), [EDM template](../../../../../edm-skills/common/command-api.md), [AggregateDesign 0.1](../aggregate-design-canvas/2-aggregate-design-canvas.md)  
+> **Каноническая JSON Schema:** [command-api.schema.json](../../schemas/command-api.schema.json)
 
 ## 1. Имя
 

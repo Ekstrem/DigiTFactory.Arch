@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitfactory.local/schemas/command-api.schema.json",
+  "title": "Command API Document",
+  "description": "Канонический Command API Document для DMA, HTTP, MCP и миграции. designId/contextName/version обязательны при Start; команды, DTO, события и correlations проверяются доменными инвариантами.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["designId", "contextName", "version"],
+  "properties": {
+    "commandApiId": { "$ref": "#/$defs/uuid" },
+    "designId": { "$ref": "#/$defs/uuid" },
+    "contextName": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "version": {
+      "description": "SemVer контракта или монотонная версия документа",
+      "anyOf": [
+        { "$ref": "#/$defs/semVer" },
+        { "type": "integer", "minimum": 1 }
+      ]
+    },
+    "apiVersion": { "$ref": "#/$defs/semVer" },
+    "status": { "$ref": "#/$defs/canvasStatus" },
+    "endpoints": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/endpointDefinition" }
+    },
+    "busEvents": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/busEventDefinition" }
+    },
+    "requestDtos": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/requestDtoDefinition" }
+    },
+    "responseDto": { "$ref": "#/$defs/operationResponseDefinition" },
+    "contentHash": { "$ref": "#/$defs/contentHash" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sourceFields": {
+      "type": "object",
+      "description": "Исходные неразобранные JSON-like поля и аннотации, не влияющие на канонический контракт до подтверждения",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "semVer": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "canvasStatus": {
+      "type": "string",
+      "enum": ["Draft", "Published", "Deprecated"]
+    },
+    "httpCommandMethod": {
+      "type": "string",
+      "enum": ["POST"]
+    },
+    "domainOperationResult": {
+      "type": "string",
+      "enum": ["Success", "WithWarnings", "Exception"]
+    },
+    "endpointDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "uri", "command", "requestDto", "state"],
+      "properties": {
+        "method": { "$ref": "#/$defs/httpCommandMethod" },
+        "uri": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "requestDto": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "minLength": 1 }
+      }
+    },
+    "busEventDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "command", "source"],
+      "properties": {
+        "event": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    },
+    "fieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required", "source", "voCorrelation"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "source": { "type": "string", "minLength": 1 },
+        "voCorrelation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "requestDtoDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "fields"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "fields": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldDefinition" }
+        },
+        "sourceFields": { "type": "string" }
+      }
+    },
+    "operationResponseDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aggregateId", "version", "result", "reasons", "isSuccess"],
+      "properties": {
+        "aggregateId": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "result": { "$ref": "#/$defs/domainOperationResult" },
+        "reasons": { "type": "string", "minLength": 1 },
+        "isSuccess": { "type": "boolean" }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
