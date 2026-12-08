@@ -1,0 +1,166 @@
+{
+  "identityMapVersion": 1,
+  "namespace": "d1f7a2e4-9c3b-4f56-8a2d-6e1c0b7a5f90",
+  "algorithm": "UUIDv5(SHA-1, namespace, sourceRef)",
+  "designIdPolicy": "preserve_if_present_else_uuid_v5",
+  "apiVersionPolicy": {
+    "version": "1.0.0",
+    "generatedIfMissing": true
+  },
+  "identities": [
+    {
+      "sourceRef": "Chat/03-ddd/BC-Messages",
+      "designId": "55bfdaf2-f40d-533b-85f6-610c07d60648",
+      "aggregateKey": "messages",
+      "commandApiId": "afe0652b-d17e-597b-9374-b27d5b325d40",
+      "queryApiId": "e2563614-8b6e-5e77-8e9a-43dc4a6d69da",
+      "materializedViewId": "e85990ec-ee54-512b-ba17-8f6d79f9c1ab"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Agents",
+      "designId": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
+      "aggregateKey": "agents",
+      "commandApiId": "0d9a20b1-0952-557b-a2dd-c46046cc5d59",
+      "queryApiId": "9361faf2-b72c-59d6-a70a-48e17187efe0",
+      "materializedViewId": "aabbf745-ed5e-552a-9f1d-a138c237e9cb"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Access-Control",
+      "designId": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
+      "aggregateKey": "access-control",
+      "commandApiId": "c7aa8cd4-fb66-5ef7-a048-54e8de4623c2",
+      "queryApiId": "393d7ddd-bdd6-5fa5-b167-ff03f1d7dd2d",
+      "materializedViewId": "9b9630ea-df32-5878-aea2-483e6407923d"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Communication",
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "aggregateKey": "communication",
+      "commandApiId": "37e20ecf-4401-51f7-bf98-bdd5c04bea22",
+      "queryApiId": "0e3504bf-118e-51a7-b628-ae96489e22ec",
+      "materializedViewId": "d96c6a9d-9862-59be-9736-65df585e9ac7"
+    },
+    {
+      "sourceRef": "Chat/03-ddd/BC-Board",
+      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "aggregateKey": "board",
+      "commandApiId": "da0dcfb8-0a0c-5f4a-8b8c-796771dffa9f",
+      "queryApiId": "33b915b1-b186-53c0-be7c-f758ff1eff0f",
+      "materializedViewId": "9acc61e0-6c2a-5e7a-ac0a-3eb34ef802e1"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Analytics",
+      "designId": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
+      "aggregateKey": "analytics",
+      "commandApiId": "840dd001-54c8-5463-83e7-f6f425577fd5",
+      "queryApiId": "299326b3-bfe6-5674-9d5f-3cada6658b31",
+      "materializedViewId": "2d29fec9-99c4-58c0-8642-eee84b7aa91d"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-AppleHealthGateway",
+      "designId": "7cd653db-7b88-515d-852f-90f9ced772c9",
+      "aggregateKey": "applehealthgateway",
+      "commandApiId": "d13d0c48-5313-540f-a432-d13b5fe8fa10",
+      "queryApiId": "5224c3af-da4a-5d0e-8316-71abe8c4ca25",
+      "materializedViewId": "110a15de-2071-54e3-9021-8ace6c5493b4"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Catalog",
+      "designId": "c21c7570-f33e-5116-b876-67580d4ec4fd",
+      "aggregateKey": "catalog",
+      "commandApiId": "6438b0e2-f751-5184-9dcf-4a23cd088a3f",
+      "queryApiId": "ae01aaa8-ddbf-5c50-be0d-52c6520c5e12",
+      "materializedViewId": "651e7526-11d9-5bfe-a6fe-ab6bb53d0e74"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Client",
+      "designId": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
+      "aggregateKey": "client",
+      "commandApiId": "efed0f7e-039d-58a4-b932-6af993dcee78",
+      "queryApiId": "4cb3a7f4-f232-558b-98ef-116b4358ab6a",
+      "materializedViewId": "f30659f2-aed5-56b5-8d30-84c3bbd26ec0"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-DailyMetrics",
+      "designId": "25f98486-93ce-5f7f-8dce-689d21b32415",
+      "aggregateKey": "dailymetrics",
+      "commandApiId": "d17ef412-f9a5-57bc-a7c9-7b12e73c1ab9",
+      "queryApiId": "c2345d4d-4682-52b6-bd83-1867e68943cc",
+      "materializedViewId": "c60b6495-5f1e-5b0b-a92f-37f4a5c4e91f"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-GarminGateway",
+      "designId": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
+      "aggregateKey": "garmingateway",
+      "commandApiId": "688d9901-ad55-58b5-b0c2-60ddc4050277",
+      "queryApiId": "886a1d5d-520f-59e4-9b58-cc3b362bfb85",
+      "materializedViewId": "03b21a74-fd3d-5139-9c90-c86149410523"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Journal",
+      "designId": "5906bb03-fbef-5c38-a46b-44405d61b637",
+      "aggregateKey": "journal",
+      "commandApiId": "e1335675-4016-51b8-bd0e-9d09a7cf2566",
+      "queryApiId": "6d25b0b9-7593-568d-976c-c10f12f88236",
+      "materializedViewId": "9b9ecaff-9bd9-5713-9bbd-f1a1d2955812"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Partners",
+      "designId": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
+      "aggregateKey": "partners",
+      "commandApiId": "f4da0f58-8c6f-5af7-89cf-8f5b126d8fcd",
+      "queryApiId": "1dbc7871-ec5f-5f0c-862d-3ad45f72723c",
+      "materializedViewId": "4436aaed-daf5-584e-8d31-c4a6692f2ab6"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Portability",
+      "designId": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
+      "aggregateKey": "portability",
+      "commandApiId": "b6ad650b-9cf9-5ef8-973c-bbf2d8c1e73f",
+      "queryApiId": "ac764f23-0587-5acf-8595-2e4b96a74597",
+      "materializedViewId": "5adb970d-673a-5213-9ea2-ae2298998180"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-Privacy",
+      "designId": "39cf3b25-f630-582f-9499-c3129cc18781",
+      "aggregateKey": "privacy",
+      "commandApiId": "5a619eae-3018-5f51-a64f-2fe1776f6a08",
+      "queryApiId": "f36bc324-0ef0-5804-9cd5-42fa1ca4a7bd",
+      "materializedViewId": "71ba1c4b-a16e-5c84-aebf-4896f0f1dad7"
+    },
+    {
+      "sourceRef": "XDiary/03-ddd/BC-SomaticSeries",
+      "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
+      "aggregateKey": "somaticseries",
+      "commandApiId": "8f6d4b29-b212-5142-a9b8-44a102a30540",
+      "queryApiId": "6c9d8d26-b15b-5cb4-a750-ccaa217250d9",
+      "materializedViewId": "3139e8fa-747c-50f3-8472-3823e15116bb"
+    },
+    {
+      "sourceRef": "XDiary/6-msa/BC-Journal/Docs/Discovery",
+      "designId": "99b30137-d5f0-5358-ab3e-5e60eaeaa509",
+      "aggregateKey": "journal",
+      "commandApiId": "cfb74891-25c9-50a4-8836-53172cda7f1a",
+      "queryApiId": "dde757c1-55c9-562c-95b0-3abcc274038c",
+      "materializedViewId": "8bd397ce-9a5b-5fe9-a663-e2eca5592b8e",
+      "migrationAction": "owner_decision_required"
+    },
+    {
+      "sourceRef": "Chat.Go/Docs/Discovery",
+      "designId": "a211b3bd-c44a-5e6b-a374-2a1a7279e3d7",
+      "aggregateKey": "chat",
+      "commandApiId": "3cd46928-5ddb-5f0b-849b-17c5d4107b33",
+      "queryApiId": "0a18c6c7-2abd-566b-888a-27fa72c94f0f",
+      "materializedViewId": "85888e7f-6281-5094-9bec-4724c6625a3b"
+    },
+    {
+      "sourceRef": "DigiTFactory.BoundedContextCanvas/Docs/Discovery",
+      "designId": "28dd01a4-e946-540b-a428-eddbb2dc77ea",
+      "aggregateKey": "bounded-context-canvas",
+      "commandApiId": "6df9cefd-68e2-51cf-b6e0-33597e62cc47",
+      "queryApiId": "cbce4af5-ebad-5bdc-b39d-7da1ea17b634",
+      "materializedViewId": "a861b99b-409e-51dc-8280-e9143e6ac8ac",
+      "designIdPolicy": "preserve_if_present_else_uuid_v5"
+    }
+  ]
+}

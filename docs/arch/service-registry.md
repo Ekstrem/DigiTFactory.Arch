@@ -50,7 +50,7 @@
 - [ ] Все пять контекстов имеют полный и согласованный Discovery 1–5.
 - [ ] Сервисы реализованы на Rust и имеют фактические ссылки на репозитории/SHA.
 - [ ] Реестр доступен через Gravitee; OpenAPI/маршруты/health/JWT/errors/probes проверены.
-- [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md) и [source-manifest.json](design/migration/source-manifest.json) с отчётами, идемпотентностью и rollback; исходники не изменены.
+- [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md), [source-manifest.json](design/migration/source-manifest.json) и [identity-map.json](design/migration/identity-map.json) с отчётами, идемпотентностью и rollback; исходники не изменены.
 - [ ] Нет вторых источников правды: frontend/MCP/петли используют одни контракты.
 - [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные.
 - [ ] Для каждого сервиса указаны deployment environment, Base URL, image digest и доказательства.

@@ -1,7 +1,7 @@
 # Миграционный дизайн XDiary и Chat — все пять артефактов
 
 - **Статус:** в проектировании (AR-003)
-- **Источники:** [inventory](../../inventory.md), [0-test-acceptance BCC](../bounded-context-canvas/0-test-acceptance.md), [JSON Schemas](../../schemas/README.md), [source-manifest.json](source-manifest.json)
+- **Источники:** [inventory](../../inventory.md), [0-test-acceptance BCC](../bounded-context-canvas/0-test-acceptance.md), [JSON Schemas](../../schemas/README.md), [source-manifest.json](source-manifest.json), [identity-map.json](identity-map.json)
 - **Задачи:** MRD-002, MRD-007, MRD-008, MRD-009, MRD-010
 
 > Миграция — это ACL между файловыми канвасами и новыми сервисами, а не копирование
