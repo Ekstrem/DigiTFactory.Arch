@@ -52,7 +52,7 @@
 - [ ] Реестр доступен через Gravitee; OpenAPI/маршруты/health/JWT/errors/probes проверены.
 - [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md) с отчётами, идемпотентностью и rollback; исходники не изменены.
 - [ ] Нет вторых источников правды: frontend/MCP/петли используют одни контракты.
-- [ ] FE-переход выполнен; roundtrip и test coverage matrix зелёные.
+- [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные.
 - [ ] Для каждого сервиса указаны deployment environment, Base URL, image digest и доказательства.
 
 После каждой итерации эта таблица обновляется фактическими ссылками, а не декларациями.
