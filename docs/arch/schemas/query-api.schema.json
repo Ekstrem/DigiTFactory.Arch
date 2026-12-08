@@ -93,6 +93,14 @@
           "items": { "$ref": "#/$defs/responseFieldDefinition" }
         },
         "isList": { "type": "boolean", "default": false },
+        "items": {
+          "description": "Элементы текущей страницы списка; обязательны при isList=true",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
         "pagination": { "$ref": "#/$defs/paginationDefinition" }
       }
     },

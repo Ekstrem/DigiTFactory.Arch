@@ -29,7 +29,14 @@
         { "name": "subscriberLogin", "type": "string", "sourceColumn": "chat_queue.subscriber_login" },
         { "name": "waitingSince", "type": "DateTimeOffset", "sourceColumn": "chat_queue.created_at" }
       ],
-      "pagination": { "page": 1, "pageSize": 20, "total": 137, "sort": "created_at ASC" }
+      "items": [
+        {
+          "id": "3f4b1c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+          "subscriberLogin": "subscriber-1",
+          "waitingSince": "2026-01-01T10:00:00Z"
+        }
+      ],
+      "pagination": { "page": 1, "pageSize": 20, "total": 137, "sort": "updatedAt DESC" }
     }
   ],
   "consumers": [
