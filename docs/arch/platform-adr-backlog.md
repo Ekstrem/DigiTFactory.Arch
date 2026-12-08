@@ -23,7 +23,7 @@
 
 ### P-01. Contract-first, OpenAPI и жизненный цикл API
 
-**Источники:** [ADR-023](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (история)](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-035](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-035.md).
+**Источники:** [ADR-023](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (история)](../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-035](../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-035.md).
 
 Что переносим:
 
@@ -36,7 +36,7 @@
 
 ### P-02. Базовый runtime и разделение данных
 
-**Источники:** [ADR-002](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-002.md), [ADR-003](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-003.md), [ADR-005](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-005.md), [ADR-034](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-034.md).
+**Источники:** [ADR-002](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-002.md), [ADR-003](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-003.md), [ADR-005](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-005.md), [ADR-034](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-034.md).
 
 Что переносим:
 
@@ -49,7 +49,7 @@
 
 ### P-03. Gravitee APIM — control plane и единственный публичный gateway
 
-**Источники:** [ADR-023](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (история)](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-030](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md), [ADR-035](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-035.md).
+**Источники:** [ADR-023](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (история)](../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-030](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md), [ADR-035](../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-035.md).
 
 Что переносим:
 
@@ -64,7 +64,7 @@
 
 ### P-04. Периметр, идентичность и сетевой доступ
 
-**Источники:** [ADR-008](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-008.md), [ADR-026 (история)](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-026.md), [ADR-030](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md), [ADR-015](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-015.md), [ADR-017 (отложено)](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/deferred/adr-017.md).
+**Источники:** [ADR-008](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-008.md), [ADR-026 (история)](../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-026.md), [ADR-030](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md), [ADR-015](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-015.md), [ADR-017 (отложено)](../../../../GitHub/XDiary/04-architecture/ADL/deferred/adr-017.md).
 
 Что переносим:
 
@@ -78,7 +78,7 @@
 
 ### P-05. Immutable release, SemVer и provenance
 
-**Источники:** [ADR-027](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-027.md), [ADR-035](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-035.md).
+**Источники:** [ADR-027](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-027.md), [ADR-035](../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-035.md).
 
 Что переносим:
 
@@ -91,7 +91,7 @@
 
 ### P-06. Инфраструктура и GitOps для всех сред
 
-**Источник:** [ADR-038](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-038.md) — по содержимому «Принято».
+**Источник:** [ADR-038](../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-038.md) — по содержимому «Принято».
 
 Что переносим:
 
@@ -104,7 +104,7 @@
 
 ### P-07. Наблюдаемость и проверка публичного входа
 
-**Источники:** [ADR-014](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-014.md), [ADR-037](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-037.md), [ADR-023](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md).
+**Источники:** [ADR-014](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-014.md), [ADR-037](../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-037.md), [ADR-023](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md).
 
 Что переносим:
 
@@ -117,7 +117,7 @@
 
 ### P-08. Изолированный lifecycle компонента и тесты
 
-**Источник:** [ADR-028](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-028.md).
+**Источник:** [ADR-028](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-028.md).
 
 Что переносим:
 
@@ -130,7 +130,7 @@
 
 ### P-09. Данные, размещение и миграции
 
-**Источники:** [ADR-011](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-011.md), [ADR-016](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-016.md).
+**Источники:** [ADR-011](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-011.md), [ADR-016](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-016.md).
 
 Что переносим:
 

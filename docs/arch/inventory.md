@@ -46,12 +46,12 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 
 | Источник | Что переиспользуем без копирования |
 |---|---|
-| [GitHub/Chat/03-ddd](C:/Users/About/Documents/GitHub/Chat/03-ddd/README.md) | Действующие канвасы Chat и пример LeftShift-артефактов роли архитектора. |
-| [XDiary/03-ddd](C:/Users/About/Documents/GitHub/XDiary/03-ddd/README.md) | Канвасы XDiary, известные пробелы и расхождения модели/кода. |
-| [XDiary ADL](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | Внешние архитектурные решения по категориям; не являются ADR петли DTF. |
-| [XDiary ADR-025](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md) | История contract-first и Gravitee; действующие решения проверять по преемникам. |
-| [XDiary ADR-030](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md) | Действующий в XDiary APIM gateway; не переносится автоматически в фабрику. |
-| [LoopMaker-lm Architect Rules](C:/Users/About/Documents/GitHub/LoopMaker-lm/Roles/Architect/RULES.Architect.md) | Процесс ADR, кворум, право на контракты и запрет саморевью. |
+| [GitHub/Chat/03-ddd](../../../../GitHub/Chat/03-ddd/README.md) | Действующие канвасы Chat и пример LeftShift-артефактов роли архитектора. |
+| [XDiary/03-ddd](../../../../GitHub/XDiary/03-ddd/README.md) | Канвасы XDiary, известные пробелы и расхождения модели/кода. |
+| [XDiary ADL](../../../../GitHub/XDiary/04-architecture/ADL/README.md) | Внешние архитектурные решения по категориям; не являются ADR петли DTF. |
+| [XDiary ADR-025](../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md) | История contract-first и Gravitee; действующие решения проверять по преемникам. |
+| [XDiary ADR-030](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md) | Действующий в XDiary APIM gateway; не переносится автоматически в фабрику. |
+| [LoopMaker-lm Architect Rules](../../../../GitHub/LoopMaker-lm/Roles/Architect/RULES.Architect.md) | Процесс ADR, кворум, право на контракты и запрет саморевью. |
 
 ## 4. Источники миграции канвасов
 
@@ -63,11 +63,11 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 
 | Набор | Полнота | Миграционные замечания |
 |---|---:|---|
-| [BC-Messages](C:/Users/About/Documents/GitHub/Chat/03-ddd/BC-Messages/01-context-canvas.md) | 5/5, N01 | Готов; дополнительные `06/07/08` не входят в пять DMA. |
-| [BC-Agents](C:/Users/About/Documents/GitHub/Chat/03-ddd/BC-Agents/01-context-canvas.md) | 5/5, N01 | Черновик с открытыми вопросами; нет машинного `designId/status/version`. |
-| [BC-Access-Control](C:/Users/About/Documents/GitHub/Chat/03-ddd/BC-Access-Control/01-context-canvas.md) | 5/5, N01 | Черновик; расширенные §8а–8в и `client-paths.md` требуют отдельного решения. |
-| [BC-Communication](C:/Users/About/Documents/GitHub/Chat/03-ddd/BC-Communication/01-context-canvas.md) | **1/5** | Только BCC; нельзя считать полным дизайном. |
-| [BC-Board](C:/Users/About/Documents/GitHub/Chat/03-ddd/BC-Board/01-context-canvas.md) | **1/5** | TOBE/placeholders; переносить или отложить — решение владельца. |
+| [BC-Messages](../../../../GitHub/Chat/03-ddd/BC-Messages/01-context-canvas.md) | 5/5, N01 | Готов; дополнительные `06/07/08` не входят в пять DMA. |
+| [BC-Agents](../../../../GitHub/Chat/03-ddd/BC-Agents/01-context-canvas.md) | 5/5, N01 | Черновик с открытыми вопросами; нет машинного `designId/status/version`. |
+| [BC-Access-Control](../../../../GitHub/Chat/03-ddd/BC-Access-Control/01-context-canvas.md) | 5/5, N01 | Черновик; расширенные §8а–8в и `client-paths.md` требуют отдельного решения. |
+| [BC-Communication](../../../../GitHub/Chat/03-ddd/BC-Communication/01-context-canvas.md) | **1/5** | Только BCC; нельзя считать полным дизайном. |
+| [BC-Board](../../../../GitHub/Chat/03-ddd/BC-Board/01-context-canvas.md) | **1/5** | TOBE/placeholders; переносить или отложить — решение владельца. |
 
 ### 4.2 XDiary
 
@@ -76,18 +76,18 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 
 | Набор | Миграционные замечания |
 |---|---|
-| [BC-Analytics](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Analytics/01-context-canvas.md) | Read-only вариант; `Analytics.Events` описан только в `02`. |
-| [BC-AppleHealthGateway](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-AppleHealthGateway/01-context-canvas.md) | `AppleHealthGateway.State` только в `02`; накопление `ProcessedFiles` требует сохранения смысла. |
-| [BC-Catalog](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Catalog/01-context-canvas.md) | `Kind` и словари не полностью определены; не нормализовать молча. |
-| [BC-Client](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Client/01-context-canvas.md) | Задокументированы расхождения с кодом; throughput/size не измерены. |
-| [BC-DailyMetrics](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-DailyMetrics/01-context-canvas.md) | `DailyMetrics.Series` только в `02`; null и ноль различать по исходной семантике. |
-| [BC-GarminGateway](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-GarminGateway/01-context-canvas.md) | `GarminGateway.State` только в `02`; есть `06-connect-contract.md`. Секретные значения не инспектировались. |
-| [BC-Journal](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Journal/01-context-canvas.md) | Основной претендент по `03-ddd`; расширенная §2.2 и внешние `operationId`. Есть конкурирующая копия ниже. |
-| [BC-Partners](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Partners/01-context-canvas.md) | Расхождения с кодом/DDL и правила владения внешними id. |
-| [BC-Portability](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Portability/01-context-canvas.md) | `Portability.Document` только в `02`; плоские Headers/Rows. |
-| [BC-Privacy](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-Privacy/01-context-canvas.md) | Открыта принадлежность `ClientId`; часть операций во внешнем `api-index`. |
-| [BC-SomaticSeries](C:/Users/About/Documents/GitHub/XDiary/03-ddd/BC-SomaticSeries/01-context-canvas.md) | `SomaticSeries.Slice` только в `02`; идемпотентность импорта не описана. |
-| [6-msa/BC-Journal/Docs/Discovery](C:/Users/About/Documents/GitHub/XDiary/6-msa/BC-Journal/Docs/Discovery/1-bounded-context-canvas.md) | **Конкурирующая копия Journal**, N1. BCC совпадает, `02–05` различаются; не переносить как независимый дизайн без решения владельца. |
+| [BC-Analytics](../../../../GitHub/XDiary/03-ddd/BC-Analytics/01-context-canvas.md) | Read-only вариант; `Analytics.Events` описан только в `02`. |
+| [BC-AppleHealthGateway](../../../../GitHub/XDiary/03-ddd/BC-AppleHealthGateway/01-context-canvas.md) | `AppleHealthGateway.State` только в `02`; накопление `ProcessedFiles` требует сохранения смысла. |
+| [BC-Catalog](../../../../GitHub/XDiary/03-ddd/BC-Catalog/01-context-canvas.md) | `Kind` и словари не полностью определены; не нормализовать молча. |
+| [BC-Client](../../../../GitHub/XDiary/03-ddd/BC-Client/01-context-canvas.md) | Задокументированы расхождения с кодом; throughput/size не измерены. |
+| [BC-DailyMetrics](../../../../GitHub/XDiary/03-ddd/BC-DailyMetrics/01-context-canvas.md) | `DailyMetrics.Series` только в `02`; null и ноль различать по исходной семантике. |
+| [BC-GarminGateway](../../../../GitHub/XDiary/03-ddd/BC-GarminGateway/01-context-canvas.md) | `GarminGateway.State` только в `02`; есть `06-connect-contract.md`. Секретные значения не инспектировались. |
+| [BC-Journal](../../../../GitHub/XDiary/03-ddd/BC-Journal/01-context-canvas.md) | Основной претендент по `03-ddd`; расширенная §2.2 и внешние `operationId`. Есть конкурирующая копия ниже. |
+| [BC-Partners](../../../../GitHub/XDiary/03-ddd/BC-Partners/01-context-canvas.md) | Расхождения с кодом/DDL и правила владения внешними id. |
+| [BC-Portability](../../../../GitHub/XDiary/03-ddd/BC-Portability/01-context-canvas.md) | `Portability.Document` только в `02`; плоские Headers/Rows. |
+| [BC-Privacy](../../../../GitHub/XDiary/03-ddd/BC-Privacy/01-context-canvas.md) | Открыта принадлежность `ClientId`; часть операций во внешнем `api-index`. |
+| [BC-SomaticSeries](../../../../GitHub/XDiary/03-ddd/BC-SomaticSeries/01-context-canvas.md) | `SomaticSeries.Slice` только в `02`; идемпотентность импорта не описана. |
+| [6-msa/BC-Journal/Docs/Discovery](../../../../GitHub/XDiary/6-msa/BC-Journal/Docs/Discovery/1-bounded-context-canvas.md) | **Конкурирующая копия Journal**, N1. BCC совпадает, `02–05` различаются; не переносить как независимый дизайн без решения владельца. |
 
 ### 4.3 DTF
 
@@ -101,8 +101,8 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 
 ## 5. Исключённые источники
 
-- [Chat `_legacy/customer-support-discovery`](C:/Users/About/Documents/GitHub/Chat/03-ddd/_legacy/customer-support-discovery/README.md) — архив, не ТЗ.
-- [Chat `BC-Registry`](C:/Users/About/Documents/GitHub/Chat/03-ddd/BC-Registry/01-context-canvas.md) — superseded, заменён на Agents.
+- [Chat `_legacy/customer-support-discovery`](../../../../GitHub/Chat/03-ddd/_legacy/customer-support-discovery/README.md) — архив, не ТЗ.
+- [Chat `BC-Registry`](../../../../GitHub/Chat/03-ddd/BC-Registry/01-context-canvas.md) — superseded, заменён на Agents.
 - `Chat.Rust/.tools/tmp/**` — generated smoke/fixtures.
 - `edm-skills/output/**`, `common/**`, `languages/**/references` — шаблоны или generated-копии, не предметные данные миграции.
 - Временные worktree/копии XDiary (`.tmp-*`, `.wt/**`) — не независимые источники.

@@ -3,7 +3,7 @@
 - **Владелец реестра:** @AR
 - **Создан:** 2026-12-08 в рамках AR-001
 - **Шаблон:** [adr.md](../../../templates/adr.md)
-- **Правила:** [RULES.Architect.md](C:/Users/About/Documents/GitHub/LoopMaker-lm/Roles/Architect/RULES.Architect.md)
+- **Правила:** [RULES.Architect.md](../../../../../GitHub/LoopMaker-lm/Roles/Architect/RULES.Architect.md)
 
 ## 1. Решения петли DTF
 
@@ -32,19 +32,19 @@
 
 | Категория | Внешние решения | Источник | Что учитывать при проектировании DTF |
 |---|---|---|---|
-| Границы контекстов и сервисов | ADR-001 | [accepted/adr-001](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-001.md) | Прецедент `1 BC = 1 сервис` относится к XDiary; не является доказательством универсального `1:1:1`. |
-| Профиль развёртывания | ADR-002 | [accepted/adr-002](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-002.md) | Single как начальный профиль XDiary; профиль Rust BCC ещё не выбран. |
-| Event Store / Event Bus | ADR-003, ADR-005, ADR-034 | [ADL index](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | PostgreSQL Full ES и InMemory — решения XDiary; не подменяют схему и wire-контракт фабрики. |
-| Frontend/API | ADR-006, ADR-013 | [ADL index](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | REST/JSON и `/api/v1` — существующий прецедент; целевые frontend/MCP-контракты требуют отдельной фиксации. |
-| APIM / contract-first | ADR-023, ADR-025, ADR-030 | [ADR-023](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (superseded)](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-030](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md) | Полезен механизм LeftShift: OpenAPI, operationId, реестр, breaking-change/drift gates. Gravitee и gateway-топология не копируются молча. |
-| Auth / периметр | ADR-008, ADR-026 | [ADL index](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | Авторизация MCP/frontend — новая категория решения для фабрики. |
-| Миграция данных | ADR-011 | [accepted/adr-011](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-011.md) | CSV/upsert — частный мост XDiary; источники и правила миграции канвасов другие. |
-| Изолированный lifecycle и тесты | ADR-028 | [accepted/adr-028](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-028.md) | Тесты рядом с компонентом; межсервисные сценарии отдельно. На эту тему ссылаются EDM domain/integration guides. |
-| Immutable release | ADR-027 | [accepted/adr-027](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-027.md) | Digest/provenance полезны для контейнерной фабрики; конкретный release process ещё не выбран. |
-| Инфраструктура и GitOps | ADR-038 | [adr-038](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-038.md) | Файл имеет статус «Принято», хотя физически лежит в `proposed/`; ссылка дана на фактический файл. Не переносить Ansible/k3s/ArgoCD без отдельного решения. |
-| Наблюдаемость | ADR-014, ADR-037 | [ADR-014](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-014.md), [ADR-037](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-037.md) | ADR-037 также принят по содержимому при пути `proposed/`; статус папки не используется как источник истины. |
+| Границы контекстов и сервисов | ADR-001 | [accepted/adr-001](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-001.md) | Прецедент `1 BC = 1 сервис` относится к XDiary; не является доказательством универсального `1:1:1`. |
+| Профиль развёртывания | ADR-002 | [accepted/adr-002](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-002.md) | Single как начальный профиль XDiary; профиль Rust BCC ещё не выбран. |
+| Event Store / Event Bus | ADR-003, ADR-005, ADR-034 | [ADL index](../../../../../GitHub/XDiary/04-architecture/ADL/README.md) | PostgreSQL Full ES и InMemory — решения XDiary; не подменяют схему и wire-контракт фабрики. |
+| Frontend/API | ADR-006, ADR-013 | [ADL index](../../../../../GitHub/XDiary/04-architecture/ADL/README.md) | REST/JSON и `/api/v1` — существующий прецедент; целевые frontend/MCP-контракты требуют отдельной фиксации. |
+| APIM / contract-first | ADR-023, ADR-025, ADR-030 | [ADR-023](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (superseded)](../../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-030](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md) | Полезен механизм LeftShift: OpenAPI, operationId, реестр, breaking-change/drift gates. Gravitee и gateway-топология не копируются молча. |
+| Auth / периметр | ADR-008, ADR-026 | [ADL index](../../../../../GitHub/XDiary/04-architecture/ADL/README.md) | Авторизация MCP/frontend — новая категория решения для фабрики. |
+| Миграция данных | ADR-011 | [accepted/adr-011](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-011.md) | CSV/upsert — частный мост XDiary; источники и правила миграции канвасов другие. |
+| Изолированный lifecycle и тесты | ADR-028 | [accepted/adr-028](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-028.md) | Тесты рядом с компонентом; межсервисные сценарии отдельно. На эту тему ссылаются EDM domain/integration guides. |
+| Immutable release | ADR-027 | [accepted/adr-027](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-027.md) | Digest/provenance полезны для контейнерной фабрики; конкретный release process ещё не выбран. |
+| Инфраструктура и GitOps | ADR-038 | [adr-038](../../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-038.md) | Файл имеет статус «Принято», хотя физически лежит в `proposed/`; ссылка дана на фактический файл. Не переносить Ansible/k3s/ArgoCD без отдельного решения. |
+| Наблюдаемость | ADR-014, ADR-037 | [ADR-014](../../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-014.md), [ADR-037](../../../../../GitHub/XDiary/04-architecture/ADL/proposed/adr-037.md) | ADR-037 также принят по содержимому при пути `proposed/`; статус папки не используется как источник истины. |
 
-Полный внешний реестр: [XDiary ADL](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md).
+Полный внешний реестр: [XDiary ADL](../../../../../GitHub/XDiary/04-architecture/ADL/README.md).
 Приоритизированная очередь переноса инфраструктуры, развёртывания и Gravitee —
 [platform-adr-backlog](../platform-adr-backlog.md).
 В `GitHub/Chat` отдельный ADL не найден; действующие предметные источники — его `03-ddd` канвасы.

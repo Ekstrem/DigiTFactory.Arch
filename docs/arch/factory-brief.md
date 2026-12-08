@@ -24,10 +24,10 @@
 - **DMA** — клиентский путь архитектора-человека (по формулировке владельца — его собственный
   путь) по пяти артефактам DDD/EDM.
 - **`GitHub/Chat/03-ddd`** — пример артефактов, создаваемых ролью архитектора:
-  [README](C:/Users/About/Documents/GitHub/Chat/03-ddd/README.md).
+  [README](../../../../GitHub/Chat/03-ddd/README.md).
 - **Gravitee / API Management** — существующий прецедент ограничения дрейфа API.
   В XDiary контракт-first, реестр операций, OpenAPI и проверки расхождений описаны в
-  [ADR-025](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md);
+  [ADR-025](../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md);
   действующее размещение APIM в тракте определяется ADR-030, а не этим историческим текстом.
 
 **Извлекаемый принцип прецедента:** дрейф уменьшается, когда архитектор создаёт
