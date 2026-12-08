@@ -1,0 +1,66 @@
+# ADL — Architecture Decision Log DigiTFactory
+
+- **Владелец реестра:** @AR
+- **Создан:** 2026-12-08 в рамках AR-001
+- **Шаблон:** [adr.md](../../../templates/adr.md)
+- **Правила:** [RULES.Architect.md](C:/Users/About/Documents/GitHub/LoopMaker-lm/Roles/Architect/RULES.Architect.md)
+
+## 1. Решения петли DTF
+
+Собственных ADR петли пока нет. [factory-brief](../factory-brief.md) — входная постановка
+владельца, **не ADR**; [inventory](../inventory.md) и [context](../context.md) — инвентаризация
+и карта, также не решения с кворумом.
+
+| ID | Тема | Статус | Файл |
+|---|---|---|---|
+| — | Решений пока нет | — | — |
+
+Перед созданием ADR обязательны три проверки:
+
+1. нет ли уже принятого решения той же **категории** в этом реестре;
+2. не является ли отклонение уже описанным техдолгом/аудитом — тогда нужна задача исполнителю;
+3. есть ли источник решения — карточка или прямой вопрос/ответ владельца.
+
+Для принятого ADR содержание заморожено. Пересмотр — новый ADR и изменение статуса прежнего
+по правилам роли. Платформенное решение требует кворум команды и финальное согласование владельца.
+
+## 2. Внешние решения — не ADR петли DTF
+
+Ниже — инвентарные ссылки на решения XDiary. Их статус и содержание принадлежат XDiary;
+они не переносятся в DTF автоматически и не заменяют кворум DTF.
+
+| Категория | Внешние решения | Источник | Что учитывать при проектировании DTF |
+|---|---|---|---|
+| Границы контекстов и сервисов | ADR-001 | [accepted/adr-001](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-001.md) | Прецедент `1 BC = 1 сервис` относится к XDiary; не является доказательством универсального `1:1:1`. |
+| Профиль развёртывания | ADR-002 | [accepted/adr-002](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-002.md) | Single как начальный профиль XDiary; профиль Rust BCC ещё не выбран. |
+| Event Store / Event Bus | ADR-003, ADR-005, ADR-034 | [ADL index](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | PostgreSQL Full ES и InMemory — решения XDiary; не подменяют схему и wire-контракт фабрики. |
+| Frontend/API | ADR-006, ADR-013 | [ADL index](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | REST/JSON и `/api/v1` — существующий прецедент; целевые frontend/MCP-контракты требуют отдельной фиксации. |
+| APIM / contract-first | ADR-023, ADR-025, ADR-030 | [ADR-023](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-023.md), [ADR-025 (superseded)](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md), [ADR-030](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md) | Полезен механизм LeftShift: OpenAPI, operationId, реестр, breaking-change/drift gates. Gravitee и gateway-топология не копируются молча. |
+| Auth / периметр | ADR-008, ADR-026 | [ADL index](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md) | Авторизация MCP/frontend — новая категория решения для фабрики. |
+| Миграция данных | ADR-011 | [accepted/adr-011](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-011.md) | CSV/upsert — частный мост XDiary; источники и правила миграции канвасов другие. |
+| Изолированный lifecycle и тесты | ADR-028 | [accepted/adr-028](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-028.md) | Тесты рядом с компонентом; межсервисные сценарии отдельно. На эту тему ссылаются EDM domain/integration guides. |
+| Immutable release | ADR-027 | [accepted/adr-027](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-027.md) | Digest/provenance полезны для контейнерной фабрики; конкретный release process ещё не выбран. |
+| Инфраструктура и GitOps | ADR-038 | [adr-038](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-038.md) | Файл имеет статус «Принято», хотя физически лежит в `proposed/`; ссылка дана на фактический файл. Не переносить Ansible/k3s/ArgoCD без отдельного решения. |
+| Наблюдаемость | ADR-014, ADR-037 | [ADR-014](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/accepted/adr-014.md), [ADR-037](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/proposed/adr-037.md) | ADR-037 также принят по содержимому при пути `proposed/`; статус папки не используется как источник истины. |
+
+Полный внешний реестр: [XDiary ADL](C:/Users/About/Documents/GitHub/XDiary/04-architecture/ADL/README.md).
+В `GitHub/Chat` отдельный ADL не найден; действующие предметные источники — его `03-ddd` канвасы.
+
+## 3. Категории ожидаемых решений фабрики
+
+Это **не ADR и не решения**, а очередь категорий из [factory-brief §8](../factory-brief.md)
+и [inventory §6](../inventory.md):
+
+1. канонические JSON-схемы пяти артефактов и нумерация Query API/MV;
+2. идентичность общего дизайна, версии и lifecycle;
+3. BCC event/full-document/change-set и физическая Event Store схема;
+4. `ExpectedVersion`, HTTP 409, `ContentHash` и no-op;
+5. канонический Markdown и compatibility policy;
+6. frontend API и MCP tools/resources/auth;
+7. источники миграции, авторитетность Journal и правила незавершённых входов;
+8. сквозные проекции между артефактами и владельцы изменений;
+9. EventStorming → BCC;
+10. Rust storage/deployment profiles и межъязыковой wire-format.
+
+Для каждой категории сначала определяется источник и проверяется отсутствие решения выше;
+только затем создаётся отдельный ADR с вариантами и согласованием.
