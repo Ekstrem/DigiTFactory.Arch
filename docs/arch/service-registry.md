@@ -31,6 +31,7 @@
 - [Aggregate Design Canvas](schemas/aggregate-design-canvas.schema.json)
 - [Command API](schemas/command-api.schema.json)
 - [Query API](schemas/query-api.schema.json)
+- [Materialized Views](schemas/materialized-views.schema.json)
 
 ## 4. Очередь передачи остальных контекстов
 

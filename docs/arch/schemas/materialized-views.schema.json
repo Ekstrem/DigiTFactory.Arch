@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitfactory.local/schemas/materialized-views.schema.json",
+  "title": "Materialized Views Document",
+  "description": "Канонический MV Document для DMA, HTTP, MCP и миграции. designId/contextName/views обязательны при Start; таблицы, колонки, события, правила и индексы проверяются доменными инвариантами.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["designId", "contextName", "views"],
+  "properties": {
+    "materializedViewId": { "$ref": "#/$defs/uuid" },
+    "designId": { "$ref": "#/$defs/uuid" },
+    "contextName": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "status": { "$ref": "#/$defs/canvasStatus" },
+    "version": { "type": "integer", "minimum": 1 },
+    "views": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/viewDefinition" }
+    },
+    "contentHash": { "$ref": "#/$defs/contentHash" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sourceFields": {
+      "type": "object",
+      "description": "Исходные неразобранные поля legacy, не влияющие на каноническую проекцию до подтверждения",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "canvasStatus": {
+      "type": "string",
+      "enum": ["Draft", "Published", "Deprecated"]
+    },
+    "viewType": {
+      "type": "string",
+      "enum": ["Основная", "Специализированная", "Append-only", "Агрегированная", "Убывающая"]
+    },
+    "projectionAction": {
+      "type": "string",
+      "enum": ["INSERT", "UPDATE", "DELETE", "UPSERT"]
+    },
+    "columnDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["column", "dbType", "source", "queryDto"],
+      "properties": {
+        "column": { "type": "string", "minLength": 1 },
+        "dbType": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "queryDto": { "type": "string", "minLength": 1 }
+      }
+    },
+    "projectionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "action", "affected"],
+      "properties": {
+        "event": { "type": "string", "minLength": 1 },
+        "action": { "$ref": "#/$defs/projectionAction" },
+        "affected": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "viewDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["viewKey", "tableName", "type", "queryApi", "readModelClass", "columns", "projections", "indexes"],
+      "properties": {
+        "viewKey": { "type": "string", "minLength": 1 },
+        "tableName": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/viewType" },
+        "queryApi": { "type": "string", "minLength": 1 },
+        "readModelClass": { "type": "string", "minLength": 1 },
+        "columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/columnDefinition" }
+        },
+        "projections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/projectionRule" }
+        },
+        "indexes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

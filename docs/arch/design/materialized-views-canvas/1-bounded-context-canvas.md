@@ -2,7 +2,8 @@
 
 > **Ревизия:** 0.1, в проектировании  
 > **Вкладка DMA:** 5. Materialized Views (канонический порядок)  
-> **Источники:** [DMA Materialized Views](../../../../../DMA/src/canvases/MaterializedViewsCanvas.jsx), [EDM template](../../../../../edm-skills/common/materialized-views.md)
+> **Источники:** [DMA Materialized Views](../../../../../DMA/src/canvases/MaterializedViewsCanvas.jsx), [EDM template](../../../../../edm-skills/common/materialized-views.md)  
+> **Каноническая JSON Schema:** [materialized-views.schema.json](../../schemas/materialized-views.schema.json)
 
 ## 1. Имя
 
