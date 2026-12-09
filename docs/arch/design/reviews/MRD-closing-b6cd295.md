@@ -48,6 +48,25 @@ MRD-008 упрётся в то же.
 Нужно: `validate_response` — только при `publishable`; named test
 `draft_with_only_source_response_dto_passes_but_publish_requires_response_dto`.
 
+**Подтверждено независимой сверкой @FE (29ac02d6), дополнение:** `SaveCommandApiDraftRequest` в той же
+спецификации требует `responseDto` (required), не имеет `sourceResponseDto` и описывает `responseDto`
+как `{type: object}` без схемы — слабее Start (`$ref operationResponseDefinition`). Документ, созданный Start
+с `sourceResponseDto`, невозможно пересохранить через SaveDraft. Это дефект сервиса относительно вердикта
+(он прямо говорит «Start/SaveDraft»), не изменение вердикта. Нужно: SaveDraft зеркалит Start —
+`sourceResponseDto` допустим, `responseDto` не required, тот же `$ref`; named test
+`start_with_source_response_dto_then_save_draft_returns_200`.
+
+### 2a. Обязательная мелкая правка в следующем коммите (не блокирует закрытие MRD-001/003)
+
+Имена path-параметров в OpenAPI расходятся внутри одного релиза: BCC и Aggregate — `snake_case`
+(`{design_id}`, `{aggregate_key}`), design и Command/Query/MV — `camelCase` (`{designId}`, `{aggregateKey}`).
+**Канон — `camelCase`**, как в design и трёх сервисах. Для маршрутизации и Gravitee это косметика
+(передаётся значение, не имя), поэтому закрытие не блокирует; @MRD приводит BCC и Aggregate к канону
+в следующем коммите.
+
+Справочно: `GET /openapi.json` есть только у Command и MV. Для импорта в Gravitee достаточно fixtures;
+выравнивание по [auth-contract.md](../auth-contract.md) §5 (`/openapi.json` публичный) — в работе по MRD-012.
+
 ## 3. За пределами проверки
 
 Содержание тестов и цифры автором заявлены и не проверялись. Живые roundtrip, Gravitee, auth — этапы 2.

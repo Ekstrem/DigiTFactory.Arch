@@ -14,7 +14,7 @@
 | Domain unit | Каждый инвариант, каждая операция, каждый запрещённый переход, no-op, unknown enum/type/source |
 | Application contract | Durable completion/error, correlation retry, ExpectedVersion/resulting version, handler не собирает candidate |
 | HTTP/OpenAPI | Каждый route happy + negative + malformed; exact DTO/status; OpenAPI drift |
-| OpenAPI сервиса как контракт шлюза | Спецификация, сгенерированная из кода, совпадает с runtime: `page ≥ 1`, `1 ≤ pageSize ≤ 100` в параметрах запроса, `X-Correlation-Id` в командах и ответах, `401` у каждой business-операции; недопустимое значение отклоняется и в спеке, и в runtime. Импорт в Gravitee — только из этой спецификации |
+| OpenAPI сервиса как контракт шлюза | Спецификация, сгенерированная из кода, совпадает с runtime: `page ≥ 1`, `1 ≤ pageSize ≤ 100` в параметрах запроса, `X-Correlation-Id` в командах и ответах, `401` у каждой business-операции; недопустимое значение отклоняется и в спеке, и в runtime. Импорт в Gravitee — только из этой спецификации. Имена path-параметров — `camelCase` (`designId`, `aggregateKey`, `apiVersion`, `viewKey`), единые для всех пяти сервисов; Start и SaveDraft одного сервиса симметричны по необязательным полям Draft |
 | InMemory lifecycle | Команды и queries через production wiring; durable → projections → read |
 | PostgreSQL integration | Clean DB, replay, concurrency, rollback, JSONB, history, Rebuild |
 | Migration integration | N01/N1, полные/неполные/конфликтные входы, идемпотентность, отчёт, rollback |
