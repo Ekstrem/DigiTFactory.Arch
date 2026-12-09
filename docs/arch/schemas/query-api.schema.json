@@ -125,7 +125,12 @@
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         },
-        "purpose": { "type": "string", "minLength": 1 }
+        "purpose": { "type": "string", "minLength": 1 },
+        "sourceFields": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Исходный текст endpoints потребителя из формы; допустим в Draft вместе с endpoints: []. Publish требует разрешённые endpoints[]"
+        }
       }
     },
     "contentHash": {

@@ -53,6 +53,12 @@ status, version, updatedAt
 Legacy `sourceFields` возвращается отдельно от подтверждённых `fields[]`, чтобы не выдавать
 аннотированный текст за подтверждённые MV Sources.
 
+То же для `consumers[].endpoints`: форма даёт свободный текст (`"GET /api/v1/chat/{id}, GET /api/v1/chat"`).
+Клиент не разбивает его по запятой. В Draft передаётся `endpoints: []` и исходный текст в
+`consumers[].sourceFields` (строка); `endpoints[]` заполняется после подтверждения пользователем.
+**Publish требует, чтобы у каждого endpoint был потребитель с разрешёнными `endpoints[]`**
+(вердикт @AR 2026-12-09, 65839c74).
+
 ### QueryApiListResponse
 
 ```json

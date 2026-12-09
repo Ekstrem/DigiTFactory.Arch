@@ -84,7 +84,7 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 |---|---|
 | `designId + apiVersion` | Несколько версий; duplicate → 409; новая major отдельным документом |
 | Query Endpoint | Только GET; POST/PUT/DELETE → 400; duplicate `method+uri` → 400 |
-| Consumer | Нет Consumer/Purpose/MV Source → 400; endpoint не обращается к Domain/Event Store |
+| Consumer | Нет Consumer/Purpose/MV Source → 400; endpoint не обращается к Domain/Event Store. Draft с `consumers[].endpoints: []` и `sourceFields` проходит Start/SaveDraft; Publish без разрешённых `endpoints[]` у потребителя → 400 |
 | Response fields | Нет `sourceColumn` и `computedExpression` → 400; неизвестная колонка → 400 |
 | Список | `items[] + total`; total ≠ rows.Count страницы; пустой список 200 ≠ 404 |
 | Pagination | page < 1 и pageSize < 1/>100 → 400; сортировка без индекса → 400 |
