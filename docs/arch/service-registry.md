@@ -1,35 +1,35 @@
 # Реестр микросервисов фабрики — поставка и готовность
 
-- **Версия:** 0.2, 2026-12-09
+- **Версия:** 0.3, 2026-12-09
 - **Владелец:** @AR
 - **Назначение:** фактический реестр дизайна, разработки, deployment, миграций и FE-перехода
 - **Правило:** наличие строки не означает готовность; статус подтверждается ссылками и фактическими проверками
 
 ## 1. Текущий реестр
 
-Ревью результата проведено по решению владельца 2026-12-09: список тестов против требований,
+Ревью результата идёт по решению владельца 2026-12-09: список тестов против требований,
 содержание тестов — на авторе, цифры заявлены автором.
 
 | Сервис | Design | Реализация и ревью | Deployment @DO / Gravitee | Миграция | FE-переход |
 |---|---|---|---|---|---|
-| **BoundedContextCanvas** | пакет 1–5: [1](design/bounded-context-canvas/1-bounded-context-canvas.md), [2](design/bounded-context-canvas/2-aggregate-design-canvas.md), [3](design/bounded-context-canvas/3-command-api.md) (0.5), [4](design/bounded-context-canvas/4-query-api.md), [5](design/bounded-context-canvas/5-materialized-views.md) | `services/bounded-context-canvas`; [ревью](design/reviews/MRD-001-003-004-005.md): контракт и список тестов проверены, AR-IMP-01…05 закрыты. До закрытия: коммит `mrd:`, `sourceFields` в Start/Save | **preview-стенд работает** (GET-only, ключ на Caddy, [preview-slice-bcc.md](design/preview-slice-bcc.md)); DO-002 — прод-контур, образ пересобирается от SHA | MRD-002: dry-run PASS (19 источников, 0 импортировано); живой импорт падал из-за `sourceFields` — контракт исправлен, реализация ждётся | [FE-007](../../5-backlog/fe/FE-007.md) read-часть: код и тесты проверены, ждёт Draft-данных; FE-001 (write) в паузе; MCP — MRD-011 ToDo |
-| **AggregateDesignCanvas** | пакет 1–5: [1](design/aggregate-design-canvas/1-bounded-context-canvas.md), [2](design/aggregate-design-canvas/2-aggregate-design-canvas.md), [3](design/aggregate-design-canvas/3-command-api.md), [4](design/aggregate-design-canvas/4-query-api.md), [5](design/aggregate-design-canvas/5-materialized-views.md) | `services/aggregate-design-canvas`; ревью проверено. До закрытия: коммит `mrd:`, OpenAPI (`401`, `page ≥ 1`) | DO-003: запись в Gravitee создана без запуска; старт после правки спецификации и SHA | MRD-007: только dry-run, 11 источников готовы как Draft с вопросами | FE-002 в паузе |
-| **CommandApiCanvas** | пакет 1–5: [1](design/command-api-canvas/1-bounded-context-canvas.md), [2](design/command-api-canvas/2-aggregate-design-canvas.md), [3](design/command-api-canvas/3-command-api.md), [4](design/command-api-canvas/4-query-api.md), [5](design/command-api-canvas/5-materialized-views.md) | `services/command-api-canvas`; ревью проверено. До закрытия: коммит `mrd:`, OpenAPI (`401`, `page ≥ 1`) | DO-004: то же, что DO-003 | MRD-008: dry-run, 14 кандидатов на импорт | FE-003 в паузе |
-| **QueryApiCanvas** | пакет 1–5: [1](design/query-api-canvas/1-bounded-context-canvas.md), [2](design/query-api-canvas/2-aggregate-design-canvas.md), [3](design/query-api-canvas/3-command-api.md), [4](design/query-api-canvas/4-query-api.md), [5](design/query-api-canvas/5-materialized-views.md) | `services/query-api-canvas`; ревью проверено. До закрытия: коммит `mrd:`, спецификация OpenAPI не подтверждена | DO-005: то же, что DO-003 | MRD-009: dry-run, 6 конфликтов источников; live-прогоны заявлены @MRD, rollback ограничен Deprecate | FE-004 в паузе |
-| **MaterializedViews** | пакет 1–5: [1](design/materialized-views-canvas/1-bounded-context-canvas.md), [2](design/materialized-views-canvas/2-aggregate-design-canvas.md), [3](design/materialized-views-canvas/3-command-api.md), [4](design/materialized-views-canvas/4-query-api.md), [5](design/materialized-views-canvas/5-materialized-views.md) | `services/materialized-views-canvas`; в работе: догнать `projectionExceptions` и `queryContract`; OpenAPI (`401`); ревью не запрошено | DO-006: то же, что DO-003 | MRD-010: dry-run, 16 источников, 504 вопроса | FE-005 в паузе |
+| **BoundedContextCanvas** | пакет 1–5: [1](design/bounded-context-canvas/1-bounded-context-canvas.md), [2](design/bounded-context-canvas/2-aggregate-design-canvas.md), [3](design/bounded-context-canvas/3-command-api.md) (0.5), [4](design/bounded-context-canvas/4-query-api.md), [5](design/bounded-context-canvas/5-materialized-views.md) | `services/bounded-context-canvas`; [ревью](design/reviews/MRD-001-003-004-005.md): контракт и список тестов проверены, AR-IMP-01…05 закрыты. `sourceFields` реализован в рабочем дереве и не входит в `ContentHash` (проверено @AR по коду). До закрытия: коммит `mrd:` | **preview-стенд работает** (GET-only, ключ на Caddy, [preview-slice-bcc.md](design/preview-slice-bcc.md)); DO-002 — прод-контур, образ пересобирается от SHA | MRD-002: dry-run PASS; живой Start падал по `sourceFields` (400) — причина устраняется правкой сервиса, ждёт повтора | [FE-007](../../5-backlog/fe/FE-007.md) read-часть проверена, ждёт Draft-данных; [FE-001](../../5-backlog/fe/FE-001.md) write на моке — этап 1 [проверен](design/reviews/FE-001.md); MCP — MRD-011 ToDo |
+| **AggregateDesignCanvas** | пакет 1–5: [1](design/aggregate-design-canvas/1-bounded-context-canvas.md), [2](design/aggregate-design-canvas/2-aggregate-design-canvas.md), [3](design/aggregate-design-canvas/3-command-api.md), [4](design/aggregate-design-canvas/4-query-api.md), [5](design/aggregate-design-canvas/5-materialized-views.md) | `services/aggregate-design-canvas`; ревью проверено. В работе: `401` в OpenAPI (`page`/`pageSize` исправлены), политики с `sourceText` в Draft, коммит `mrd:` | DO-003: запись в Gravitee без запуска; старт после правки спецификации и SHA | MRD-007: dry-run, 11 источников готовы как Draft с вопросами | [FE-002](../../5-backlog/fe/FE-002.md) этап 1 [проверен](design/reviews/FE-002.md) |
+| **CommandApiCanvas** | пакет 1–5: [1](design/command-api-canvas/1-bounded-context-canvas.md), [2](design/command-api-canvas/2-aggregate-design-canvas.md), [3](design/command-api-canvas/3-command-api.md), [4](design/command-api-canvas/4-query-api.md), [5](design/command-api-canvas/5-materialized-views.md) | `services/command-api-canvas`; ревью проверено. В работе: `401` в OpenAPI, `sourceResponseDto` в Draft, коммит `mrd:` | DO-004: то же, что DO-003 | MRD-008: живой контур Start/repeat/409/rollback подтверждён @MRD; массовый импорт ждёт правки сервиса | [FE-003](../../5-backlog/fe/FE-003.md) этап 1 [проверен](design/reviews/FE-003.md) |
+| **QueryApiCanvas** | пакет 1–5: [1](design/query-api-canvas/1-bounded-context-canvas.md), [2](design/query-api-canvas/2-aggregate-design-canvas.md), [3](design/query-api-canvas/3-command-api.md), [4](design/query-api-canvas/4-query-api.md), [5](design/query-api-canvas/5-materialized-views.md) | `services/query-api-canvas`; ревью проверено. В работе: `401` в OpenAPI, `consumers[].sourceFields` в Draft, подтверждение спецификации, коммит `mrd:` | DO-005: то же, что DO-003 | MRD-009: dry-run, 6 конфликтов источников | [FE-004](../../5-backlog/fe/FE-004.md) этап 1 [проверен](design/reviews/FE-004.md) |
+| **MaterializedViews** | пакет 1–5: [1](design/materialized-views-canvas/1-bounded-context-canvas.md), [2](design/materialized-views-canvas/2-aggregate-design-canvas.md), [3](design/materialized-views-canvas/3-command-api.md), [4](design/materialized-views-canvas/4-query-api.md), [5](design/materialized-views-canvas/5-materialized-views.md) | `services/materialized-views-canvas`; в работе: `projectionExceptions`, `queryContract`, `401` в OpenAPI, `viewKey` выводит сервис, пустой `affected` в Draft; ревью не запрошено | DO-006: то же, что DO-003 | MRD-010: dry-run, 16 источников, 504 вопроса | [FE-005](../../5-backlog/fe/FE-005.md) этап 1 [проверен](design/reviews/FE-005.md) с одной правкой: `viewKey` не генерируется клиентом |
 
-Общие условия для всех пяти: [repo-layout.md](repo-layout.md) §6 и строка «OpenAPI как контракт
+Общие условия для всех пяти: [repo-layout.md](repo-layout.md) §6, §9 и строка «OpenAPI как контракт
 шлюза» в [test-acceptance.md](design/test-acceptance.md) §1.
 
 ## 2. Единый репозиторий и схемы
 
-- Репозиторий: `..\DigiTFactory.AggregateDesignCanvas`, ветка `main`, HEAD `e82c646`
-  (механика объединения выполнена @LM, коммит `lm:`). Закрывающим для задач считается коммит
-  `mrd:` поверх него.
-- Проверка @AR ([repo-layout.md §8](repo-layout.md)): структура, пять сервисов и `schemas/` —
-  соответствуют; копия схем побайтово равна источнику.
-- Канонические схемы: [schemas/README.md](schemas/README.md) — источник правды `Loop/docs/arch/schemas`,
-  в репозитории синхронизированная копия с манифестом.
+- Репозиторий: `..\DigiTFactory.AggregateDesignCanvas`, HEAD `dcd1c79` (схемы), поверх него в рабочем
+  дереве — незакоммиченная работа @MRD по всем пяти сервисам. Закрывающим для задач считается коммит `mrd:`.
+- Схемы: источник правды — `Loop/docs/arch/schemas` ([schemas/README.md](schemas/README.md));
+  в репозитории — синхронизированная копия с манифестом. Синхронизацию выполняет @LM из отдельного
+  worktree `ADC-lm`; в общем дереве репозитория работает только @MRD.
+- Dockerfile всех пяти сервисов переписаны под единый репозиторий (контекст — родительский DTF-каталог,
+  сборка внутри образа из checkout по SHA); копирование схем из `Loop` удалено ([repo-layout.md §9](repo-layout.md)).
 
 ## 3. BCC — маршрут и публичный контракт
 
@@ -41,24 +41,38 @@
 - **Аутентификация:** временно ключ на Caddy и план KEY_LESS ([gravitee-bcc.md §5a](design/gravitee-bcc.md));
   целевой контракт — [auth-contract.md](design/auth-contract.md), задача MRD-012.
 
-## 4. Критический путь до живого экрана
+## 4. Контракты, уточнённые по вопросам @FE (2026-12-09)
 
-1. @MRD: тесты на новом пути, правки спецификаций, `sourceFields` в BCC, коммит `mrd:`.
+Один принцип для всех пяти канвасов: форма даёт свободный текст — он сохраняется как есть в
+`sourceFields`/`sourceProps`/`sourceText`/`sourceResponseDto`, каноническую структуру подтверждает
+пользователь, клиент ничего не выдумывает. Publish требует разрешённой структуры, Draft — нет.
+
+| Контекст | Вердикт | Где записан |
+|---|---|---|
+| BCC | `sourceFields` принимается Start/SaveDraft, вне `ContentHash` | [Command API 0.5](design/bounded-context-canvas/3-command-api.md) |
+| Aggregate | `props` → `sourceProps`; политика только с `sourceText` допустима в Draft | [Command API §4](design/aggregate-design-canvas/3-command-api.md) |
+| Command | корреляция DTO в `sourceFields`; Response DTO формы в `sourceResponseDto` | [Command API §4](design/command-api-canvas/3-command-api.md) |
+| Query | эндпоинты потребителя текстом в `consumers[].sourceFields` | [Query API](design/query-api-canvas/4-query-api.md) |
+| MaterializedViews | `affected: []` в Draft, текст в `views[].sourceFields`; `viewKey` выводит сервис | [Command API §4](design/materialized-views-canvas/3-command-api.md) |
+
+## 5. Критический путь до живого экрана
+
+1. @MRD: правки сервисов под контракты §4 и OpenAPI (`401`), тесты на новом пути, коммит `mrd:`.
 2. @DO: пересборка BCC от SHA, повторный импорт спецификаций, старт API.
 3. @MRD: загрузка 3–5 Draft на стенд через туннель (MRD-002).
-4. @FE: живой экран со скриншотом, итоговый вердикт @AR, закрытие FE-007.
+4. @FE: скриншот живого экрана, итоговый вердикт @AR, закрытие FE-007.
 
-## 5. DoD владельца
+## 6. DoD владельца
 
 - [x] Все пять контекстов имеют полный и согласованный Discovery 1–5.
 - [ ] Сервисы реализованы на Rust и имеют фактические ссылки на репозитории/SHA — код в едином репозитории, закрывающий коммит `mrd:` не сделан.
 - [ ] Реестр доступен через Gravitee; OpenAPI/маршруты/health/JWT/errors/probes проверены — read-only preview работает, JWT не реализован.
-- [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md), [source-manifest.json](design/migration/source-manifest.json) и [identity-map.json](design/migration/identity-map.json) с отчётами, идемпотентностью и rollback; исходники не изменены — везде dry-run, импортировано 0.
+- [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md), [source-manifest.json](design/migration/source-manifest.json) и [identity-map.json](design/migration/identity-map.json) с отчётами, идемпотентностью и rollback; исходники не изменены — везде dry-run, импортировано 0; правила [cutover](design/migration/cutover-rules.md) заданы.
 - [ ] Нет вторых источников правды: frontend/MCP/петли используют одни контракты — схемы и контракты едины, петли ещё не переведены.
-- [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные — read-часть готова, write-часть не начата.
+- [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные — этап 1 всех пяти вкладок проверен на моках, живые roundtrip не начаты.
 - [ ] Для каждого сервиса указаны deployment environment, Base URL, image digest и доказательства — есть только для preview BCC.
 
-## 6. Открытые решения владельца
+## 7. Открытые решения владельца
 
 - Издатель токенов для [auth-contract.md](design/auth-contract.md) и учётная запись миграции.
 - Remote для `Loop`; флаг archive старого репозитория `DigiTFactory.BoundedContextCanvas` после заморозки.
