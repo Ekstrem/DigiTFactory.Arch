@@ -91,13 +91,13 @@
 | `endsWhen` | `endsWhen` | Условие завершения; может уточняться в Draft |
 | `description` | `description` | Обязательно при Publish |
 | `valueObjects[].name` | `valueObjects[].name` | Уникальное имя VO в документе |
-| `valueObjects[].props` | `valueObjects[].attributes[]` | Структурируется только после подтверждения; исходный текст сохраняется |
+| `valueObjects[].props` | `valueObjects[].sourceProps` | Исходный текст передается как есть в `sourceProps`; `attributes[]` заполняется только подтвержденными атрибутами. Пока форма не даёт структурированных атрибутов — `attributes` пустой, документ остаётся Draft с unresolved props (вердикт @AR 2026-12-09, 677e415b) |
 | `valueObjects[].isRoot` | `valueObjects[].isRoot` | `Да→true`, `Нет→false`; ровно один true |
 | `transitions[].from` | `transitions[].from` | Объявленное состояние |
 | `transitions[].command` | `transitions[].command` | Объявленная Handled Command |
 | `transitions[].to` | `transitions[].to` | Объявленное состояние |
 | `invariants[].text` | `invariants[].text` | Непустое правило; validator/result добавляются без скрытых defaults |
-| `policies[].text` | `policies[].condition/action` | Разбивается на условие и действие, не скрытая команда |
+| `policies[].text` | `policies[].sourceText` | Клиент не разбивает текст на условие и действие — это выдумывание. Текст идёт в `sourceText`; такая policy допустима в Draft. Для Publish каждая policy должна быть разрешена в `condition` + `action` (пользователь подтверждает разбивку в форме). Дублировать текст в оба поля запрещено (вердикт @AR 2026-12-09, 677e415b) |
 | `commands[].name` | `commands[].name` | Уникальная команда в документе |
 | `commands[].inputVo` | `commands[].inputVo[]` | Только объявленные VO |
 | `commands[].description` | `commands[].description` | Смысл операции |

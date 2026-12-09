@@ -142,11 +142,16 @@
     "policyDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["condition", "action"],
+      "description": "Политика либо разрешена (condition + action), либо неразрешена (только sourceText): допустимо в Draft, Publish отклоняет неразрешённые политики",
+      "required": [],
+      "anyOf": [
+        { "required": ["condition", "action"] },
+        { "required": ["sourceText"] }
+      ],
       "properties": {
         "condition": { "type": "string", "minLength": 1 },
         "action": { "type": "string", "minLength": 1 },
-        "sourceText": { "type": "string" }
+        "sourceText": { "type": "string", "minLength": 1 }
       }
     },
     "commandDefinition": {

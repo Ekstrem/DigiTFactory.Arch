@@ -57,6 +57,7 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 |---|---|
 | `designId + aggregateKey` | Несколько агрегатов одного дизайна; duplicate → 409; изменение ключа без миграции запрещено |
 | Root/VO | Ровно один Root; неизвестные атрибуты/типы не заменяются defaults; `props` остаётся unresolved |
+| Policies | Policy только с `sourceText` проходит Start/SaveDraft (Draft); Publish с неразрешённой policy → 400; дублирование текста в `condition` и `action` не требуется схемой |
 | Commands | Name/inputVo/description/InitialState; ссылка на несуществующую VO/state → 400 |
 | Events | Name/changedVo/when; changedVo не объявлен → 400; отсутствие события требует явной причины |
 | State machine | Нет initial state, unreachable state, duplicate terminal, from/command/to неизвестны → 400 |
