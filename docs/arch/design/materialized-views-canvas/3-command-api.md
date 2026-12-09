@@ -100,9 +100,10 @@
 | `views[].columns[].queryDto` | `views[].columns[].queryDto` | Поле Response DTO Query API |
 | `views[].projections[].event` | `views[].projections[].event` | Created Event из Aggregate Design |
 | `views[].projections[].action` | `views[].projections[].action` | INSERT / UPDATE / DELETE / UPSERT |
-| `views[].projections[].affected` | `views[].projections[].affected[]` | Затронутые колонки |
+| `views[].projections[].affected` | `views[].projections[].affected[]`, исходный текст — в `views[].sourceFields` | Форма даёт свободный текст (`id, user_id`); клиент не разбивает его по запятой. В Draft правило уходит с `affected: []`, текст — в `views[].sourceFields`; **Publish требует хотя бы одну affected-колонку** в каждом правиле (вердикт @AR 2026-12-09, 3e62f1f0) |
 | `views[].indexes[]` | `views[].indexes[]` | PK/IX/UNIQUE/Trigram под Read Scenario |
-| `viewKey` (новое служебное) | `views[].viewKey` | Устойчивый ключ View внутри `designId` |
+| `viewKey` (новое служебное) | `views[].viewKey` | Устойчивый ключ View внутри `designId`. Клиент его **не генерирует**: если `viewKey` не передан или пуст, сервис выводит его из `tableName` как slug (строчные латиница, цифры, дефис) и возвращает в ответе; клиент показывает как read-only. После Start не меняется (уже есть инвариант). Если из `tableName` ключ не выводится — 400 (вердикт @AR 2026-12-09, 3e62f1f0) |
+| частично заполненная строка колонки | `views[].sourceFields` | В канонические `columns[]` попадают только строки со всеми четырьмя полями (`column`, `dbType`, `source`, `queryDto`); неполная строка сохраняется как текст в `views[].sourceFields`, пустая — отбрасывается (вердикт @AR 2026-12-09, 3e62f1f0) |
 
 Пустые строки игнорируются. Неизвестные ViewType, ProjectionAction, DbType и Source
 отклоняются, а не заменяются defaults.

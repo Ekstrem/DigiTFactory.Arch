@@ -101,6 +101,8 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 | Projection Rules | Нет Event/Action/Affected → 400; unknown Action → 400; событие без правила допускается только с `projectionExceptions {event,reason}`, иначе 400 |
 | Query scope | `queryApi` свободной строкой не доказывает индексы; advanced filter/sort без `queryContract` → UNKNOWN/400 на Publish |
 | Индексы | Каждый filter/sort покрыт `indexDefinitions`; отсутствие нужного индекса или неизвестная колонка → 400 |
+| Неразобранный текст View | Draft: правило с `affected: []` и текстом в `views[].sourceFields` проходит Start/SaveDraft; Publish с пустым `affected` → 400; неполная строка колонки — только в `sourceFields` |
+| viewKey | Start/SaveDraft без `viewKey` → сервис выводит slug из `tableName` и возвращает его; невыводимый ключ → 400; попытка изменить `viewKey` после Start → 409 |
 | Timestamps | Только event/persisted timestamp; `now()`/replay wall-clock запрещены |
 | Rebuild | `incremental == clean Rebuild` для текущей MV и append-only history, duplicate/stale/no-op |
 
