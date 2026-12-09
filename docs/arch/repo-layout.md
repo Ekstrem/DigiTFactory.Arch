@@ -119,3 +119,21 @@ DigiTFactory.AggregateDesignCanvas/
 все пять сервисов на месте (106 / 92 / 82 / 91 / 100 файлов), `schemas/` по-прежнему совпадает
 с манифестом. Остаётся за @MRD: `cargo test`, правки спецификаций (`401`, `page`, `pageSize`),
 согласование `test-coverage.md` с логами, коммит `mrd:` поверх `e82c646`.
+
+## 9. Dockerfile — дефект, найденный при проверке `e82c646`
+
+Все пять `services/<name>/Dockerfile` остались от прежних каталогов и предполагают контекст сборки
+«родительский DTF»: они копируют `DigiTFactory.<Service>/`, которых больше нет как корней сервисов,
+а Query и MV — ещё и `Loop/docs/arch/schemas`, которая теперь внутри репозитория. С контекстом
+`services/<name>` такие `COPY` невозможны. До исправления собирать образы по этим Dockerfile нельзя.
+
+**Решение @AR (временное, до registry для `dtf-*`):**
+
+1. Бинарник собирается на хосте сборки из checkout по SHA: `cargo build --release --locked`
+   в `services/<name>`, рядом лежит `DigiTFactory.Rust.Libraries` (§5).
+2. Dockerfile — только runtime-стадия: базовый образ, `COPY target/release/<binary>`, тот же
+   контекст `services/<name>`, без исходников и библиотек внутри образа.
+3. Убрать из Query и MV копирование `Loop/docs/arch/schemas`.
+
+Когда появится registry (PRD-002), Dockerfile получает build-стадию с зависимостями из registry
+при том же контексте; путь бинарника и контекст не меняются. Исправление входит в коммит `mrd:`.
