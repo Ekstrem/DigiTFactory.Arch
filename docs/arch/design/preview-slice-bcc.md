@@ -28,7 +28,7 @@ correlation) ещё открыт, и браузер не должен видет
    `1 ≤ pageSize ≤ 100`, `X-Correlation-Id`, точные `CanvasListItem`/`CanvasDetailResponse`.
    Write-операции можно оставить на потом.
 2. Собрать образ BCC и передать @DO digest.
-3. Загрузить на stand 3–5 реальных Draft через migration CLI (MRD-002), сервер-сервер:
+3. Загрузить на stand 3–5 реальных Draft через migration CLI (MRD-002; **живой запуск выполняет @DO** по решению владельца 2026-12-10 — @MRD поставляет CLI как код), сервер-сервер:
    допустимы `import`-кандидаты manifest; `owner_decision_required` и Journal `6-msa` не грузятся.
    Это первый фактический HTTP-integration прогон MRD-002 (сейчас NOT RUN).
    **Адрес для CLI — внутренний `bcc-app` на VPS (loopback 8096), запуск на самом VPS или через

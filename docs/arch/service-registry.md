@@ -1,6 +1,6 @@
 # Реестр микросервисов фабрики — поставка и готовность
 
-- **Версия:** 0.3, 2026-12-09
+- **Версия:** 0.4, 2026-12-10
 - **Владелец:** @AR
 - **Назначение:** фактический реестр дизайна, разработки, deployment, миграций и FE-перехода
 - **Правило:** наличие строки не означает готовность; статус подтверждается ссылками и фактическими проверками
@@ -55,25 +55,32 @@
 | Query | эндпоинты потребителя текстом в `consumers[].sourceFields` | [Query API](design/query-api-canvas/4-query-api.md) |
 | MaterializedViews | `affected: []` в Draft, текст в `views[].sourceFields`; `viewKey` выводит сервис | [Command API §4](design/materialized-views-canvas/3-command-api.md) |
 
-## 5. Критический путь до живого экрана
+## 5. Состояние и критический путь (2026-12-10)
 
-1. @MRD: правки сервисов под контракты §4 и OpenAPI (`401`), тесты на новом пути, коммит `mrd:`.
-2. @DO: пересборка BCC от SHA, повторный импорт спецификаций, старт API.
-3. @MRD: загрузка 3–5 Draft на стенд через туннель (MRD-002).
-4. @FE: скриншот живого экрана, итоговый вердикт @AR, закрытие FE-007.
+Сделано: закрывающий коммит `90d5e7f` (MRD-001 проверен, можно закрывать); BCC собран и выкачен от SHA
+на preview-стенд; первый живой импорт — **14 Draft XDiary/Chat в реестре** (MRD-002, 19 источников:
+2 ждут решения владельца, 1 конфликт, 2 исключены); этап 1 всех пяти вкладок FE проверен; FE-006, FE-008, FE-010 закрыты.
+
+По решению владельца 2026-12-10 о границе код/инфраструктура: живые запуски миграций, сборка, стенды и данные
+на стенде — @DO; @MRD поставляет код и CLI.
+
+1. @FE: скриншот живого реестра, итоговый вердикт @AR, закрытие FE-007.
+2. @MRD: второй коммит `mrd:` — `401` в OpenAPI, четыре правки сервисов под контракты, `.gitignore`; ревью MRD-003…006.
+3. @DO: остальные четыре образа от второго SHA, повторный импорт спецификаций, старт API; write-маршруты BCC.
+4. @AR: решения владельца по [списку](design/migration/owner-decisions-2026-12-10.md) → обновление манифеста → повторный импорт @DO.
 
 ## 6. DoD владельца
 
 - [x] Все пять контекстов имеют полный и согласованный Discovery 1–5.
 - [ ] Сервисы реализованы на Rust и имеют фактические ссылки на репозитории/SHA — код в едином репозитории, закрывающий коммит `mrd:` не сделан.
 - [ ] Реестр доступен через Gravitee; OpenAPI/маршруты/health/JWT/errors/probes проверены — read-only preview работает, JWT не реализован.
-- [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md), [source-manifest.json](design/migration/source-manifest.json) и [identity-map.json](design/migration/identity-map.json) с отчётами, идемпотентностью и rollback; исходники не изменены — везде dry-run, импортировано 0; правила [cutover](design/migration/cutover-rules.md) заданы.
+- [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md), [source-manifest.json](design/migration/source-manifest.json) и [identity-map.json](design/migration/identity-map.json) с отчётами, идемпотентностью и rollback; исходники не изменены — **BCC: 14 из 19 источников импортированы в Draft на preview-стенде** (состояние B по [cutover](design/migration/cutover-rules.md), файлы остаются источником правды); артефакты 02–05 не импортированы; 5 источников ждут решений владельца.
 - [ ] Нет вторых источников правды: frontend/MCP/петли используют одни контракты — схемы и контракты едины, петли ещё не переведены.
 - [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные — этап 1 всех пяти вкладок проверен на моках, живые roundtrip не начаты.
 - [ ] Для каждого сервиса указаны deployment environment, Base URL, image digest и доказательства — есть только для preview BCC.
 
 ## 7. Открытые решения владельца
 
-- Издатель токенов для [auth-contract.md](design/auth-contract.md) и учётная запись миграции.
-- Remote для `Loop`; флаг archive старого репозитория `DigiTFactory.BoundedContextCanvas` после заморозки.
-- Источники со статусом `owner_decision_required`: Journal `03-ddd` против `6-msa`, Board, Communication, черновики Agents и Access-Control.
+Семь пунктов с вариантами и рекомендациями — [owner-decisions-2026-12-10.md](design/migration/owner-decisions-2026-12-10.md):
+Journal `03-ddd` против `6-msa`; Board; Communication; готовность Agents и Access-Control; `Gatekeeper` у 11 контекстов XDiary;
+издатель токенов; remote для `Loop` и заморозка старого репозитория BCC.
