@@ -22,6 +22,23 @@
   ],
   "responseDtos": [
     {
+      "name": "ChatDetailResponse",
+      "isList": false,
+      "fields": [
+        { "name": "id", "type": "Guid", "sourceColumn": "chat_sessions.id" },
+        { "name": "userId", "type": "Guid", "sourceColumn": "chat_sessions.user_id" },
+        { "name": "sessionId", "type": "int", "sourceColumn": "chat_sessions.session_id" },
+        { "name": "status", "type": "string", "sourceColumn": "chat_sessions.status" },
+        { "name": "subscriberLogin", "type": "string", "sourceColumn": "chat_sessions.subscriber_login" },
+        { "name": "operatorLogin", "type": "string | null", "sourceColumn": "chat_sessions.operator_login" },
+        { "name": "messageCount", "type": "int", "sourceColumn": "chat_sessions.message_count" },
+        { "name": "lastMessageAt", "type": "DateTimeOffset", "sourceColumn": "chat_sessions.last_message_at" },
+        { "name": "createdAt", "type": "DateTimeOffset", "sourceColumn": "chat_sessions.created_at" },
+        { "name": "closedAt", "type": "DateTimeOffset | null", "sourceColumn": "chat_sessions.closed_at" },
+        { "name": "feedback", "type": "FeedbackDto | null", "computedExpression": "from feedback_type, feedback_value, feedback_text when present" }
+      ]
+    },
+    {
       "name": "ChatQueueResponse",
       "isList": true,
       "fields": [
