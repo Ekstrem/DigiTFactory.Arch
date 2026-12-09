@@ -99,3 +99,17 @@ DigiTFactory.AggregateDesignCanvas/
 на новые пути. @MRD сообщает финальные пути и SHA, @AR исправляет ссылки проверкой битых ссылок.
 Зона @MRD в AGENTS §1 (`../DigiTFactory.BoundedContextCanvas/`) подлежит замене на единый
 репозиторий — правит @LM.
+
+## 8. Проверка первого коммита единого репозитория — `f261946` (механика @LM, 2026-12-09)
+
+| Что | Результат |
+|---|---|
+| `schemas/` — копия канонических схем | **Совпадает с источником побайтово**: 11 файлов равны `Loop/docs/arch/schemas` (main `3b737e2`), манифест `.sources.json` актуален, `tools/sync_schemas.py --check` → rc 0 |
+| `services/<name>/` для всех пяти | на месте; у каждого свои `Cargo.toml`, `Cargo.lock`, `Dockerfile`, compose, `Docs`, `migration` |
+| Пути в `services/` | `dtf-*` → `../../../DigiTFactory.Rust.Libraries/crates/…`, `include_str!` → `schemas/`; ссылок на `Loop/` в коде сервисов не осталось, кроме migration-тестов и документов |
+| `target/`, `.tools/` | не в git |
+| **Дубликат в корне** | **Требует удаления.** В корне репозитория закоммичена прежняя корневая копия сервиса AggregateDesignCanvas: `crates/` (43 файла), `Cargo.toml`, `Cargo.lock`, `Dockerfile`, `docker-compose.single.yml`, `Docs/`, `migration/` (40 файлов), `.cargo/config.toml`. Это вторая копия `services/aggregate-design-canvas/` со старыми путями (`../DigiTFactory.Rust.Libraries`, `include_str!("../../../../Loop/…")`), которая не соберётся из чистого клона. В корне должны остаться только `README.md`, `.gitignore`, `schemas/`, `services/`, `tools/`, `.github/` |
+| Логи доказательств | `test-results/` под `Docs/Design` попали в `.gitignore`; `test-coverage.md` ссылается на эти файлы — в чистом клоне ссылки битые. Логи либо приложить как доказательства, либо убрать ссылки |
+
+`f261946` — коммит `lm:` («механика за @MRD»), закрывающим для задач считается последующий
+коммит `mrd:` поверх него (§6).
