@@ -1,0 +1,89 @@
+# Расположение микросервисов Вехи 1 — единый репозиторий
+
+- **Статус:** решение владельца 2026-12-09 (прямое, @DO 2444f396); техническая компоновка — @AR
+- **Область:** MRD-001, 003–006; DO-002…005; PRD-001
+
+## 1. Решение владельца
+
+Все пять микросервисов Вехи 1 — BCC, AggregateDesign, CommandApi, QueryApi, MaterializedViews —
+живут в едином репозитории `DigiTFactory.AggregateDesignCanvas` (каталог `..\DigiTFactory.AggregateDesignCanvas`).
+Имя репозитория не совпадает с именем одного из сервисов: репозиторий общий, сервис
+`aggregate-design-*` — один из пяти. Судьба старого репозитория `DigiTFactory.BoundedContextCanvas`
+(.NET-код, `Docs/Discovery`) — архивация, вопрос владельца.
+
+## 2. Компоновка (решение @AR)
+
+```text
+DigiTFactory.AggregateDesignCanvas/
+  README.md                  общее описание, порядок сборки и проверки
+  schemas/                   синхронизированная копия канонических схем (§4)
+  services/
+    bounded-context-canvas/  Rust-реализация BCC (переносится из DigiTFactory.BoundedContextCanvas)
+    aggregate-design-canvas/
+    command-api-canvas/
+    query-api-canvas/
+    materialized-views-canvas/
+```
+
+Каждый сервис переносится целиком и сохраняет самостоятельность:
+
+- свой `Cargo.toml` workspace и `Cargo.lock` — гейты запускаются с `--locked`, объединять пять
+  lock-файлов в один workspace не нужно;
+- свои `crates/`, `Dockerfile`, `docker-compose.single.yml`, `Docs/Design`, `Docs/Discovery`, `migration/`;
+- свои команды `fmt / clippy / build / test / PostgreSQL suites` и свой `test-coverage.md`.
+
+Общего umbrella-workspace нет: он заставил бы согласовать версии зависимостей пяти сервисов
+и обесценил бы уже полученные доказательства.
+
+Не попадают в репозиторий: `target/`, `.tools/` (локальный toolchain и registry), `.npm-cache/`,
+секреты, `test-results/` с временными логами можно держать только как приложенные доказательства.
+
+## 3. Что меняется при переносе
+
+| Что | Сейчас | После переноса |
+|---|---|---|
+| Зависимости `dtf-*` | `../DigiTFactory.Rust.Libraries/crates/…` | `../../../DigiTFactory.Rust.Libraries/crates/…` |
+| Ссылки на канонические схемы Loop | `include_str!("../../../../Loop/docs/arch/schemas/…")` | `include_str!("../../../../schemas/…")` — копия внутри репозитория (§4) |
+| Контекст сборки образа | корень каталога сервиса | `services/<имя-сервиса>` |
+| Ветки | `role/mrd-dtf-<задача>` в каждом каталоге | те же ветки в едином репозитории |
+| Discovery-канвасы BCC as-is | `DigiTFactory.BoundedContextCanvas/Docs/Discovery` | переносятся в `services/bounded-context-canvas/Docs/Discovery` до архивации старого репозитория |
+
+## 4. Канонические схемы — копия с контролем расхождения
+
+Сейчас сервисы включают схемы и примеры из `Loop/docs/arch/schemas` относительным путём через
+границу репозитория. Сборка из чистого клона на VPS этот путь не найдёт. Копировать схемы руками
+нельзя — появится второй источник правды. Поэтому:
+
+1. Источник правды остаётся у @AR: `Loop/docs/arch/schemas/*` (`.schema.json`, `examples/`).
+2. В репозитории лежит синхронизированная копия `schemas/` с манифестом `schemas/.sources.json`
+   (sha256 каждого файла) — тот же приём, что и для инструментов `tools/` из LoopMaker.
+3. Тест каждого сервиса включает схему из `schemas/`, не из Loop.
+4. Гейт `guard-schemas`: копия совпадает с источником по sha256; расхождение — красный.
+   Так же, как `guard-tools`.
+
+## 5. Сборка из чистого клона
+
+Оба внешних зависимости должны быть явными:
+
+- **Библиотеки `dtf-*`.** Пока зависимость идёт по пути, хост сборки обязан иметь рядом
+  `DigiTFactory.Rust.Libraries` того же уровня каталогов; это записывается в `README.md`
+  репозитория и в ранбук @DO. Постоянное решение — публикация библиотек в registry; вопрос @PRD/@LM.
+- **Схемы.** Внутри репозитория (§4), внешних путей нет.
+
+## 6. Условия закрытия задач
+
+| Задача | Условие |
+|---|---|
+| MRD-001, 003, 004, 005 | SHA коммита `mrd:` в едином репозитории, указанный в `## Результат`; вердикты ревью — [reviews/MRD-001-003-004-005.md](design/reviews/MRD-001-003-004-005.md) |
+| MRD-006 | то же после завершения сервиса и учёта `projectionExceptions` / `queryContract` |
+| DO-002…005 | образ построен от SHA этого коммита; digest, immutable-поставка и rollback по digest |
+
+Коммит в старом репозитории BCC — промежуточное доказательство, закрывающим считается SHA
+единого репозитория.
+
+## 7. Последствия для документов @AR
+
+Ссылки в `docs/arch` на `DigiTFactory.BoundedContextCanvas/…` после переноса нужно перевести
+на новые пути. @MRD сообщает финальные пути и SHA, @AR исправляет ссылки проверкой битых ссылок.
+Зона @MRD в AGENTS §1 (`../DigiTFactory.BoundedContextCanvas/`) подлежит замене на единый
+репозиторий — правит @LM.
