@@ -102,13 +102,15 @@
 | `busEvents[].source` | `busEvents[].source` | Источник события, не секретный endpoint |
 | `requestDtos[].name` | `requestDtos[].name` | Уникальное имя DTO в документе |
 | `requestDtos[].fields` | `requestDtos[].fields[]` | Структурированные `name,type,required,source,voCorrelation` |
-| `requestDtos[].voCorrelation` | `requestDtos[].fields[].voCorrelation` | Корреляция с VO или metadata/auth |
-| `responseDto` | `responseDto` | Единый Operation Response всех доменных команд |
+| `requestDtos[].voCorrelation` | `requestDtos[].sourceFields` (в составе исходного текста), после подтверждения — `requestDtos[].fields[].voCorrelation` | Корреляция на уровне DTO в форме — одна на весь DTO; клиент не разносит её по полям. Пока поля не подтверждены, значение сохраняется в тексте `sourceFields` этого DTO; новое поле не вводится (вердикт @AR 2026-12-09, 285878b1) |
+| `responseDto` | `sourceResponseDto` в Draft; `responseDto` — после подтверждения | Форма даёт JSON-строку с перечислениями (`result: Success \| Exception \| WithWarnings`, `reasons: string[]`); клиент не выбирает одно значение. Исходная строка уходит в `sourceResponseDto`, канонический `responseDto` заполняется, только когда пользователь подтвердит конкретные значения. Подстановка (`result: "Success"`, пустой `reasons`) запрещена (вердикт @AR 2026-12-09, 285878b1) |
 
 Legacy `fields` как JSON-like строка сохраняется в `sourceFields` до подтверждения типов;
 не подменяется автоматически подтверждёнными `FieldDefinition[]`.
 
 Обязательные свойства Response DTO: `aggregateId`, `version`, `result`, `reasons`, `isSuccess`.
+В Draft достаточно `sourceResponseDto`; **Publish требует разрешённый `responseDto`** и отклоняет
+документ только с `sourceResponseDto`.
 `result` = `Success | WithWarnings | Exception`; `reasons` массив, а не `null` по умолчанию.
 
 ## 5. Response DTO

@@ -74,6 +74,7 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 | Bus Events | Event/command/source обязательны; HTTP endpoint не создаётся |
 | Request DTO | Плоские camelCase поля; unknown type/source/correlation → 400; `sourceFields` не выдаётся за типы |
 | Operation Response | `aggregateId/version/result/reasons/isSuccess`; неполный DTO → 400 |
+| Response DTO unresolved | Draft только с `sourceResponseDto` проходит Start/SaveDraft; Publish без разрешённого `responseDto` → 400; DTO-level `voCorrelation` в `requestDtos[].sourceFields` допустим в Draft |
 | OpenAPI | `info.version = apiVersion`; Draft preview ≠ Published production; drift красный |
 | MV/history | Все authoring events full document; duplicate/stale/no-op и Rebuild совпадают |
 

@@ -35,6 +35,11 @@
       "items": { "$ref": "#/$defs/requestDtoDefinition" }
     },
     "responseDto": { "$ref": "#/$defs/operationResponseDefinition" },
+    "sourceResponseDto": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Исходное текстовое описание Operation Response из формы; допустимо в Draft вместо responseDto. Publish требует разрешённый responseDto"
+    },
     "contentHash": { "$ref": "#/$defs/contentHash" },
     "updatedAt": { "type": "string", "format": "date-time" },
     "sourceFields": {
