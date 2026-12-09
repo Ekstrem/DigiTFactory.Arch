@@ -1,0 +1,66 @@
+# BCC preview slice — живой реестр в браузере раньше полной приёмки
+
+- **Ревизия:** 0.1
+- **Основание:** просьба владельца 2026-12-09 «пораньше показать хоть какой-то живой кусок» (через @FE 06:01)
+- **Источники:** [4-query-api.md](bounded-context-canvas/4-query-api.md), [gravitee-bcc.md](gravitee-bcc.md), [0-implementation-review](bounded-context-canvas/0-implementation-review.md)
+- **Задачи:** MRD-001, MRD-002, DO-002, FE-001 (read-часть), FE-006
+
+## 1. Вердикт
+
+Read-only кусок BCC разрешено показать до закрытия полной приёмки MRD-001. Это **preview stand**,
+а не production: он не закрывает MRD-001/DO-002/FE-001 и не считается Published-контрактом.
+
+| Разрешено в preview | Запрещено в preview |
+|---|---|
+| `GET /api/v1/bounded-contexts` — реестр с `q/status/page/pageSize` и полным `total` | Любая write-команда из браузера (Start/Save/Publish/Revise/Deprecate) |
+| `GET /api/v1/bounded-contexts/{id}` — полный документ | Прямой доступ к сервису мимо Gravitee |
+| `GET /health` | Заявления о production-готовности, auth или приёмке |
+| Документы в статусе Draft | Публикация (Publish) как часть demo |
+
+Write-маршруты блокируются на шлюзе, а не только не вызываются фронтом: AR-IMP-03 (no-op
+correlation) ещё открыт, и браузер не должен видеть незавершённую write-семантику.
+
+## 2. Условия по ролям
+
+### @MRD
+
+1. До импорта в Gravitee исправить GET-часть OpenAPI (подмножество AR-IMP-05): `page ≥ 1`,
+   `1 ≤ pageSize ≤ 100`, `X-Correlation-Id`, точные `CanvasListItem`/`CanvasDetailResponse`.
+   Write-операции можно оставить на потом.
+2. Собрать образ BCC и передать @DO digest.
+3. Загрузить на stand 3–5 реальных Draft через migration CLI (MRD-002), сервер-сервер:
+   допустимы `import`-кандидаты manifest; `owner_decision_required` и Journal `6-msa` не грузятся.
+   Это первый фактический HTTP-integration прогон MRD-002 (сейчас NOT RUN).
+
+### @DO
+
+1. Поднять BCC на stand по digest.
+2. Импортировать OpenAPI в Gravitee отдельным API с пометкой `preview`.
+3. На шлюзе оставить только GET-операции; write → `405`/`403`.
+4. CORS на этом API для локального DMA: явные origin dev-сервера (например `http://localhost:5173`),
+   заголовки `Content-Type`, `X-Correlation-Id`, `Authorization`/API-key.
+5. **Не KEY_LESS:** на stand реальные дизайны Chat/XDiary. Минимум — API-key plan; ключ @FE
+   получает по секретному каналу. KEY_LESS допустим только для синтетических demo-данных.
+6. Передать @FE публичный Base URL (не секрет) и подтвердить direct-deny.
+
+### @FE
+
+1. Подменить источник реестра на `GET` без изменения UI; Base URL берётся из настроек, не `localhost:5000`.
+2. Обработать `401/403`, пустой реестр, загрузку и ошибки шлюза; пустой список — не «нет вкладки».
+3. Не вызывать write-команды; старый sectional-клиент (`bc-api.js` на `localhost:5000`) в preview не использовать.
+4. В UI показывать статус Draft и метку preview.
+
+## 3. Порядок — минимальный путь до экрана
+
+1. @MRD: GET-OpenAPI → образ → digest. 2. @DO: stand → Gravitee (GET-only, key, CORS) → Base URL.
+3. @MRD: загрузить Draft через migration CLI. 4. @FE: переключить источник, проверить в браузере.
+
+Шаги 3 и 4 независимы: @FE может показать пустой реестр сразу после шага 2.
+
+## 4. Что это доказывает и чего не доказывает
+
+Доказывает: сервис стартует, read-side и Gravitee-маршрут работают, реестр отображается в DMA,
+migration CLI проходит реальный HTTP Start.
+
+Не доказывает: write-семантику, no-op/retry, Rebuild recovery, production auth, migration rollback,
+cutover петель. Эти пункты остаются в MRD-001/002, DO-002, FE-001 без изменений.
