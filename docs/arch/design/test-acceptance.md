@@ -95,8 +95,9 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 | `designId + viewKey` | Несколько Views; duplicate viewKey/tableName → 409 |
 | ViewDefinition | Нет tableName/type/queryApi/readModelClass → 400; unknown ViewType → 400 |
 | Колонки | Нет dbType/source/queryDto → 400; неизвестный DbType/Source → 400 |
-| Projection Rules | Нет Event/Action/Affected → 400; unknown Action → 400; событие без правила/причины → 400 |
-| Индексы | PK/UNIQUE/фильтры/сортировка соответствуют Query API; отсутствие нужного индекса → 400 |
+| Projection Rules | Нет Event/Action/Affected → 400; unknown Action → 400; событие без правила допускается только с `projectionExceptions {event,reason}`, иначе 400 |
+| Query scope | `queryApi` свободной строкой не доказывает индексы; advanced filter/sort без `queryContract` → UNKNOWN/400 на Publish |
+| Индексы | Каждый filter/sort покрыт `indexDefinitions`; отсутствие нужного индекса или неизвестная колонка → 400 |
 | Timestamps | Только event/persisted timestamp; `now()`/replay wall-clock запрещены |
 | Rebuild | `incremental == clean Rebuild` для текущей MV и append-only history, duplicate/stale/no-op |
 

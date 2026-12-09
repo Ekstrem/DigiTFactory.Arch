@@ -28,11 +28,17 @@ Materialized Views. Он защищает атомарность таблиц, �
 | **ViewDefinition** | `ViewKey: string`, `TableName: string`, `Type: ViewType`, `QueryApi: string`, `ReadModelClass: string` | Спецификация одной MV |
 | **ColumnDefinition** | `Column: string`, `DbType: string`, `Source: string`, `QueryDto: string` | Колонка, её источник и поле Response DTO |
 | **ProjectionRule** | `Event: string`, `Action: ProjectionAction`, `Affected: string[]` | Правило применения Created Event |
-| **IndexDefinition** | `Text: string` | PK/IX/UNIQUE/Trigram под Read Scenario |
+| **ProjectionException** | `Event: string`, `Reason: string` | Явная причина отсутствия Projection Rule |
+| **QueryContract** | `Filters[]`, `Sort[]`, `Pagination` | Машинно-проверяемый scope Query API |
+| **IndexDefinition** | `Name`, `Kind`, `Columns[]`, `Predicate?` | PK/UNIQUE/Filter/Sort/FilterSort/Trgm |
 | **Draft** (`MaterializedViewDraft`) | `ContextName`, `Views: ViewDefinition[]`, `ContentHash: string` | Полный редактируемый документ |
 | **Publication** | `Version: long`, `PublishedAt: DateTimeOffset`, `ContentHash: string` | Замороженная версия документа |
 
-`ViewDefinition` дополнительно содержит `columns[]`, `projections[]` и `indexes[]`.
+`ViewDefinition` дополнительно содержит `columns[]`, `projections[]`, `projectionExceptions[]`,
+`queryContract`, `indexes[]` и `indexDefinitions[]`. `queryApi` остаётся ссылкой/отображаемым URI,
+но не служит доказательством индексов: фильтры и сортировка проверяются по `queryContract`
+и `indexDefinitions`. Без структурированного контракта разрешён только простой lookup по PK;
+расширенный filter/sort имеет статус UNKNOWN и не может быть Published как доказанный.
 `Source` колонки имеет явное происхождение: Created Event, AggregateId, resulting Version,
 persisted timestamp или формула от них.
 
@@ -42,6 +48,9 @@ persisted timestamp или формула от них.
 |------|---------|
 | ViewType | Основная, Специализированная, Append-only, Агрегированная, Убывающая |
 | ProjectionAction | INSERT, UPDATE, DELETE, UPSERT |
+| FilterOperator | Eq, In, Range, Like |
+| SortDirection | ASC, DESC |
+| IndexKind | PrimaryKey, Unique, Filter, Sort, FilterSort, Trgm |
 | CanvasStatus | Draft, Published, Deprecated |
 
 Неизвестные типы и действия отклоняются; default substitutions запрещены.
@@ -74,10 +83,10 @@ Deprecated терминален; новая версия спецификаци�
 | Read Model | Каждая View имеет TableName, Type, QueryApi и ReadModelClass | `IsViewComplete` |
 | Колонки | Каждая колонка имеет DbType, Source и QueryDto | `AreColumnsSourced` |
 | Источник | Source относится к Created Event/AggregateId/Version/timestamp или явной формуле | `IsSourceKnown` |
-| События | Каждое Created Event имеет Projection Rule или явную причину отсутствия | `AreEventsMapped` |
+| События | Каждое Created Event имеет Projection Rule или `ProjectionException {event, reason}`; ни одного из них → 400 | `AreEventsMapped` |
 | Действия | Action ∈ {INSERT, UPDATE, DELETE, UPSERT} и имеет affected columns | `IsProjectionActionValid` |
 | Идемпотентность | Duplicate/stale не меняет состояние; same-version другой payload → конфликт | `IsVersionConflictSafe` |
-| Индексы | PK/UNIQUE/фильтры/сортировка соответствуют Query API | `AreIndexesSufficient` |
+| Индексы | Каждый filter/sort из `queryContract` покрыт `indexDefinitions`; свободный `queryApi` сам по себе не доказательство | `AreIndexesSufficient` |
 | Timestamps | `updated_at/changed_at` происходят только из event/persisted timestamp | `HasDeterministicTimestamps` |
 | Rebuild | Одни mapping functions поддерживают incremental и reset+replay обеих форм | `IsRebuildEquivalent` |
 | Публикация | Таблицы, колонки, события, правила, индексы и DTO correlations полны | `IsPublishable` |

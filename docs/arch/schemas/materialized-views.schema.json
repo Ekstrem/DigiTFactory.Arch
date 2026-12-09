@@ -67,6 +67,84 @@
         }
       }
     },
+    "projectionException": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "reason"],
+      "properties": {
+        "event": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "filterDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "column", "operator"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "column": { "type": "string", "minLength": 1 },
+        "operator": {
+          "type": "string",
+          "enum": ["Eq", "In", "Range", "Like"]
+        }
+      }
+    },
+    "sortDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "column", "direction"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "column": { "type": "string", "minLength": 1 },
+        "direction": {
+          "type": "string",
+          "enum": ["ASC", "DESC"]
+        }
+      }
+    },
+    "paginationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultPageSize", "maxPageSize"],
+      "properties": {
+        "defaultPageSize": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "maxPageSize": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "queryContractDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filters", "sort", "pagination"],
+      "properties": {
+        "filters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/filterDefinition" }
+        },
+        "sort": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sortDefinition" }
+        },
+        "pagination": { "$ref": "#/$defs/paginationDefinition" }
+      }
+    },
+    "indexDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "columns"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["PrimaryKey", "Unique", "Filter", "Sort", "FilterSort", "Trgm"]
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "predicate": { "type": "string" }
+      }
+    },
     "viewDefinition": {
       "type": "object",
       "additionalProperties": false,
@@ -85,9 +163,25 @@
           "type": "array",
           "items": { "$ref": "#/$defs/projectionRule" }
         },
+        "projectionExceptions": {
+          "description": "События без Projection Rule с явной предметной причиной",
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/projectionException" }
+        },
+        "queryContract": {
+          "description": "Машинно-проверяемый scope Query API: фильтры, сортировка и pagination",
+          "$ref": "#/$defs/queryContractDefinition"
+        },
         "indexes": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
+        },
+        "indexDefinitions": {
+          "description": "Структурированные индексы для доказательства filter/sort sufficiency",
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/indexDefinition" }
         }
       }
     },

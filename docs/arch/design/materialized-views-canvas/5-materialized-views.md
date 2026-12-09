@@ -32,8 +32,11 @@
 | `updated_at` | timestamptz | Persisted event timestamp | `updatedAt` |
 
 `document` включает все `views[]` с `viewKey`, `tableName`, `type`, `queryApi`,
-`readModelClass`, `columns[]`, `projections[]`, `indexes[]`. Типы/источники колонок
-не заменяются defaults в проекции.
+`readModelClass`, `columns[]`, `projections[]`, `projectionExceptions[]`, `queryContract`,
+`indexes[]` и `indexDefinitions[]`. Типы/источники колонок не заменяются defaults в проекции.
+`projectionExceptions` фиксирует `event + reason` для события без Projection Rule.
+`queryContract + indexDefinitions` являются машинным доказательством filter/sort/index
+sufficiency; свободная строка `queryApi` остаётся только ссылкой.
 
 ### Ограничения и индексы
 
