@@ -5,19 +5,20 @@
   "description": "Канонический Command API Document для DMA, HTTP, MCP и миграции. designId/contextName/version обязательны при Start; команды, DTO, события и correlations проверяются доменными инвариантами.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["designId", "contextName", "version"],
+  "required": ["designId", "contextName", "apiVersion"],
   "properties": {
     "commandApiId": { "$ref": "#/$defs/uuid" },
     "designId": { "$ref": "#/$defs/uuid" },
     "contextName": { "type": "string", "minLength": 1, "maxLength": 160 },
     "version": {
-      "description": "SemVer контракта или монотонная версия документа",
-      "anyOf": [
-        { "$ref": "#/$defs/semVer" },
-        { "type": "integer", "minimum": 1 }
-      ]
+      "description": "Монотонная версия документа (optimistic concurrency); только в ответе, в запросах не передаётся",
+      "type": "integer",
+      "minimum": 1
     },
-    "apiVersion": { "$ref": "#/$defs/semVer" },
+    "apiVersion": {
+      "description": "SemVer контракта API — идентичность документа вместе с designId; обязателен в Start и SaveDraft",
+      "$ref": "#/$defs/semVer"
+    },
     "status": { "$ref": "#/$defs/canvasStatus" },
     "endpoints": {
       "type": "array",

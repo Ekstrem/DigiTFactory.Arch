@@ -36,7 +36,7 @@
 {
   "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
   "contextName": "Chat",
-  "version": "1.0.0",
+  "apiVersion": "1.0.0",
   "endpoints": [
     {
       "method": "POST",
@@ -58,12 +58,15 @@
 }
 ```
 
-`designId`, `contextName`, `version` обязательны. Неполный Draft допускает пустые коллекции,
+`designId`, `contextName`, `apiVersion` обязательны. **`version` (integer) в запросах не передаётся** —
+это монотонная версия документа, сервис возвращает её в ответе; в командах изменения используется
+`expectedVersion` (вердикт @AR 2026-12-10, 80009161). Неполный Draft допускает пустые коллекции,
 но неизвестные HTTP methods, типы и default substitutions запрещены.
 
 ### SaveCommandApiDraftRequest
 
-Все поля документа, кроме `designId` и `commandApiId`, плюс:
+Все поля документа, кроме `designId`, `commandApiId`, `status` и `version` (включая необязательные
+`sourceFields` и `sourceResponseDto` — **симметрично Start**), плюс:
 
 ```json
 { "expectedVersion": 3 }

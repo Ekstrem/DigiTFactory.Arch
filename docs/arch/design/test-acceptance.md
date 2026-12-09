@@ -18,6 +18,7 @@
 | InMemory lifecycle | Команды и queries через production wiring; durable → projections → read |
 | PostgreSQL integration | Clean DB, replay, concurrency, rollback, JSONB, history, Rebuild |
 | Migration integration | N01/N1, полные/неполные/конфликтные входы, идемпотентность, отчёт, rollback |
+| Имя поля версии | `apiVersion` (SemVer) — идентичность документа в запросах и ответах Command/Query; `version` (integer) — монотонная версия документа, только в ответе; `expectedVersion` — в командах изменения. В запросах нет поля `version`, Start и SaveDraft симметричны по необязательным полям Draft |
 | State machine contract | Каждое `state × command`: разрешено/отклонено/409, side effects и отсутствие событий при ✗ |
 | FE/Gravitee | Тот же контракт через APIM, без direct access, ошибки и correlation без подмены |
 
