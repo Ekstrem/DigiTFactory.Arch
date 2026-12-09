@@ -24,6 +24,7 @@
 - **OpenAPI:** генерируется из кода в Git и импортируется в Gravitee, не редактируется вручную в APIM.
 - **Base URL / health / secrets / среда:** назначает @DO в DO-002; в реестре появятся только фактические значения после deploy.
 - **Прямой доступ мимо Gravitee:** запрещён.
+- **Gravitee publication contract:** [gravitee-bcc.md](design/gravitee-bcc.md).
 
 ## 3. [Канонические JSON Schema](schemas/README.md)
 
