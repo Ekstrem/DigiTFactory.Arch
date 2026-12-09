@@ -86,7 +86,7 @@ Deprecated терминален; новая версия спецификаци�
 | События | Каждое Created Event имеет Projection Rule или `ProjectionException {event, reason}`; ни одного из них → 400 | `AreEventsMapped` |
 | Действия | Action ∈ {INSERT, UPDATE, DELETE, UPSERT} и имеет affected columns | `IsProjectionActionValid` |
 | Идемпотентность | Duplicate/stale не меняет состояние; same-version другой payload → конфликт | `IsVersionConflictSafe` |
-| Индексы | Каждый filter/sort из `queryContract` покрыт `indexDefinitions`; свободный `queryApi` сам по себе не доказательство | `AreIndexesSufficient` |
+| Индексы | **Publish:** наличие `queryContract` обязательно (без объявленного scope Query API достаточность индексов недоказуема), каждый filter/sort покрыт `indexDefinitions`, есть `PrimaryKey`/`Unique`, виды индексов известны (`PK:`/`IX`/`UNIQUE`/`Trigram`). **Draft:** ничего из этого не требуется — исходные строки индексов переносятся как есть (вердикт @AR 2026-12-09, aca97978) | `AreIndexesSufficient` |
 | Timestamps | `updated_at/changed_at` происходят только из event/persisted timestamp | `HasDeterministicTimestamps` |
 | Rebuild | Одни mapping functions поддерживают incremental и reset+replay обеих форм | `IsRebuildEquivalent` |
 | Публикация | Таблицы, колонки, события, правила, индексы и DTO correlations полны | `IsPublishable` |
