@@ -16,6 +16,16 @@
     "description": { "type": "string" },
     "status": { "$ref": "#/$defs/canvasStatus" },
     "version": { "type": "integer", "minimum": 1 },
+    "noEventsReason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Явная причина отсутствия Created Events; обязательна только при отсутствии events[]"
+    },
+    "states": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/stateDefinition" }
+    },
     "valueObjects": {
       "type": "array",
       "default": [],
@@ -82,6 +92,16 @@
         "type": { "type": "string", "minLength": 1 },
         "required": { "type": "boolean" },
         "cardinality": { "type": "string", "minLength": 1 }
+      }
+    },
+    "stateDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "isInitial", "isTerminal"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "isInitial": { "type": "boolean" },
+        "isTerminal": { "type": "boolean" }
       }
     },
     "valueObjectDefinition": {

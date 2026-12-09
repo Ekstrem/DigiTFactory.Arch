@@ -23,6 +23,12 @@
       "sourceProps": "Type, Text, Platform, Application, ContentId"
     }
   ],
+  "states": [
+    { "name": "New", "isInitial": true, "isTerminal": false },
+    { "name": "Active", "isInitial": false, "isTerminal": false },
+    { "name": "InProgress", "isInitial": false, "isTerminal": false },
+    { "name": "Closed", "isInitial": false, "isTerminal": true }
+  ],
   "transitions": [
     { "from": "New", "command": "SubscriberRequestQuestion", "to": "Active" },
     { "from": "Active", "command": "OperatorDequeueRequest", "to": "InProgress" },

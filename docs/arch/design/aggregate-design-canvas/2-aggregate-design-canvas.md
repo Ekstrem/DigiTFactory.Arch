@@ -35,7 +35,7 @@
 | **EventDefinition** | `Name: string`, `ChangedVo: string[]`, `When: string` | Created Event |
 | **Throughput** | `Tps: string`, `Concurrency: string`, `OnePerClient: bool?` | Ожидаемая нагрузка, не измерение |
 | **Size** | `EventsPerLife: string`, `Lifetime: string`, `Snapshots: string` | Объём и storage-требования |
-| **Draft** (`AggregateDesignDraft`) | `Name`, `CreatedWhen`, `EndsWhen`, `Description`, `ValueObjects[]`, `Transitions[]`, `Invariants[]`, `Policies[]`, `Commands[]`, `Events[]`, `Throughput`, `Size`, `ContentHash` | Полный редактируемый документ |
+| **Draft** (`AggregateDesignDraft`) | `Name`, `CreatedWhen`, `EndsWhen`, `Description`, `States[]`, `ValueObjects[]`, `Transitions[]`, `Invariants[]`, `Policies[]`, `Commands[]`, `Events[]`, `NoEventsReason?`, `Throughput`, `Size`, `ContentHash` | Полный редактируемый документ; при пустом Events[] причина обязательна |
 | **Publication** | `Version: long`, `PublishedAt: DateTimeOffset`, `ContentHash: string` | Замороженная версия документа |
 
 `props`, `inputVo` и `changedVo` из DMA при миграции преобразуются в структурированные
