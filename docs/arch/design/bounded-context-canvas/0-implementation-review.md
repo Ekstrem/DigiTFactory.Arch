@@ -8,6 +8,24 @@
 > Обнаруженные пункты — реализационные gaps для MRD-001, не новые ADR. Ни один PASS
 > этим документом не подтверждён. Требуется фактический прогон на итоговом SHA.
 
+## 0. Повторная проверка 2026-12-09 — фактическое состояние
+
+| ID | Статус | Подтверждение / остаток |
+|---|---|---|
+| **AR-IMP-01** | **Исправлено статически** | InMemory и PostgreSQL теперь выполняют `catch_up`: durable events загружаются по stream/version и out-of-order task догоняет predecessors, не теряя newer event |
+| **AR-IMP-02** | **Исправлено статически** | Добавлен общий `validate_lifecycle_transition` для replay/projection; `Deprecated → Revised` запрещён; impossible-import named test заявлен PASS |
+| **AR-IMP-03** | **Остаётся открытым** | `finish(no_op)` по-прежнему возвращает успех до durable receipt; no-op correlation registry и exact retry после продвижения версии не доказаны |
+| **AR-IMP-04** | **Остаётся открытым** | `rebuild_with_batch_size` по-прежнему в storage, reset коммитится до replay; application-owned backup/restore и crash recovery отсутствуют |
+| **AR-IMP-05** | **Остаётся открытым** | OpenAPI fixture по-прежнему допускает `page/pageSize minimum=0`, не имеет max100; correlation header и 401 не объявлены |
+
+MRD зафиксировал фактические quality gates с логами: fmt/clippy/build **PASS**, workspace
+**36 passed / 2 ignored**, explicit PostgreSQL **2 passed**, оба negative control **PASS**.
+Docker/compose **NOT RUN**; отдельный Rust 1.85 run **NOT RUN**. Рабочее дерево всё ещё не имеет
+нового Git commit/SHA, поэтому окончательная приёмка и DO handoff не выполняются.
+
+Зелёный PostgreSQL Rebuild не закрывает автоматически crash-recovery gap AR-IMP-04, а golden
+OpenAPI drift не закрывает семантический gap AR-IMP-05.
+
 ## 1. HIGH — исправить до приёмки
 
 ### AR-IMP-01. Out-of-order projection может необратимо пропустить newer event до Rebuild
