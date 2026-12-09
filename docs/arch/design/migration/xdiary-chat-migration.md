@@ -41,6 +41,14 @@ originalId?, originalHash, migrationRunId
   Алгоритм — UUID v5 (SHA-1), **не** `uuid.NAMESPACE_URL`. Значения и алгоритм проверки
   зафиксированы в [identity-map.json](identity-map.json).
 - `sourceRoot`: `Chat/03-ddd`, `XDiary/03-ddd`, `Chat.Go`, `DigiTFactory.BoundedContextCanvas`.
+
+**Стабильность идентичности при переносе (2026-12-09).** `sourceRef` и `sourceRoot` — это ключи
+`designId`; они не меняются при переезде файлов. Физический путь источника в манифесте (`path`,
+`repository`) может обновляться отдельно: самоописание BCC теперь физически лежит в
+`DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery`, но его
+`sourceRef` остаётся `DigiTFactory.BoundedContextCanvas/Docs/Discovery` со своим `designId`
+из [identity-map.json](identity-map.json). Обновление `path` в манифесте — за @MRD, при этом
+пересчёт `designId` недопустим.
 - `contextKey`: стабильное имя контекста из BCC (`BC-Messages`, `BC-Journal`, …).
 - `6-msa/BC-Journal` получает `sourceKind=conflict` и **не сливается** с `03-ddd/BC-Journal`.
 

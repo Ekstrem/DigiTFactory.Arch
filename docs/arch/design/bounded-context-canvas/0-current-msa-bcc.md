@@ -9,11 +9,11 @@
 
 ## Пять артефактов как есть
 
-1. [Bounded Context Canvas](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/1-bounded-context-canvas.md)
-2. [Aggregate Design Canvas](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/2-aggregate-design-canvas.md)
-3. [Command API](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/3-command-api.md)
-4. [Query API](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/4-query-api.md)
-5. [Materialized Views](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/5-materialized-views.md)
+1. [Bounded Context Canvas](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/1-bounded-context-canvas.md)
+2. [Aggregate Design Canvas](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/2-aggregate-design-canvas.md)
+3. [Command API](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/3-command-api.md)
+4. [Query API](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/4-query-api.md)
+5. [Materialized Views](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/5-materialized-views.md)
 
 ## Что важно при чтении
 

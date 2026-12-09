@@ -1,7 +1,7 @@
 # Materialized Views: BoundedContextCanvas
 
 > **Ревизия:** 0.3, в проектировании (AR-002)  
-> **Источник:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/5-materialized-views.md)  
+> **Источник:** [Discovery 0.1](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/5-materialized-views.md)  
 > **Назначение:** основная проекция + append-only history; обе пересоздаются из Event Store
 
 ## 1. Обзор

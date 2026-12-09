@@ -1,7 +1,7 @@
 # Command API: BoundedContextCanvas — контракт BE ↔ FE
 
 > **Ревизия:** 0.5, в проектировании (AR-002; 0.5 — `sourceFields` в Start/Save, решение @AR 2026-12-09)  
-> **Источники:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/3-command-api.md), [DMA form](../../../../../DMA/src/canvases/BoundedContextCanvas.jsx), [DMA API client](../../../../../DMA/src/lib/bc-api.js), [ApiPanel](../../../../../DMA/src/components/ApiPanel.jsx)  
+> **Источники:** [Discovery 0.1](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/3-command-api.md), [DMA form](../../../../../DMA/src/canvases/BoundedContextCanvas.jsx), [DMA API client](../../../../../DMA/src/lib/bc-api.js), [ApiPanel](../../../../../DMA/src/components/ApiPanel.jsx)  
 > **Назначение:** единый контракт для backend @MRD и frontend-задачи DMA, без sectional-копий
 
 ## 1. Общие правила

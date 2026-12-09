@@ -32,7 +32,7 @@ OpenAPI drift не закрывает семантический gap AR-IMP-05.
 
 **Доказательство:**
 
-- [projection.rs:201–207](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-storage/src/projection.rs) принимает только строго `current.version + 1` и возвращает ошибку при gap;
+- [projection.rs:201–207](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-storage/src/projection.rs) принимает только строго `current.version + 1` и возвращает ошибку при gap;
 - [in_memory.rs:81–107](../../../../../DigiTFactory.Rust.Libraries/crates/dtf-eventbus-inmemory/src/in_memory.rs) запускает projections независимыми Tokio tasks, ошибки только логирует.
 
 **Контрпример:** v2 и v3 durable; task v3 выполняется первым и отклоняется, затем v2 применяется.
@@ -47,9 +47,9 @@ OpenAPI drift не закрывает семантический gap AR-IMP-05.
 
 **Доказательство:**
 
-- [projection.rs:226–259](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-storage/src/projection.rs) проверяет версии и Started, но перезаписывает состояние без проверки `fromState → toState`;
+- [projection.rs:226–259](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-storage/src/projection.rs) проверяет версии и Started, но перезаписывает состояние без проверки `fromState → toState`;
 - writer проверяет версии, но не допустимость перехода;
-- существующий тест в [state_machine_contract.rs:179–190](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-tests/tests/state_machine_contract.rs) проверяет отсутствие Document, а не запрещённый переход.
+- существующий тест в [state_machine_contract.rs:179–190](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-tests/tests/state_machine_contract.rs) проверяет отсутствие Document, а не запрещённый переход.
 
 **Контрпример:** полный корректный поток `Deprecated vN → Revised vN+1` принимается и оживляет
 Deprecated, хотя D5 запрещает Revise из Deprecated.
@@ -62,7 +62,7 @@ Deprecated; тесты на каждый запрещённый переход, 
 
 **Доказательство:**
 
-- [commands.rs:313–334](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-application/src/commands.rs) ищет exact retry только среди ранее сохранённых событий;
+- [commands.rs:313–334](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-application/src/commands.rs) ищет exact retry только среди ранее сохранённых событий;
 - no-op handler возвращает успех до durable completion;
 - Notifier не публикует событие, InMemory lookup ищет только в `events`.
 
@@ -80,8 +80,8 @@ Deprecated; тесты на каждый запрещённый переход, 
 
 **Доказательство:**
 
-- [postgres_event_store.rs:204–217](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-storage/src/postgres_event_store.rs) содержит `maintenance lock → clear → library replay` в storage;
-- [postgres_projection.rs:99–117](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-storage/src/postgres_projection.rs) фиксирует reset отдельной транзакцией до replay;
+- [postgres_event_store.rs:204–217](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-storage/src/postgres_event_store.rs) содержит `maintenance lock → clear → library replay` в storage;
+- [postgres_projection.rs:99–117](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-storage/src/postgres_projection.rs) фиксирует reset отдельной транзакцией до replay;
 - в отличие от InMemory, backup/restore и deep compare в production-операции отсутствуют.
 
 **Риск:** ошибка replay оставляет очищенные или частично восстановленные MV; координация
@@ -94,7 +94,7 @@ Deprecated; тесты на каждый запрещённый переход, 
 
 **Доказательство:**
 
-- [openapi.json:46–63](../../../../../DigiTFactory.BoundedContextCanvas/crates/bcc-api/tests/fixtures/openapi.json) допускает `page=0`, `pageSize=0`, не задаёт `pageSize ≤ 100`;
+- [openapi.json:46–63](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/crates/bcc-api/tests/fixtures/openapi.json) допускает `page=0`, `pageSize=0`, не задаёт `pageSize ≤ 100`;
 - фактический runtime отклоняет эти значения;
 - `X-Correlation-Id` реализован, но не объявлен в command operations;
 - `ensure_local` может вернуть 401, тогда как fixture/annotations содержат только 200/400/404/409/500.

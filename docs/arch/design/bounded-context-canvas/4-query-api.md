@@ -1,7 +1,7 @@
 # Query API: BoundedContextCanvas — реестр и чтение
 
 > **Ревизия:** 0.3, в проектировании (AR-002)  
-> **Источник:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/4-query-api.md)  
+> **Источник:** [Discovery 0.1](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/4-query-api.md)  
 > **Топология:** DMA/MCP → Gravitee → BCC Read Store; Domain и Event Store в Query path не участвуют
 
 ## 1. HTTP-эндпоинты

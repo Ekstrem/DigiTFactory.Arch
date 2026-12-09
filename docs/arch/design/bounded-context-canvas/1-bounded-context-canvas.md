@@ -3,7 +3,7 @@
 > **Ревизия:** 0.2, в проектировании (AR-002)  
 > **Вкладка DMA:** 1. BC Canvas  
 > **Профиль:** исходный baseline — Single; целевой профиль не выбран  
-> **Исходник без перезаписи:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/1-bounded-context-canvas.md)  
+> **Исходник без перезаписи:** [Discovery 0.1](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/1-bounded-context-canvas.md)  
 > **Каноническая JSON Schema:** [bounded-context-canvas.schema.json](../../schemas/bounded-context-canvas.schema.json)
 
 ## 1. Имя

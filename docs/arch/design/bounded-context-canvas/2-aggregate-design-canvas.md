@@ -2,7 +2,7 @@
 
 > **Ревизия:** 0.2, в проектировании (AR-002)  
 > **Вкладка DMA:** 1. BC Canvas  
-> **Исходник без перезаписи:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/2-aggregate-design-canvas.md)
+> **Исходник без перезаписи:** [Discovery 0.1](../../../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/2-aggregate-design-canvas.md)
 
 ## 1. Name
 
