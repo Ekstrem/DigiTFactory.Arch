@@ -56,7 +56,7 @@ DigiTFactory.AggregateDesignCanvas/
 |---|---|---|
 | Зависимости `dtf-*` | `../DigiTFactory.Rust.Libraries/crates/…` | `../../../DigiTFactory.Rust.Libraries/crates/…` |
 | Ссылки на канонические схемы Loop | `include_str!("../../../../Loop/docs/arch/schemas/…")` | `include_str!("../../../../schemas/…")` — копия внутри репозитория (§4) |
-| Контекст сборки образа | корень каталога сервиса | `services/<имя-сервиса>` |
+| Контекст сборки образа | родительский DTF-каталог: `COPY DigiTFactory.<Service>/`, `WORKDIR /src/DigiTFactory.<Service>` | тот же родительский DTF-каталог: `COPY DigiTFactory.AggregateDesignCanvas`, `WORKDIR /src/DigiTFactory.AggregateDesignCanvas/services/<имя-сервиса>`, бинарник из `services/<имя-сервиса>/target/release/` (переписывает `unify-services.ps1`) |
 | Ветки | `role/mrd-dtf-<задача>` в каждом каталоге | те же ветки в едином репозитории |
 | Discovery-канвасы BCC as-is | `DigiTFactory.BoundedContextCanvas/Docs/Discovery` | переносятся в `services/bounded-context-canvas/Docs/Discovery` до архивации старого репозитория |
 
@@ -80,7 +80,10 @@ DigiTFactory.AggregateDesignCanvas/
 - **Библиотеки `dtf-*`.** Пока зависимость идёт по пути, хост сборки обязан иметь рядом
   `DigiTFactory.Rust.Libraries` того же уровня каталогов; это записывается в `README.md`
   репозитория и в ранбук @DO. Постоянное решение — публикация библиотек в registry; вопрос @PRD/@LM.
-- **Схемы.** Внутри репозитория (§4), внешних путей нет.
+- **Схемы.** Внутри репозитория (§4), внешних путей нет; строки `COPY Loop/docs/arch/schemas`
+  в Dockerfile Query и MV устарели и удаляются.
+- **Контекст сборки.** Родительский DTF-каталог должен содержать только эти два репозитория
+  (плюс `.dockerignore`), иначе в демон уйдёт всё содержимое рабочего каталога.
 
 ## 6. Условия закрытия задач
 
@@ -120,20 +123,21 @@ DigiTFactory.AggregateDesignCanvas/
 с манифестом. Остаётся за @MRD: `cargo test`, правки спецификаций (`401`, `page`, `pageSize`),
 согласование `test-coverage.md` с логами, коммит `mrd:` поверх `e82c646`.
 
-## 9. Dockerfile — дефект, найденный при проверке `e82c646`
+## 9. Dockerfile — уточнение по `unify-services.ps1` (2026-12-09, после 7e969525)
 
-Все пять `services/<name>/Dockerfile` остались от прежних каталогов и предполагают контекст сборки
-«родительский DTF»: они копируют `DigiTFactory.<Service>/`, которых больше нет как корней сервисов,
-а Query и MV — ещё и `Loop/docs/arch/schemas`, которая теперь внутри репозитория. С контекстом
-`services/<name>` такие `COPY` невозможны. До исправления собирать образы по этим Dockerfile нельзя.
+При проверке `e82c646` все пять `services/<name>/Dockerfile` были ещё от прежних каталогов
+(`COPY DigiTFactory.<Service>/`). Скрипт @MRD (unify-services.ps1 в .tools/ репозитория, строки 49–54; в git не входит) переписывает
+их под единый репозиторий: контекст остаётся родительским DTF-каталогом, `COPY DigiTFactory.AggregateDesignCanvas`,
+`WORKDIR /src/DigiTFactory.AggregateDesignCanvas/services/<name>`, бинарник из `services/<name>/target/release/`.
+Сборка идёт внутри образа из checkout по SHA — воспроизводимо и без toolchain на хосте.
 
-**Решение @AR (временное, до registry для `dtf-*`):**
+**Это и есть целевая модель; моё временное решение «runtime-стадия с бинарником с хоста» отменяется.**
+Остаётся за @MRD в том же коммите:
 
-1. Бинарник собирается на хосте сборки из checkout по SHA: `cargo build --release --locked`
-   в `services/<name>`, рядом лежит `DigiTFactory.Rust.Libraries` (§5).
-2. Dockerfile — только runtime-стадия: базовый образ, `COPY target/release/<binary>`, тот же
-   контекст `services/<name>`, без исходников и библиотек внутри образа.
-3. Убрать из Query и MV копирование `Loop/docs/arch/schemas`.
+1. Удалить из Dockerfile Query и MV `COPY Loop/docs/arch/schemas ./Loop/docs/arch/schemas` — схемы
+   включаются из `schemas/` внутри репозитория, на хосте сборки каталога `Loop` может не быть.
+2. На хосте сборки (@DO) — чистый DTF-каталог из двух репозиториев и `.dockerignore`, чтобы контекст
+   был минимальным.
 
-Когда появится registry (PRD-002), Dockerfile получает build-стадию с зависимостями из registry
-при том же контексте; путь бинарника и контекст не меняются. Исправление входит в коммит `mrd:`.
+До коммита `mrd:` собирать образы по текущим Dockerfile нельзя.
+
