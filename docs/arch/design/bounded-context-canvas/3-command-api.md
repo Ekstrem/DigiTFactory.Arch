@@ -1,6 +1,6 @@
 # Command API: BoundedContextCanvas — контракт BE ↔ FE
 
-> **Ревизия:** 0.4, в проектировании (AR-002)  
+> **Ревизия:** 0.5, в проектировании (AR-002; 0.5 — `sourceFields` в Start/Save, решение @AR 2026-12-09)  
 > **Источники:** [Discovery 0.1](../../../../../DigiTFactory.BoundedContextCanvas/Docs/Discovery/3-command-api.md), [DMA form](../../../../../DMA/src/canvases/BoundedContextCanvas.jsx), [DMA API client](../../../../../DMA/src/lib/bc-api.js), [ApiPanel](../../../../../DMA/src/components/ApiPanel.jsx)  
 > **Назначение:** единый контракт для backend @MRD и frontend-задачи DMA, без sectional-копий
 
@@ -69,16 +69,31 @@ DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service
   "language": [],
   "decisions": [],
   "assumptions": [],
-  "relationships": []
+  "relationships": [],
+  "sourceFields": { "sourceRef": "Chat/03-ddd/BC-Messages" }
 }
 ```
 
 `designId` и `name` обязательны уже при Start. Остальные поля могут быть неполными в Draft,
 но `null`/отсутствие не превращается в default enum. Публикация проверяет полноту отдельно.
 
+**`sourceFields`** (ревизия 0.5) — необязательный объект с произвольными ключами
+(`additionalProperties: true`, как в [канонической схеме](../../schemas/bounded-context-canvas.schema.json)).
+Правила одни для всех пяти сервисов:
+
+- принимается `Start` и `SaveDraft`, сохраняется в документе, возвращается в `CanvasDetailResponse`;
+- не входит в `ContentHash`: изменение только `sourceFields` — no-op;
+- не влияет на канонические поля и инварианты, ничего не подразумевается и не типизируется;
+- пустой или отсутствующий объект допустим; `null` — нет.
+
+Кто его заполняет: миграция (provenance `sourceRef/sourceSha/sourceFormat/sourceKind/originalHash/
+migrationRunId` и неразобранные legacy-поля) и клиент DMA для исходных аннотаций. Без него миграция
+не может выполнить своё правило «исходник сохранён без потерь»: запрос `Start` с `sourceFields`
+обязан проходить, а не отклоняться как неизвестное поле.
+
 ### SaveCanvasDraftRequest
 
-Те же поля документа, **без `designId`**, плюс:
+Те же поля документа, **без `designId`** (включая необязательный `sourceFields`), плюс:
 
 ```json
 { "expectedVersion": 3 }
