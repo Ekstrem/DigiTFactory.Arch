@@ -92,7 +92,7 @@ source manifest + hashes
 | **Aggregate `02-*`** | `name`, `createdWhen`, `endsWhen`, `description`, `valueObjects`, `transitions`, `invariants`, `policies`, `commands`, `events`, `tps`, `concurrency`, `onePerClient`, `eventsPerLife`, `lifetime`, `snapshots`. Ровно один Root |
 | **Command `03-*`** | `contextName`, `version`, `endpoints`, `busEvents`, `requestDtos`, `responseDto`. Только POST; `method+uri`, Request DTO и `fields/voCorrelation` согласованы |
 | **Query `04-*`** | `contextName`, `version`, `endpoints`, `responseDtos`, `consumers`. Только GET; поля имеют `sourceColumn/computedExpression`; список имеет `items[] + total` |
-| **MV `05-*`** | `contextName`, `views`: `viewKey`, `tableName`, `type`, `queryApi`, `readModelClass`, `columns`, `projections`, `indexes`. Каждое Created Event имеет правило или явную причину отсутствия |
+| **MV `05-*`** | `contextName`, `views`: `viewKey`, `tableName`, `type`, `queryApi`, `readModelClass`, `columns`, `projections`, `indexes`. Каждое Created Event имеет правило или явную причину отсутствия. `indexes[]` переносятся дословно; `indexDefinitions[]` — только для записей с явным префиксом `PK:`/`UNIQUE:`, остальные не преобразуются ([MV Command API §4](../materialized-views-canvas/3-command-api.md)); `viewKey` для источника без ключа выводит сервис |
 
 `props`, `inputVo`, `changedVo`, JSON-like `fields` и аннотированные `fields` не разбираются
 эвристикой в типы: сохраняются в `sourceFields` и выдаются вопросы владельцу.

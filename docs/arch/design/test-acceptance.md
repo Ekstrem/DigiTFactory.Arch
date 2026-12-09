@@ -103,6 +103,7 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 | Индексы | Каждый filter/sort покрыт `indexDefinitions`; отсутствие нужного индекса или неизвестная колонка → 400 |
 | Неразобранный текст View | Draft: правило с `affected: []` и текстом в `views[].sourceFields` проходит Start/SaveDraft; Publish с пустым `affected` → 400; неполная строка колонки — только в `sourceFields` |
 | viewKey | Start/SaveDraft без `viewKey` → сервис выводит slug из `tableName` и возвращает его; невыводимый ключ → 400; попытка изменить `viewKey` после Start → 409 |
+| Identity index | Draft без PK/UNIQUE-индекса проходит Start/SaveDraft; Publish без `PrimaryKey`/`Unique` в `indexDefinitions` → 400; миграция преобразует только записи с явным префиксом `PK:`/`UNIQUE:`, прочие остаются текстом без defaults |
 | Timestamps | Только event/persisted timestamp; `now()`/replay wall-clock запрещены |
 | Rebuild | `incremental == clean Rebuild` для текущей MV и append-only history, duplicate/stale/no-op |
 
