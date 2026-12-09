@@ -31,6 +31,12 @@ correlation) ещё открыт, и браузер не должен видет
 3. Загрузить на stand 3–5 реальных Draft через migration CLI (MRD-002), сервер-сервер:
    допустимы `import`-кандидаты manifest; `owner_decision_required` и Journal `6-msa` не грузятся.
    Это первый фактический HTTP-integration прогон MRD-002 (сейчас NOT RUN).
+   **Адрес для CLI — внутренний `bcc-app` на VPS (loopback 8096), запуск на самом VPS или через
+   SSH-туннель @DO; не публичный Base URL.** Публичный путь GET-only и требует `X-Gravitee-Api-Key`,
+   а migration-клиент шлёт только `Authorization: Bearer` (при наличии `DTF_BCC_BEARER_TOKEN`).
+   Поэтому `DTF_TEST_BCC_URL = <публичный Base URL>` даёт `imported=0` по построению: Start
+   блокируется на краю (401 без ключа, 404 с ключом). Это не дефект ACL или Start payload.
+   CLI под публичный путь не переделывать: write через край в preview закрыт намеренно.
 
 ### @DO
 
