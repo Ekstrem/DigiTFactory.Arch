@@ -44,6 +44,16 @@
 проверяет `.git/config` рабочих деревьев по шаблонам `ghp_`/`github_pat_`. Приёмка по `origin/main` (§2d
 reviews/MRD-closing-f4092a9) сохраняется — реализация через собственный fetch с PAT отменена.
 
+**Одноразовая синхронизация снимка реестра (решение @AR 2026-12-10, b7a77f67; подтверждено @LM 94572d8e):**
+`docs/arch/design/migration/snapshot/bcc-registry.snapshot.json` — зона @AR, но данные приходят со стенда,
+куда у @AR доступа нет (lm-sec-1). Поэтому @DO выполняет одноразовое действие §5: GET списка + GET /{id}
+для всех документов HTTP-клиентом с `extraheader` (ключ и адрес в файл не попадают), форма
+`{fetchedAt, count, items[]}` + `project` (из `migration.sourceRef.repository`), `subdomain: null`,
+`verification: null` (ADR-002 — ничего не подставлять), поле `stale` удаляется; кладёт файл в зону @AR
+через свою ветку с префиксом `do:`. Повтор — при каждом изменении статусов в реестре. Потребители:
+`npm run snapshot` @FE (обязан показывать `stale` как метку «снимок устарел», не переносить молча),
+Pages, canon/ (sync_canon).
+
 ## 2. Компоновка (решение @AR)
 
 ```text
