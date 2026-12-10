@@ -89,6 +89,16 @@ Deprecated терминален. Для новой модели создаётс
 | Оптимистичная блокировка | ExpectedVersion равен текущей версии; конфликт → 409 | `IsExpectedVersion` + storage fence |
 | No-op | Канонизированный документ не изменился → нет события/history | `HasContentChanged` |
 
+**Блокеры Publish — явный список** (проверены живым сервисом 2026-12-10, FE-002; Draft их **не**
+требует, публикация возвращает 400 ровно с этими причинами):
+
+1. `commands`: хотя бы одна Handled Command;
+2. `events`: хотя бы одно Created Event **или** явный `noEventsReason`;
+3. `commands[X].initialState` обязателен при Publish;
+4. `events[Y].when` называет Handled Command;
+5. `stateMachine`: ровно одно terminal state;
+6. `valueObjects`: ровно один VO с `IsRoot=true`.
+
 ## 5. Corrective Policies
 
 Автоматической нормализации предметной модели нет. При неизвестном типе, нарушенной ссылке,
