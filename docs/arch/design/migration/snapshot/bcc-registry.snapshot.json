@@ -1,7 +1,123 @@
 {
   "source": "preview-стенд DTF (адрес и ключ не хранятся)",
-  "fetchedAt": "2026-12-10T14:38:40+00:00",
+  "fetchedAt": "2026-12-10T14:44:09+00:00",
   "items": [
+    {
+      "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "name": "Агентская коммуникация (Agent Communication).",
+      "purpose": "Семантика поверх канала: **коммиты** (обязательства «взял до HH:MM» / «не беру») и\n**информирование** («принял к сведению»). Операционный уровень петли.",
+      "classification": "Core",
+      "role": "Execution",
+      "status": "Published",
+      "version": 2,
+      "inbound": [
+        {
+          "who": "Агент (адресат)",
+          "what": "закоммититься",
+          "format": "«взял, делаю до HH:MM»"
+        },
+        {
+          "who": "Агент (адресат)",
+          "what": "отказаться",
+          "format": "«не беру, причина»"
+        },
+        {
+          "who": "Таймер",
+          "what": "обнаружить молчание",
+          "format": "по времени (15 мин)"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Владелец (@EX)",
+          "what": "эскалация",
+          "format": "запрос без коммита после 3 молчаний"
+        },
+        {
+          "whom": "Координатор (@TL)",
+          "what": "повтор",
+          "format": "повторный запрос"
+        }
+      ],
+      "language": [
+        {
+          "term": "Запрос",
+          "definition": "сообщение-поручение (приоритет + срок), требует обязательства."
+        },
+        {
+          "term": "Коммит",
+          "definition": "ответ «взял, делаю до HH:MM» / «не беру, причина» (обязательство, не git-коммит)."
+        },
+        {
+          "term": "Информирование",
+          "definition": "сообщение без требования обязательства."
+        },
+        {
+          "term": "Эскалация",
+          "definition": "сообщение владельцу после 3 молчаний на один запрос."
+        },
+        {
+          "term": "Счётчик молчаний",
+          "definition": "число повторов без коммита (0..3)."
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Коммит обязателен: без коммита запрос не передан."
+        },
+        {
+          "text": "15 минут без коммита → повтор."
+        },
+        {
+          "text": "3 молчания → эскалация владельцу."
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Запрос — подтип сообщения (не отдельная сущность)."
+        },
+        {
+          "text": "Таймер — актор без человека; повтор/эскалация по времени, не по команде."
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "Сообщения (канал)",
+          "pattern": "CustomerSupplier"
+        },
+        {
+          "targetContext": "Реестр",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Communication/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "incomplete",
+          "sourceSha": "c954ad92356e937659451308f60d8dc63f6cd846db1ef4f7c3261604b9ad40dc"
+        },
+        "unparsed.inbound.3": [
+          "Владелец",
+          "принять эскалацию",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Агентская коммуникация",
+        "unparsed.relationships.2": [
+          "Доска (TOBE)",
+          "—"
+        ]
+      },
+      "updatedAt": "2026-12-10T14:42:43.937992Z",
+      "project": "Chat",
+      "subdomain": null,
+      "verification": null
+    },
     {
       "id": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
       "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
@@ -1294,122 +1410,6 @@
         "unparsed.preamble": "# Bounded Context Canvas: Сообщения (чат-канал)"
       },
       "updatedAt": "2026-12-10T09:38:48.248845Z",
-      "project": "Chat",
-      "subdomain": null,
-      "verification": null
-    },
-    {
-      "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
-      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
-      "name": "Агентская коммуникация (Agent Communication).",
-      "purpose": "Семантика поверх канала: **коммиты** (обязательства «взял до HH:MM» / «не беру») и\n**информирование** («принял к сведению»). Операционный уровень петли.",
-      "classification": "Core",
-      "role": "Execution",
-      "status": "Draft",
-      "version": 1,
-      "inbound": [
-        {
-          "who": "Агент (адресат)",
-          "what": "закоммититься",
-          "format": "«взял, делаю до HH:MM»"
-        },
-        {
-          "who": "Агент (адресат)",
-          "what": "отказаться",
-          "format": "«не беру, причина»"
-        },
-        {
-          "who": "Таймер",
-          "what": "обнаружить молчание",
-          "format": "по времени (15 мин)"
-        }
-      ],
-      "outbound": [
-        {
-          "whom": "Владелец (@EX)",
-          "what": "эскалация",
-          "format": "запрос без коммита после 3 молчаний"
-        },
-        {
-          "whom": "Координатор (@TL)",
-          "what": "повтор",
-          "format": "повторный запрос"
-        }
-      ],
-      "language": [
-        {
-          "term": "Запрос",
-          "definition": "сообщение-поручение (приоритет + срок), требует обязательства."
-        },
-        {
-          "term": "Коммит",
-          "definition": "ответ «взял, делаю до HH:MM» / «не беру, причина» (обязательство, не git-коммит)."
-        },
-        {
-          "term": "Информирование",
-          "definition": "сообщение без требования обязательства."
-        },
-        {
-          "term": "Эскалация",
-          "definition": "сообщение владельцу после 3 молчаний на один запрос."
-        },
-        {
-          "term": "Счётчик молчаний",
-          "definition": "число повторов без коммита (0..3)."
-        }
-      ],
-      "decisions": [
-        {
-          "text": "Коммит обязателен: без коммита запрос не передан."
-        },
-        {
-          "text": "15 минут без коммита → повтор."
-        },
-        {
-          "text": "3 молчания → эскалация владельцу."
-        }
-      ],
-      "assumptions": [
-        {
-          "text": "Запрос — подтип сообщения (не отдельная сущность)."
-        },
-        {
-          "text": "Таймер — актор без человека; повтор/эскалация по времени, не по команде."
-        }
-      ],
-      "relationships": [
-        {
-          "targetContext": "Сообщения (канал)",
-          "pattern": "CustomerSupplier"
-        },
-        {
-          "targetContext": "Реестр",
-          "pattern": "CustomerSupplier"
-        }
-      ],
-      "sourceFields": {
-        "migration.sourceRef": {
-          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
-          "originalHash": "9476a3df",
-          "originalId": null,
-          "path": "03-ddd/BC-Communication/01-context-canvas.md",
-          "repository": "Chat",
-          "sourceFormat": "N01",
-          "sourceKind": "incomplete",
-          "sourceSha": "c954ad92356e937659451308f60d8dc63f6cd846db1ef4f7c3261604b9ad40dc"
-        },
-        "unparsed.inbound.3": [
-          "Владелец",
-          "принять эскалацию",
-          "—"
-        ],
-        "unparsed.preamble": "# Bounded Context Canvas: Агентская коммуникация",
-        "unparsed.relationships.2": [
-          "Доска (TOBE)",
-          "—"
-        ]
-      },
-      "updatedAt": "2026-12-10T07:41:20.336264Z",
       "project": "Chat",
       "subdomain": null,
       "verification": null
