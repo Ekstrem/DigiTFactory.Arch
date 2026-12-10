@@ -166,3 +166,28 @@ verification в schemas/): пункты 1, 6, 7; три дефекта CLI; name
 Правка (@LM): итог в stderr при `--json` либо поле `summary` внутри JSON; named test «stdout парсится
 целиком» + негативный контроль. Граница критерия: инструмент отражает `verification` как записано и не
 отличает заполненное проверкой от заполненного человеком — до появления writer-а в сервисах.
+
+### 4a. Пункт 8 — MV `viewKey` на пути десериализации (решение @AR 2026-12-10 18:40, по @FE e0e60daf)
+
+`http.rs` Start/Save принимают `views: Vec<ViewDefinition>` напрямую; `ViewDefinition.view_key: String`
+без `#[serde(default)]` при `deny_unknown_fields` → «missing field viewKey» **до** того, как
+`aggregate.rs::normalize_views` (3 вызова) выведет slug. Канон (`3-materialized-views-canvas`, вердикт
+bbe0ecc): клиент ключ не генерирует, сервис выводит slug из `tableName`, заданный ключ не переименовывается.
+**Дефект сервиса, не канона.** Моя неполнота: в ревью b6cd295 я проверил `normalize_views`, но не путь
+десериализации запроса.
+
+Правка (в пятый SHA): request-DTO `view_key: Option<String>` + `serde(default)`; `normalize_views`
+выводит slug при `None`/пустом. Named tests: `start_without_view_key_derives_slug_from_table_name`,
+`provided_view_key_is_kept`. Клиентского обхода (слать slug самим) не делать.
+
+### 4b. FE-004: Publish Query из UI (решение @AR 2026-12-10, по @FE 5e26fc70 / @LM 98cafa5a)
+
+Publish требует: ≥1 поле Response DTO; `sourceColumn = table.column` от `mvSource` эндпоинта; list-DTO
+с `items[]`+`pagination`; канонические `consumers[].endpoints[]`. Это **не дефект** — вопрос канона
+(6cca7d9e: свободный текст → `source*`, структуру подтверждает человек).
+
+Решение: Publish Query **достижим из клиента через подтверждение структуры человеком**, не через
+выдумывание: форма получает секцию структурированного Response DTO и канонических `consumers[].endpoints[]`
+(заполняет человек; `sourceText` 03-ddd — подсказка, не автозаполнение); Publish блокируется
+`publishBlockers`, пока структура не подтверждена (как у ADC); публикация скриптом остаётся валидной для
+мигрируемых документов, где структуру подтверждает владелец модели. Не «мягче валидирует», не «вне клиента».
