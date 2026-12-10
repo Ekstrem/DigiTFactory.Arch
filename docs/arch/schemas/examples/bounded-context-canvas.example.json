@@ -4,25 +4,44 @@
   "name": "Chat",
   "purpose": "Управление обращениями клиентов в чате поддержки",
   "classification": "Core",
+  "subdomain": "Интимное здоровье",
   "role": "Execution",
   "status": "Draft",
   "version": 1,
   "inbound": [
-    { "who": "UI абонента", "what": "SubscriberRequestQuestion", "format": "HTTP POST" }
+    {
+      "who": "UI абонента",
+      "what": "SubscriberRequestQuestion",
+      "format": "HTTP POST"
+    }
   ],
   "outbound": [
-    { "whom": "Notification", "what": "ChatSessionCreated", "format": "Event Bus" }
+    {
+      "whom": "Notification",
+      "what": "ChatSessionCreated",
+      "format": "Event Bus"
+    }
   ],
   "language": [
-    { "term": "Абонент", "definition": "Клиент, обратившийся в чат поддержки" }
+    {
+      "term": "Абонент",
+      "definition": "Клиент, обратившийся в чат поддержки"
+    }
   ],
   "decisions": [
-    { "text": "Сессия создаётся только абонентом" }
+    {
+      "text": "Сессия создаётся только абонентом"
+    }
   ],
   "assumptions": [
-    { "text": "Один абонент ведёт одну активную сессию" }
+    {
+      "text": "Один абонент ведёт одну активную сессию"
+    }
   ],
   "relationships": [
-    { "targetContext": "Notification", "pattern": "OpenHostService" }
+    {
+      "targetContext": "Notification",
+      "pattern": "OpenHostService"
+    }
   ]
 }

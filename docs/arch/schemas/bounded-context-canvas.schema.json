@@ -5,48 +5,95 @@
   "description": "Канонический документ BCC для DMA, HTTP, MCP и миграции. designId/name обязательны при Start; остальные секции допускают неполный Draft и обязательны по правилам Publish.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["designId", "name"],
+  "required": [
+    "designId",
+    "name"
+  ],
   "properties": {
-    "id": { "$ref": "#/$defs/uuid" },
-    "designId": { "$ref": "#/$defs/uuid" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "purpose": { "type": "string" },
-    "classification": { "$ref": "#/$defs/domainType" },
-    "role": { "$ref": "#/$defs/domainRole" },
-    "status": { "$ref": "#/$defs/canvasStatus" },
-    "version": { "type": "integer", "minimum": 1 },
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "designId": {
+      "$ref": "#/$defs/uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "classification": {
+      "$ref": "#/$defs/domainType"
+    },
+    "subdomain": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "description": "Субдомен внутри проекта (например: Интимное здоровье, Метрики, Интеграции). Заполняется владельцем модели; null = не указан. Не вычисляется из classification."
+    },
+    "role": {
+      "$ref": "#/$defs/domainRole"
+    },
+    "status": {
+      "$ref": "#/$defs/canvasStatus"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
     "inbound": {
       "type": "array",
       "default": [],
-      "items": { "$ref": "#/$defs/inboundResponsibility" }
+      "items": {
+        "$ref": "#/$defs/inboundResponsibility"
+      }
     },
     "outbound": {
       "type": "array",
       "default": [],
-      "items": { "$ref": "#/$defs/outboundResponsibility" }
+      "items": {
+        "$ref": "#/$defs/outboundResponsibility"
+      }
     },
     "language": {
       "type": "array",
       "default": [],
-      "items": { "$ref": "#/$defs/term" }
+      "items": {
+        "$ref": "#/$defs/term"
+      }
     },
     "decisions": {
       "type": "array",
       "default": [],
-      "items": { "$ref": "#/$defs/textEntry" }
+      "items": {
+        "$ref": "#/$defs/textEntry"
+      }
     },
     "assumptions": {
       "type": "array",
       "default": [],
-      "items": { "$ref": "#/$defs/textEntry" }
+      "items": {
+        "$ref": "#/$defs/textEntry"
+      }
     },
     "relationships": {
       "type": "array",
       "default": [],
-      "items": { "$ref": "#/$defs/relationship" }
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
     },
-    "contentHash": { "$ref": "#/$defs/contentHash" },
-    "updatedAt": { "type": "string", "format": "date-time" },
+    "contentHash": {
+      "$ref": "#/$defs/contentHash"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
     "sourceFields": {
       "type": "object",
       "description": "Исходные неразобранные поля legacy, не влияющие на канонический документ до подтверждения",
@@ -60,15 +107,27 @@
     },
     "domainType": {
       "type": "string",
-      "enum": ["Core", "Supporting", "Generic"]
+      "enum": [
+        "Core",
+        "Supporting",
+        "Generic"
+      ]
     },
     "domainRole": {
       "type": "string",
-      "enum": ["Execution", "Gateway", "Analysis"]
+      "enum": [
+        "Execution",
+        "Gateway",
+        "Analysis"
+      ]
     },
     "canvasStatus": {
       "type": "string",
-      "enum": ["Draft", "Published", "Deprecated"]
+      "enum": [
+        "Draft",
+        "Published",
+        "Deprecated"
+      ]
     },
     "integrationPattern": {
       "type": "string",
@@ -86,47 +145,95 @@
     "inboundResponsibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["who", "what", "format"],
+      "required": [
+        "who",
+        "what",
+        "format"
+      ],
       "properties": {
-        "who": { "type": "string", "minLength": 1 },
-        "what": { "type": "string", "minLength": 1 },
-        "format": { "type": "string", "minLength": 1 }
+        "who": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "outboundResponsibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["whom", "what", "format"],
+      "required": [
+        "whom",
+        "what",
+        "format"
+      ],
       "properties": {
-        "whom": { "type": "string", "minLength": 1 },
-        "what": { "type": "string", "minLength": 1 },
-        "format": { "type": "string", "minLength": 1 }
+        "whom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "term": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["term", "definition"],
+      "required": [
+        "term",
+        "definition"
+      ],
       "properties": {
-        "term": { "type": "string", "minLength": 1 },
-        "definition": { "type": "string", "minLength": 1 }
+        "term": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "textEntry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["text"],
+      "required": [
+        "text"
+      ],
       "properties": {
-        "text": { "type": "string", "minLength": 1 }
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "relationship": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["targetContext", "pattern"],
+      "required": [
+        "targetContext",
+        "pattern"
+      ],
       "properties": {
-        "targetContext": { "type": "string", "minLength": 1 },
-        "pattern": { "$ref": "#/$defs/integrationPattern" }
+        "targetContext": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pattern": {
+          "$ref": "#/$defs/integrationPattern"
+        }
       }
     },
     "contentHash": {

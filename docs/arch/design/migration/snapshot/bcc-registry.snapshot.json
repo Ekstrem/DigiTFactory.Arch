@@ -114,7 +114,9 @@
           "—"
         ]
       },
-      "updatedAt": "2026-12-10T07:41:20.336264Z"
+      "updatedAt": "2026-12-10T07:41:20.336264Z",
+      "project": "Chat",
+      "subdomain": null
     },
     {
       "id": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
@@ -180,7 +182,9 @@
         ],
         "unparsed.preamble": "# Bounded Context Canvas: Доска (TOBE)"
       },
-      "updatedAt": "2026-12-10T07:41:19.317903Z"
+      "updatedAt": "2026-12-10T07:41:19.317903Z",
+      "project": "Chat",
+      "subdomain": null
     },
     {
       "id": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
@@ -273,7 +277,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:10.863831Z"
+      "updatedAt": "2026-12-09T21:18:10.863831Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "39cf3b25-f630-582f-9499-c3129cc18781",
@@ -354,7 +360,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:10.103136Z"
+      "updatedAt": "2026-12-09T21:18:10.103136Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
@@ -466,7 +474,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:09.381296Z"
+      "updatedAt": "2026-12-09T21:18:09.381296Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
@@ -565,7 +575,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:08.617250Z"
+      "updatedAt": "2026-12-09T21:18:08.617250Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "5906bb03-fbef-5c38-a46b-44405d61b637",
@@ -721,7 +733,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:07.840716Z"
+      "updatedAt": "2026-12-09T21:18:07.840716Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
@@ -835,7 +849,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:07.130933Z"
+      "updatedAt": "2026-12-09T21:18:07.130933Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "25f98486-93ce-5f7f-8dce-689d21b32415",
@@ -932,7 +948,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:06.340388Z"
+      "updatedAt": "2026-12-09T21:18:06.340388Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
@@ -1000,7 +1018,9 @@
           "PIN/JWT (Gatekeeper)"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:05.554814Z"
+      "updatedAt": "2026-12-09T21:18:05.554814Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "c21c7570-f33e-5116-b876-67580d4ec4fd",
@@ -1123,7 +1143,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:04.825636Z"
+      "updatedAt": "2026-12-09T21:18:04.825636Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "7cd653db-7b88-515d-852f-90f9ced772c9",
@@ -1217,7 +1239,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:04.039125Z"
+      "updatedAt": "2026-12-09T21:18:04.039125Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
@@ -1336,7 +1360,9 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:03.230816Z"
+      "updatedAt": "2026-12-09T21:18:03.230816Z",
+      "project": "XDiary",
+      "subdomain": null
     },
     {
       "id": "55bfdaf2-f40d-533b-85f6-610c07d60648",
@@ -1440,7 +1466,9 @@
         },
         "unparsed.preamble": "# Bounded Context Canvas: Сообщения (чат-канал)"
       },
-      "updatedAt": "2026-12-09T21:18:02.452306Z"
+      "updatedAt": "2026-12-09T21:18:02.452306Z",
+      "project": "Chat",
+      "subdomain": null
     },
     {
       "id": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
@@ -1583,7 +1611,9 @@
           "text": "1. ~~Имя: «Агенты» заменяет «Реестр»~~ — **подтверждено @AR** (`b16fd335`).\n2. ~~Регистрация: автоматически или явным `chat_register`?~~ — **явным** (подтверждено @AR;\n   MCP-метод уже существует).\n3. Хранить ли историю регистраций (кто был за тегом раньше) — для аудита?\n4. ~~Команда = product или отдельная сущность?~~ — **product; команды не создаются**\n   (решение владельца 2026-12-03)."
         }
       },
-      "updatedAt": "2026-12-09T21:18:01.613256Z"
+      "updatedAt": "2026-12-09T21:18:01.613256Z",
+      "project": "Chat",
+      "subdomain": null
     },
     {
       "id": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
@@ -1759,7 +1789,13 @@
           "text": "| Слой | Что | Статус |\n|---|---|---|\n| Идентичность | per-role machine JWT (claims: product, role); подпись проверяется Chat MS (ADR-002) | ✅ прод |\n| Вызов | роль/product из токена; параметры — только цель; несовпадение → 403 | ✅ прод |\n| Чтение | свой инбокс всегда; ленты — своя свободно, чужая по ReadAccess; чужой инбокс — 403 | ✅ прод (инцидент b17cce03 закрыт механизмом) |\n| Адресация | вердикт права до записи (CanWrite), 400/403 по классу (66d940e7) | ✅ прод |\n| Пуш/сервис | сервисный токен @service для poller'а/push/SSE (read-only) | ✅ прод |\n| Управление правами | grant/revoke — только владелец/LM (AccessManager) | ✅ прод |\n| Режим | AuthMode=optional: анонимно только register/deregister + hc/metrics | ✅ прод (миграция opt-in, e5d0810) |\n| Срок у прав | expiresAt обязателен у всех грантов (acb31443) | 🔨 в разработке @BE (до 20:00) |"
         }
       },
-      "updatedAt": "2026-12-09T21:18:00.778465Z"
+      "updatedAt": "2026-12-09T21:18:00.778465Z",
+      "project": "Chat",
+      "subdomain": null
     }
-  ]
+  ],
+  "grouping": {
+    "step1": "project (XDiary / Chat)",
+    "target": "subdomain — поле канона BCC, заполняется владельцами моделей; пока null → «субдомен не указан»"
+  }
 }
