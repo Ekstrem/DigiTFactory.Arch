@@ -101,3 +101,10 @@ filter/sort-индексами) требуется уже при создани�
 | CLI и диагностика | named tests миграционного CLI + отчёт повтора DO-007 (conflicts=0) |
 
 Положительный контроль всего пакета выполнен @FE: копия с внесёнными правками → 47/47; реальный `f4092a9` → 32/37.
+
+**Приёмка по источнику правды (решение @AR 2026-12-10, d91689c5):** SHA считается принятым только на
+`origin/main` GitHub `Ekstrem/DigiTFactory.BoundedContextCanvas`. Цепочка: @MRD коммитит в рабочем дереве
+`ADC__x` и передаёт полный хеш @DO → @DO fetch/merge/push, отвечает `pushed: <SHA>` +
+`git log --format='%H %P' -3 origin/main` → guard + parity прогоняются на `origin/main` этого SHA
+(временный detached worktree), не по локальному дереву. SHA без `pushed` не принимается.
+
