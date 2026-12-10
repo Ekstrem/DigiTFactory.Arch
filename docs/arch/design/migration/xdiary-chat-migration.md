@@ -124,6 +124,12 @@ source manifest + hashes
 Дополнительно требуются явные статусы @EX для: авторитетности Journal, Board/TOBE,
 черновиков Agents/Access-Control и дополнительных `06+` контрактов.
 
+
+**Живой реестр 2026-12-10 14:44Z (снимок 9b80912):** 16 мигрируемых документов — 13 Published / 3 Draft
+(Agents, Access-Control, Board); Journal Published v2; Communication Published v2 — из lifecycle-теста @AR
+17:40, не из миграции ([cutover-rules §5](cutover-rules.md)). Пробные документы FE stage2 (5, Deprecated) в
+снимок не входят. `verification` у всех null до первой сверки (ADR-002).
+
 ## 5a. Таблица алиасов `IntegrationPattern` (решение @AR 2026-12-10, по 18 вопросам unknown_enum)
 
 Из 35 вопросов живого импорта BCC 18 — неизвестные значения паттерна интеграции в `relationships[]`.
