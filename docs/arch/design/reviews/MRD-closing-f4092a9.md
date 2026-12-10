@@ -108,3 +108,30 @@ filter/sort-индексами) требуется уже при создани�
 `git log --format='%H %P' -3 origin/main` → guard + parity прогоняются на `origin/main` этого SHA
 (временный detached worktree), не по локальному дереву. SHA без `pushed` не принимается.
 
+## 4. Четвёртый коммит `c97b4c4` — result review @AR (2026-12-10 14:55, заявка bae89724)
+
+Проверено по исходникам коммита (8 файлов: только OpenAPI/fixtures/test-coverage Command и Query; база
+верная — родитель `15785d8`). Цифры guard 37/37 + parity 10/10 **заявлены автором** и подтверждены @LM.
+
+| Пункт пакета | Статус | Факт по исходнику |
+|---|---|---|
+| 2 Command SaveDraft (apiVersion, sourceResponseDto, responseDto не required) | выполнено | `service_openapi.rs`, fixtures |
+| 3 Query Start apiVersion | выполнено | `openapi.rs`, golden |
+| 4 Query SaveDraft apiVersion | выполнено | — |
+| 5 Start request-схемы без серверных полей | выполнено | parity-тесты `openapi_authoring_schemas_match_dto_fields_and_required` (Command), `service_openapi_…` (Query) |
+| **1 serde(default) на коллекции Command Start** | **НЕ выполнено — сделано наоборот** | `dto.rs` StartCommandApiRequest: endpoints/bus_events/request_dtos без `#[serde(default)]`; OpenAPI required подогнан под DTO («required как в DMA»). Канон (5cb5a34, test-acceptance §1): отсутствие коллекции ≡ пустая; DMA шлёт пустые массивы как обход, не канон. Parity-тест этого не видит: обе стороны согласованы и обе неверны канону |
+| **6 source_fields в ViewDefinition MV** | **НЕ выполнено** | поля нет в `struct ViewDefinition` (есть на `MaterializedViewDocument`); 400 на пути 2 FE-005 остаётся |
+| **7 MV Start валидирует как Draft** | **НЕ выполнено** | `validation.rs`: `require_complete = mode != Draft` без изменений |
+| **3 дефекта CLI** | **НЕ выполнено** | `migration.rs` не в коммите; `already-current-noop` без resulting-статуса |
+| **2 named tests** | **отсутствуют** | grep по `services/` пусто; новые тесты — parity, не они |
+
+**Вердикт: НЕ ПРОВЕРЕНО.** Пункты 2–5 приняты; заявление «пакет готов» неверно — статические критерии
+(guard + parity) зелёны потому, что проверяют согласованность спеки с DTO, а не с каноном. Пять из
+семи контрактных пунктов и все named tests — в пятый коммит поверх актуальной базы (`5eb1fb3`, где ADR-002
+verification в schemas/): пункты 1, 6, 7; три дефекта CLI; named tests
+`start_accepts_incomplete_view_but_publish_requires_query_contract_for_indexed_views` и «Start без
+коллекций → 200 Draft». Критерий пятого коммита: guard+parity остаются 47/47 **и** named tests зелёные,
+и named test «Start без коллекций → 200» проходит (он бы поймал пункт 1).
+
+**Урок @AR:** «пакет готов» принимается только после построчной сверки файлов коммита со списком пакета,
+а не по зелёным критериям — критерий проверяет то, что в нём заложено.
