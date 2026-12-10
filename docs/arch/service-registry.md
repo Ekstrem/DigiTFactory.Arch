@@ -79,8 +79,10 @@
 - [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные — этап 1 всех пяти вкладок проверен на моках, живые roundtrip не начаты.
 - [ ] Для каждого сервиса указаны deployment environment, Base URL, image digest и доказательства — есть только для preview BCC.
 
-## 7. Открытые решения владельца
+## 7. Решения владельца — закрыты 2026-12-10
 
-Семь пунктов с вариантами и рекомендациями — [owner-decisions-2026-12-10.md](design/migration/owner-decisions-2026-12-10.md):
-Journal `03-ddd` против `6-msa`; Board; Communication; готовность Agents и Access-Control; `Gatekeeper` у 11 контекстов XDiary;
-издатель токенов; remote для `Loop` и заморозка старого репозитория BCC.
+Семь пунктов [списка](design/migration/owner-decisions-2026-12-10.md) решены: мигрировать из `03-ddd` как есть
+(Board, Communication, Agents, Access-Control — импорт Draft), Journal — `03-ddd`, копия `6-msa` исключена,
+`Gatekeeper` не блокирует публикацию, издатель токенов — техническое решение @AR (временный режим остаётся).
+`requiredOwnerDecisions` манифеста пуст. Осталось от ролей: третий коммит @MRD, образы и повторный импорт @DO.
+

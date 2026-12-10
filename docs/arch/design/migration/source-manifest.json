@@ -10,7 +10,13 @@
       "sourceSha": "9476a3df",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Полный набор; дополнительные 06/07/08 не входят в пять DMA"
     },
@@ -21,9 +27,15 @@
       "sourceSha": "9476a3df",
       "sourceFormat": "N01",
       "sourceKind": "draft",
-      "artifacts": ["01", "02", "03", "04", "05"],
-      "migrationAction": "draft_with_questions",
-      "notes": "Черновик с открытыми вопросами; designId/status/version в исходнике отсутствуют"
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "migrationAction": "import",
+      "notes": "Черновик с открытыми вопросами; импортируется как Draft как есть (решение владельца 2026-12-10)"
     },
     {
       "sourceRef": "Chat/03-ddd/BC-Access-Control",
@@ -32,9 +44,15 @@
       "sourceSha": "9476a3df",
       "sourceFormat": "N01",
       "sourceKind": "draft",
-      "artifacts": ["01", "02", "03", "04", "05"],
-      "migrationAction": "draft_with_questions",
-      "notes": "Дополнительные §8а–8в и client-paths.md требуют отдельного решения"
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "migrationAction": "import",
+      "notes": "Дополнительные §8а–8в и client-paths.md требуют отдельного решения; импортируется как Draft как есть (решение владельца 2026-12-10)"
     },
     {
       "sourceRef": "Chat/03-ddd/BC-Communication",
@@ -43,9 +61,11 @@
       "sourceSha": "9476a3df",
       "sourceFormat": "N01",
       "sourceKind": "incomplete",
-      "artifacts": ["01"],
-      "migrationAction": "owner_decision_required",
-      "notes": "Только BCC; нельзя считать полным дизайном"
+      "artifacts": [
+        "01"
+      ],
+      "migrationAction": "import",
+      "notes": "Только BCC; импортируется как неполный Draft как есть (решение владельца 2026-12-10: мигрировать, неточности правят команды продуктов)"
     },
     {
       "sourceRef": "Chat/03-ddd/BC-Board",
@@ -54,9 +74,11 @@
       "sourceSha": "9476a3df",
       "sourceFormat": "N01",
       "sourceKind": "tobe",
-      "artifacts": ["01"],
-      "migrationAction": "owner_decision_required",
-      "notes": "TOBE/placeholders; переносить или отложить — решение владельца"
+      "artifacts": [
+        "01"
+      ],
+      "migrationAction": "import",
+      "notes": "TOBE/placeholders; импортируется как Draft как есть (решение владельца 2026-12-10)"
     },
     {
       "sourceRef": "XDiary/03-ddd/BC-Analytics",
@@ -65,7 +87,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Read-only вариант; Analytics.Events описан только в 02"
     },
@@ -76,7 +104,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "AppleHealthGateway.State только в 02; ProcessedFiles сохранить"
     },
@@ -87,7 +121,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Kind и словари не нормализовать молча"
     },
@@ -98,7 +138,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Сохранить задокументированные расхождения канвас ↔ код; throughput/size не измерены"
     },
@@ -109,7 +155,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "DailyMetrics.Series только в 02; null и ноль различать по исходной семантике"
     },
@@ -120,7 +172,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "GarminGateway.State только в 02; есть 06-connect-contract.md; секретные значения не читать"
     },
@@ -131,7 +189,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Основной претендент; расширенная §2.2 и внешние operationId сохранить"
     },
@@ -142,7 +206,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Сохранить расхождения с кодом/DDL и правила владения внешними id"
     },
@@ -153,7 +223,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Portability.Document только в 02; плоские Headers/Rows не типизировать молча"
     },
@@ -164,7 +240,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Открыта принадлежность ClientId; часть операций во внешнем api-index"
     },
@@ -175,7 +257,13 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N01",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "SomaticSeries.Slice только в 02; идемпотентность пакетного импорта по t вопрос"
     },
@@ -186,9 +274,15 @@
       "sourceSha": "40be3956",
       "sourceFormat": "N1",
       "sourceKind": "conflict",
-      "artifacts": ["01", "02", "03", "04", "05"],
-      "migrationAction": "owner_decision_required",
-      "notes": "Конкурирующая копия Journal; 02–05 различаются; не переносить как независимый дизайн без решения владельца"
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "migrationAction": "exclude",
+      "notes": "Копия Journal; канон — XDiary/03-ddd/BC-Journal (решение владельца 2026-12-10; расхождение модели — не ответственность миграции)"
     },
     {
       "sourceRef": "Chat.Go/Docs/Discovery",
@@ -197,7 +291,13 @@
       "sourceSha": "cbd12426",
       "sourceFormat": "N1",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Канонические имена; enum-таблицы маппируются в schema; designId генерируется детерминированно"
     },
@@ -208,7 +308,13 @@
       "sourceSha": "3a6f349a",
       "sourceFormat": "N1",
       "sourceKind": "active",
-      "artifacts": ["01", "02", "03", "04", "05"],
+      "artifacts": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
       "migrationAction": "import",
       "notes": "Самоописание BCC; designId/status/version/contentHash сохранить"
     }
@@ -243,10 +349,10 @@
       "reason": "Архивные и generated/vendor-каталоги"
     }
   ],
-  "requiredOwnerDecisions": [
-    "Авторитетность 03-ddd/BC-Journal против 6-msa/BC-Journal",
-    "Перенос или отложение Chat/03-ddd/BC-Board и BC-Communication",
-    "Публикационная готовность drafts Agents/Access-Control",
-    "Судьба дополнительных 06+ контрактов и client-paths/connect-contract"
-  ]
+  "requiredOwnerDecisions": [],
+  "ownerAnswers": {
+    "date": "2026-12-10",
+    "text": "Мигрировать из 03-ddd как есть, без доведения исходников до идеала; неточности поправят команды продуктов. Журнал: 03-ddd. Публиковать — цель, вопрос «публиковать или нет» не стоит.",
+    "unresolvedLegacyValues": "Значения без алиаса (Gatekeeper и т.п.) остаются в sourceFields, relationships[].pattern отсутствует; Publish этим не блокируется"
+  }
 }
