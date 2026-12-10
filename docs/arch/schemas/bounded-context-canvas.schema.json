@@ -41,6 +41,54 @@
     "status": {
       "$ref": "#/$defs/canvasStatus"
     },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Последняя сверка модели с реализацией (дрейф). null = сверка не выполнялась. Заполняется проверкой, не человеком.",
+      "required": [
+        "verifiedAt",
+        "result"
+      ],
+      "properties": {
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "drift",
+            "unverifiable"
+          ]
+        },
+        "serviceSha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "SHA реализации, против которой выполнена сверка"
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048,
+          "description": "Ссылка на доказательство: отчёт проверки, named test, run CI"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    },
     "version": {
       "type": "integer",
       "minimum": 1
