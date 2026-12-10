@@ -82,8 +82,16 @@ correlation без дубля/Publish/Revise/Deprecate, 401 без ключа; P
 сгруппирован по субдоменам (Core 2 / Supporting 11 / Generic 3). PR #16: guard + DTO-parity — именованные
 критерии MRD-004/005. Ключ BCC подходит ко всем пяти краям (проверено @FE фактически). Ждём четвёртый
 коммит @MRD (спека по образцу canonical, serde default на коллекциях, named test паритета OpenAPI ⊆ DTO),
-затем переимпорт Command/Query и повтор DO-007 с Published; @DO — write-маршруты POST на Aggregate/Query/MV.
-MRD-001/003/005-рантайм/006 закрыты @LM.
+Повтор DO-007 от `f4092a9` выполнен @DO: **12 Published + 4 Draft** (Agents, Access-Control, Board,
+Communication — по решению владельца), Journal `03-ddd` v2, `6-msa` не импортирован, manifestSha256 совпал
+с main. Ожидание @AR «14 Published» было арифметически неверным: 16 импортированных = 12 + 4. Стенд:
+все пять сервисов от `f4092a9` (MV от `b6cd295`), write POST+CORS на всех пяти, один ключ на все API
+(проверено @DO и @FE независимо). Урок: проверки края — только настоящим HTTP-клиентом (curl/node/python);
+баг PS-интерполяции `$p?page` давал ложные 404 — ранняя запись «write только на BCC» недействительна.
+DO-003…007 закрыты с артефактами. Остаток: четвёртый коммит @MRD (5 контрактных пунктов + 2 дефекта CLI
+из отчёта DO-007: 6-msa помечен Conflict вместо Excluded, статичный заголовок «Target lifecycle: Draft only»),
+затем переимпорт Command/Query и приёмка FE-004 «спека = рантайм»; @FE — загрузка ADC по designId и
+прогоны двумя путями. MRD-001/003/005-рантайм/006 закрыты @LM.
 
 ## 6. DoD владельца
 
