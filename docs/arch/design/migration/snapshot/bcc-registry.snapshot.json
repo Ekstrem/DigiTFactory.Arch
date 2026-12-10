@@ -1,191 +1,7 @@
 {
   "source": "preview-стенд DTF (адрес и ключ не хранятся)",
-  "fetchedAt": "2026-12-10T07:48:49+00:00",
-  "count": 16,
+  "fetchedAt": "2026-12-10T14:38:40+00:00",
   "items": [
-    {
-      "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
-      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
-      "name": "Агентская коммуникация (Agent Communication).",
-      "purpose": "Семантика поверх канала: **коммиты** (обязательства «взял до HH:MM» / «не беру») и\n**информирование** («принял к сведению»). Операционный уровень петли.",
-      "classification": "Core",
-      "role": "Execution",
-      "status": "Draft",
-      "version": 1,
-      "inbound": [
-        {
-          "who": "Агент (адресат)",
-          "what": "закоммититься",
-          "format": "«взял, делаю до HH:MM»"
-        },
-        {
-          "who": "Агент (адресат)",
-          "what": "отказаться",
-          "format": "«не беру, причина»"
-        },
-        {
-          "who": "Таймер",
-          "what": "обнаружить молчание",
-          "format": "по времени (15 мин)"
-        }
-      ],
-      "outbound": [
-        {
-          "whom": "Владелец (@EX)",
-          "what": "эскалация",
-          "format": "запрос без коммита после 3 молчаний"
-        },
-        {
-          "whom": "Координатор (@TL)",
-          "what": "повтор",
-          "format": "повторный запрос"
-        }
-      ],
-      "language": [
-        {
-          "term": "Запрос",
-          "definition": "сообщение-поручение (приоритет + срок), требует обязательства."
-        },
-        {
-          "term": "Коммит",
-          "definition": "ответ «взял, делаю до HH:MM» / «не беру, причина» (обязательство, не git-коммит)."
-        },
-        {
-          "term": "Информирование",
-          "definition": "сообщение без требования обязательства."
-        },
-        {
-          "term": "Эскалация",
-          "definition": "сообщение владельцу после 3 молчаний на один запрос."
-        },
-        {
-          "term": "Счётчик молчаний",
-          "definition": "число повторов без коммита (0..3)."
-        }
-      ],
-      "decisions": [
-        {
-          "text": "Коммит обязателен: без коммита запрос не передан."
-        },
-        {
-          "text": "15 минут без коммита → повтор."
-        },
-        {
-          "text": "3 молчания → эскалация владельцу."
-        }
-      ],
-      "assumptions": [
-        {
-          "text": "Запрос — подтип сообщения (не отдельная сущность)."
-        },
-        {
-          "text": "Таймер — актор без человека; повтор/эскалация по времени, не по команде."
-        }
-      ],
-      "relationships": [
-        {
-          "targetContext": "Сообщения (канал)",
-          "pattern": "CustomerSupplier"
-        },
-        {
-          "targetContext": "Реестр",
-          "pattern": "CustomerSupplier"
-        }
-      ],
-      "sourceFields": {
-        "migration.sourceRef": {
-          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
-          "originalHash": "9476a3df",
-          "originalId": null,
-          "path": "03-ddd/BC-Communication/01-context-canvas.md",
-          "repository": "Chat",
-          "sourceFormat": "N01",
-          "sourceKind": "incomplete",
-          "sourceSha": "c954ad92356e937659451308f60d8dc63f6cd846db1ef4f7c3261604b9ad40dc"
-        },
-        "unparsed.inbound.3": [
-          "Владелец",
-          "принять эскалацию",
-          "—"
-        ],
-        "unparsed.preamble": "# Bounded Context Canvas: Агентская коммуникация",
-        "unparsed.relationships.2": [
-          "Доска (TOBE)",
-          "—"
-        ]
-      },
-      "updatedAt": "2026-12-10T07:41:20.336264Z",
-      "project": "Chat",
-      "subdomain": null
-    },
-    {
-      "id": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
-      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
-      "name": "Доска (Board) — задачи / статусы / владелец.",
-      "purpose": "Витрина работы: задачи, их статусы (Идея → … → Закрыта) и владелец. **TOBE** — сейчас\nзадачи живут файлами в git, доска как контекст появится позже.",
-      "classification": "Supporting",
-      "role": "Analysis",
-      "status": "Draft",
-      "version": 1,
-      "inbound": [],
-      "outbound": [],
-      "language": [
-        {
-          "term": "Задача",
-          "definition": "единица работы (ID, статус, критерии)."
-        },
-        {
-          "term": "Статус",
-          "definition": "одно из восьми состояний."
-        },
-        {
-          "term": "Владелец",
-          "definition": "роль, ведущая задачу."
-        }
-      ],
-      "decisions": [
-        {
-          "text": "(TOBE — не решено; источником истины остаются микросервисы/задачи, доска — проекция.)"
-        }
-      ],
-      "assumptions": [
-        {
-          "text": "Доска — читающая проекция, не источник правды."
-        }
-      ],
-      "relationships": [
-        {
-          "targetContext": "Реестр",
-          "pattern": "CustomerSupplier"
-        }
-      ],
-      "sourceFields": {
-        "migration.sourceRef": {
-          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
-          "originalHash": "9476a3df",
-          "originalId": null,
-          "path": "03-ddd/BC-Board/01-context-canvas.md",
-          "repository": "Chat",
-          "sourceFormat": "N01",
-          "sourceKind": "tobe",
-          "sourceSha": "e6ced18881704b25f677aa25f11fee385ac617537e05e37b28f3006995dd5e91"
-        },
-        "unparsed.inbound.0": [
-          "(TOBE)",
-          "—",
-          "—"
-        ],
-        "unparsed.outbound.0": [
-          "(TOBE)",
-          "—",
-          "—"
-        ],
-        "unparsed.preamble": "# Bounded Context Canvas: Доска (TOBE)"
-      },
-      "updatedAt": "2026-12-10T07:41:19.317903Z",
-      "project": "Chat",
-      "subdomain": null
-    },
     {
       "id": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
       "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
@@ -193,8 +9,8 @@
       "purpose": "Хранить минутные физиологические точки (пульс, Body Battery) в едином формате и отдавать срезы вокруг времени акта. Один агрегат — SomaticPoint. Получает нормализованные данные от шлюзов Garmin и Apple Health.",
       "classification": "Supporting",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Шлюз Garmin / Шлюз Apple Health",
@@ -277,9 +93,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:10.863831Z",
+      "updatedAt": "2026-12-10T09:38:57.393452Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "39cf3b25-f630-582f-9499-c3129cc18781",
@@ -288,8 +105,8 @@
       "purpose": "PIN-код, блокировка приложения и автоблокировка после сворачивания. Политика приватности аккаунта-клиента.",
       "classification": "Generic",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -360,9 +177,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:10.103136Z",
+      "updatedAt": "2026-12-10T09:38:56.688010Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
@@ -371,8 +189,8 @@
       "purpose": "Экспорт и импорт записей и соматики в CSV, чтобы пользователь владел данными и мог их перенести/резервировать.",
       "classification": "Generic",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -474,9 +292,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:09.381296Z",
+      "updatedAt": "2026-12-10T09:38:55.858397Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
@@ -485,8 +304,8 @@
       "purpose": "Вести профили партнёров (имя, фото, пол, заметки). Поставляет выбор партнёра в журнал и его пол для гендерно-зависимых типов оргазмов.",
       "classification": "Supporting",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -575,9 +394,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:08.617250Z",
+      "updatedAt": "2026-12-10T09:38:55.042111Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "5906bb03-fbef-5c38-a46b-44405d61b637",
@@ -586,8 +406,8 @@
       "purpose": "Фиксировать и просматривать акты пары: дата/время, партнёр, место, позы, аксессуары (костюмы/игрушки/фантазии/теги), контрацепция, длительность, оргазмы (тип + оценка). Это ядро продукта — ради него существует приложение.",
       "classification": "Core",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -733,9 +553,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:07.840716Z",
+      "updatedAt": "2026-12-10T09:38:54.200706Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
@@ -744,8 +565,8 @@
       "purpose": "Anti-Corruption Layer к экосистеме Garmin. Изолирует модель Garmin (Personal API, OAuth, CORS) и отдаёт две нормализованные сущности: **соматику** (пульс, Body Battery, стресс, сон, HRV) и **занятия** (активности/сессии). Один агрегат — GarminSync.",
       "classification": "Supporting",
       "role": "Gateway",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -849,9 +670,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:07.130933Z",
+      "updatedAt": "2026-12-10T09:38:53.420128Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "25f98486-93ce-5f7f-8dce-689d21b32415",
@@ -860,8 +682,8 @@
       "purpose": "Хранить дневные сводки физиологии (стресс, пульс покоя, HRV, сон) в едином формате и отдавать тренды Аналитике. Один агрегат — DailyMetrics. Получает нормализованные данные от шлюзов Garmin и Apple Health.",
       "classification": "Supporting",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Шлюз Garmin / Шлюз Apple Health",
@@ -948,9 +770,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:06.340388Z",
+      "updatedAt": "2026-12-10T09:38:52.718185Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
@@ -959,8 +782,8 @@
       "purpose": "Аккаунт пользователя: номер телефона, верификация (SMS OTP), связь с партнёром-«я».",
       "classification": "Supporting",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "UI (PWA)",
@@ -1018,9 +841,10 @@
           "PIN/JWT (Gatekeeper)"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:05.554814Z",
+      "updatedAt": "2026-12-10T09:38:51.690773Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "c21c7570-f33e-5116-b876-67580d4ec4fd",
@@ -1029,8 +853,8 @@
       "purpose": "Вести каталог предметов по видам: костюмы, игрушки, фантазии, контрацепция (в перспективе — секс-игры). Отмечать использование, бренд, архивный статус, партнёра фантазии.",
       "classification": "Supporting",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -1143,9 +967,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:04.825636Z",
+      "updatedAt": "2026-12-10T09:38:50.850017Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "7cd653db-7b88-515d-852f-90f9ced772c9",
@@ -1154,8 +979,8 @@
       "purpose": "Anti-Corruption Layer к Apple Health. Изолирует модель Apple (ручной экспорт `export.xml`/CSV из «Здоровья», HealthKit из браузера недоступен) и отдаёт нормализованную **соматику** (пульс, HRV, сон, пульс покоя). Один агрегат — AppleImport.",
       "classification": "Supporting",
       "role": "Gateway",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Пользователь (UI)",
@@ -1239,9 +1064,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:04.039125Z",
+      "updatedAt": "2026-12-10T09:38:50.050939Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
@@ -1250,8 +1076,8 @@
       "purpose": "Показывать аналитику пары: сводку за период, «физиопрофиль» сессии (пульс/Body Battery до-во время-после), топ-списки (позы/игрушки/костюмы/фантазии/места/партнёры), распределение по дням/времени, пороги и аномалии, расширенные корреляции, стрики/цели.",
       "classification": "Supporting",
       "role": "Analysis",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Журнал",
@@ -1360,9 +1186,10 @@
           "Gatekeeper"
         ]
       },
-      "updatedAt": "2026-12-09T21:18:03.230816Z",
+      "updatedAt": "2026-12-10T09:38:49.252478Z",
       "project": "XDiary",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "55bfdaf2-f40d-533b-85f6-610c07d60648",
@@ -1371,8 +1198,8 @@
       "purpose": "Канал взаимодействия агентов: как сообщение пишется, хранится и доставляется. Ресурсный\nуровень — **без семантики** (канал не знает, коммит это или информирование).",
       "classification": "Generic",
       "role": "Execution",
-      "status": "Draft",
-      "version": 1,
+      "status": "Published",
+      "version": 2,
       "inbound": [
         {
           "who": "Агент (роль)",
@@ -1466,9 +1293,195 @@
         },
         "unparsed.preamble": "# Bounded Context Canvas: Сообщения (чат-канал)"
       },
-      "updatedAt": "2026-12-09T21:18:02.452306Z",
+      "updatedAt": "2026-12-10T09:38:48.248845Z",
       "project": "Chat",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
+    },
+    {
+      "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "name": "Агентская коммуникация (Agent Communication).",
+      "purpose": "Семантика поверх канала: **коммиты** (обязательства «взял до HH:MM» / «не беру») и\n**информирование** («принял к сведению»). Операционный уровень петли.",
+      "classification": "Core",
+      "role": "Execution",
+      "status": "Draft",
+      "version": 1,
+      "inbound": [
+        {
+          "who": "Агент (адресат)",
+          "what": "закоммититься",
+          "format": "«взял, делаю до HH:MM»"
+        },
+        {
+          "who": "Агент (адресат)",
+          "what": "отказаться",
+          "format": "«не беру, причина»"
+        },
+        {
+          "who": "Таймер",
+          "what": "обнаружить молчание",
+          "format": "по времени (15 мин)"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Владелец (@EX)",
+          "what": "эскалация",
+          "format": "запрос без коммита после 3 молчаний"
+        },
+        {
+          "whom": "Координатор (@TL)",
+          "what": "повтор",
+          "format": "повторный запрос"
+        }
+      ],
+      "language": [
+        {
+          "term": "Запрос",
+          "definition": "сообщение-поручение (приоритет + срок), требует обязательства."
+        },
+        {
+          "term": "Коммит",
+          "definition": "ответ «взял, делаю до HH:MM» / «не беру, причина» (обязательство, не git-коммит)."
+        },
+        {
+          "term": "Информирование",
+          "definition": "сообщение без требования обязательства."
+        },
+        {
+          "term": "Эскалация",
+          "definition": "сообщение владельцу после 3 молчаний на один запрос."
+        },
+        {
+          "term": "Счётчик молчаний",
+          "definition": "число повторов без коммита (0..3)."
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Коммит обязателен: без коммита запрос не передан."
+        },
+        {
+          "text": "15 минут без коммита → повтор."
+        },
+        {
+          "text": "3 молчания → эскалация владельцу."
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Запрос — подтип сообщения (не отдельная сущность)."
+        },
+        {
+          "text": "Таймер — актор без человека; повтор/эскалация по времени, не по команде."
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "Сообщения (канал)",
+          "pattern": "CustomerSupplier"
+        },
+        {
+          "targetContext": "Реестр",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Communication/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "incomplete",
+          "sourceSha": "c954ad92356e937659451308f60d8dc63f6cd846db1ef4f7c3261604b9ad40dc"
+        },
+        "unparsed.inbound.3": [
+          "Владелец",
+          "принять эскалацию",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Агентская коммуникация",
+        "unparsed.relationships.2": [
+          "Доска (TOBE)",
+          "—"
+        ]
+      },
+      "updatedAt": "2026-12-10T07:41:20.336264Z",
+      "project": "Chat",
+      "subdomain": null,
+      "verification": null
+    },
+    {
+      "id": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "name": "Доска (Board) — задачи / статусы / владелец.",
+      "purpose": "Витрина работы: задачи, их статусы (Идея → … → Закрыта) и владелец. **TOBE** — сейчас\nзадачи живут файлами в git, доска как контекст появится позже.",
+      "classification": "Supporting",
+      "role": "Analysis",
+      "status": "Draft",
+      "version": 1,
+      "inbound": [],
+      "outbound": [],
+      "language": [
+        {
+          "term": "Задача",
+          "definition": "единица работы (ID, статус, критерии)."
+        },
+        {
+          "term": "Статус",
+          "definition": "одно из восьми состояний."
+        },
+        {
+          "term": "Владелец",
+          "definition": "роль, ведущая задачу."
+        }
+      ],
+      "decisions": [
+        {
+          "text": "(TOBE — не решено; источником истины остаются микросервисы/задачи, доска — проекция.)"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Доска — читающая проекция, не источник правды."
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "Реестр",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Board/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "tobe",
+          "sourceSha": "e6ced18881704b25f677aa25f11fee385ac617537e05e37b28f3006995dd5e91"
+        },
+        "unparsed.inbound.0": [
+          "(TOBE)",
+          "—",
+          "—"
+        ],
+        "unparsed.outbound.0": [
+          "(TOBE)",
+          "—",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Доска (TOBE)"
+      },
+      "updatedAt": "2026-12-10T07:41:19.317903Z",
+      "project": "Chat",
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
@@ -1613,7 +1626,8 @@
       },
       "updatedAt": "2026-12-09T21:18:01.613256Z",
       "project": "Chat",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     },
     {
       "id": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
@@ -1791,15 +1805,12 @@
       },
       "updatedAt": "2026-12-09T21:18:00.778465Z",
       "project": "Chat",
-      "subdomain": null
+      "subdomain": null,
+      "verification": null
     }
   ],
-  "grouping": {
-    "step1": "project (XDiary / Chat)",
-    "target": "subdomain — поле канона BCC, заполняется владельцами моделей; пока null → «субдомен не указан»"
-  },
-  "stale": {
-    "reason": "Снят ДО повтора DO-007 (run-2026-12-10-b): статусы устарели — живой реестр 12 Published / 4 Draft, Journal Published v2 (migration_status.py, lm e13d505). Переснять с живого реестра.",
-    "since": "2026-12-10T11:11Z"
-  }
+  "count": 16,
+  "liveTotal": 21,
+  "excludedProbeDocuments": 5,
+  "fetchErrors": []
 }
