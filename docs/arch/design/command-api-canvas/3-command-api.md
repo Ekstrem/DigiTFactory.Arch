@@ -63,6 +63,10 @@
 `expectedVersion` (вердикт @AR 2026-12-10, 80009161). Неполный Draft допускает пустые коллекции,
 но неизвестные HTTP methods, типы и default substitutions запрещены.
 
+> Request-схема Start содержит **только клиентские поля** (пример выше — норма): серверные поля документа
+> (`commandApiId`, `status`, `version`, `contentHash`, `updatedAt`) в запросе отсутствуют; при
+> `additionalProperties: false` их отправка — 400 (решение @AR 2026-12-10, вариант А).
+
 ### SaveCommandApiDraftRequest
 
 Все поля документа, кроме `designId`, `commandApiId`, `status` и `version` (включая необязательные
