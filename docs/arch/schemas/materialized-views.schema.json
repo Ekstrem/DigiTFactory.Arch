@@ -5,20 +5,92 @@
   "description": "Канонический MV Document для DMA, HTTP, MCP и миграции. designId/contextName/views обязательны при Start; таблицы, колонки, события, правила и индексы проверяются доменными инвариантами.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["designId", "contextName", "views"],
+  "required": [
+    "designId",
+    "contextName",
+    "views"
+  ],
   "properties": {
-    "materializedViewId": { "$ref": "#/$defs/uuid" },
-    "designId": { "$ref": "#/$defs/uuid" },
-    "contextName": { "type": "string", "minLength": 1, "maxLength": 160 },
-    "status": { "$ref": "#/$defs/canvasStatus" },
-    "version": { "type": "integer", "minimum": 1 },
+    "materializedViewId": {
+      "$ref": "#/$defs/uuid"
+    },
+    "designId": {
+      "$ref": "#/$defs/uuid"
+    },
+    "contextName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "status": {
+      "$ref": "#/$defs/canvasStatus"
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Последняя сверка модели с реализацией (дрейф). null = сверка не выполнялась. Заполняется проверкой, не человеком.",
+      "required": [
+        "verifiedAt",
+        "result"
+      ],
+      "properties": {
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "drift",
+            "unverifiable"
+          ]
+        },
+        "serviceSha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "SHA реализации, против которой выполнена сверка"
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048,
+          "description": "Ссылка на доказательство: отчёт проверки, named test, run CI"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
     "views": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/viewDefinition" }
+      "items": {
+        "$ref": "#/$defs/viewDefinition"
+      }
     },
-    "contentHash": { "$ref": "#/$defs/contentHash" },
-    "updatedAt": { "type": "string", "format": "date-time" },
+    "contentHash": {
+      "$ref": "#/$defs/contentHash"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
     "sourceFields": {
       "type": "object",
       "description": "Исходные неразобранные поля legacy, не влияющие на каноническую проекцию до подтверждения",
@@ -32,142 +104,292 @@
     },
     "canvasStatus": {
       "type": "string",
-      "enum": ["Draft", "Published", "Deprecated"]
+      "enum": [
+        "Draft",
+        "Published",
+        "Deprecated"
+      ]
     },
     "viewType": {
       "type": "string",
-      "enum": ["Основная", "Специализированная", "Append-only", "Агрегированная", "Убывающая"]
+      "enum": [
+        "Основная",
+        "Специализированная",
+        "Append-only",
+        "Агрегированная",
+        "Убывающая"
+      ]
     },
     "projectionAction": {
       "type": "string",
-      "enum": ["INSERT", "UPDATE", "DELETE", "UPSERT"]
+      "enum": [
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "UPSERT"
+      ]
     },
     "columnDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["column", "dbType", "source", "queryDto"],
+      "required": [
+        "column",
+        "dbType",
+        "source",
+        "queryDto"
+      ],
       "properties": {
-        "column": { "type": "string", "minLength": 1 },
-        "dbType": { "type": "string", "minLength": 1 },
-        "source": { "type": "string", "minLength": 1 },
-        "queryDto": { "type": "string", "minLength": 1 }
+        "column": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dbType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "queryDto": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "projectionRule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["event", "action", "affected"],
+      "required": [
+        "event",
+        "action",
+        "affected"
+      ],
       "properties": {
-        "event": { "type": "string", "minLength": 1 },
-        "action": { "$ref": "#/$defs/projectionAction" },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "$ref": "#/$defs/projectionAction"
+        },
         "affected": {
           "type": "array",
           "description": "Затронутые колонки; пусто в Draft, пока список не подтверждён (исходный текст — в viewDefinition.sourceFields). Publish требует хотя бы одну",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
     "projectionException": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["event", "reason"],
+      "required": [
+        "event",
+        "reason"
+      ],
       "properties": {
-        "event": { "type": "string", "minLength": 1 },
-        "reason": { "type": "string", "minLength": 1 }
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "filterDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["field", "column", "operator"],
+      "required": [
+        "field",
+        "column",
+        "operator"
+      ],
       "properties": {
-        "field": { "type": "string", "minLength": 1 },
-        "column": { "type": "string", "minLength": 1 },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1
+        },
         "operator": {
           "type": "string",
-          "enum": ["Eq", "In", "Range", "Like"]
+          "enum": [
+            "Eq",
+            "In",
+            "Range",
+            "Like"
+          ]
         }
       }
     },
     "sortDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["field", "column", "direction"],
+      "required": [
+        "field",
+        "column",
+        "direction"
+      ],
       "properties": {
-        "field": { "type": "string", "minLength": 1 },
-        "column": { "type": "string", "minLength": 1 },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1
+        },
         "direction": {
           "type": "string",
-          "enum": ["ASC", "DESC"]
+          "enum": [
+            "ASC",
+            "DESC"
+          ]
         }
       }
     },
     "paginationDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["defaultPageSize", "maxPageSize"],
+      "required": [
+        "defaultPageSize",
+        "maxPageSize"
+      ],
       "properties": {
-        "defaultPageSize": { "type": "integer", "minimum": 1, "maximum": 100 },
-        "maxPageSize": { "type": "integer", "minimum": 1, "maximum": 100 }
+        "defaultPageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "maxPageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
       }
     },
     "queryContractDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["filters", "sort", "pagination"],
+      "required": [
+        "filters",
+        "sort",
+        "pagination"
+      ],
       "properties": {
         "filters": {
           "type": "array",
-          "items": { "$ref": "#/$defs/filterDefinition" }
+          "items": {
+            "$ref": "#/$defs/filterDefinition"
+          }
         },
         "sort": {
           "type": "array",
-          "items": { "$ref": "#/$defs/sortDefinition" }
+          "items": {
+            "$ref": "#/$defs/sortDefinition"
+          }
         },
-        "pagination": { "$ref": "#/$defs/paginationDefinition" }
+        "pagination": {
+          "$ref": "#/$defs/paginationDefinition"
+        }
       }
     },
     "indexDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "kind", "columns"],
+      "required": [
+        "name",
+        "kind",
+        "columns"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
         "kind": {
           "type": "string",
-          "enum": ["PrimaryKey", "Unique", "Filter", "Sort", "FilterSort", "Trgm"]
+          "enum": [
+            "PrimaryKey",
+            "Unique",
+            "Filter",
+            "Sort",
+            "FilterSort",
+            "Trgm"
+          ]
         },
         "columns": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "predicate": { "type": "string" }
+        "predicate": {
+          "type": "string"
+        }
       }
     },
     "viewDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["viewKey", "tableName", "type", "queryApi", "readModelClass", "columns", "projections", "indexes"],
+      "required": [
+        "viewKey",
+        "tableName",
+        "type",
+        "queryApi",
+        "readModelClass",
+        "columns",
+        "projections",
+        "indexes"
+      ],
       "properties": {
-        "viewKey": { "type": "string", "minLength": 1 },
-        "tableName": { "type": "string", "minLength": 1 },
-        "type": { "$ref": "#/$defs/viewType" },
-        "queryApi": { "type": "string", "minLength": 1 },
-        "readModelClass": { "type": "string", "minLength": 1 },
+        "viewKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tableName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "$ref": "#/$defs/viewType"
+        },
+        "queryApi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readModelClass": {
+          "type": "string",
+          "minLength": 1
+        },
         "columns": {
           "type": "array",
-          "items": { "$ref": "#/$defs/columnDefinition" }
+          "items": {
+            "$ref": "#/$defs/columnDefinition"
+          }
         },
         "projections": {
           "type": "array",
-          "items": { "$ref": "#/$defs/projectionRule" }
+          "items": {
+            "$ref": "#/$defs/projectionRule"
+          }
         },
         "projectionExceptions": {
           "description": "События без Projection Rule с явной предметной причиной",
           "type": "array",
           "default": [],
-          "items": { "$ref": "#/$defs/projectionException" }
+          "items": {
+            "$ref": "#/$defs/projectionException"
+          }
         },
         "sourceFields": {
           "type": "string",
@@ -180,13 +402,18 @@
         },
         "indexes": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "indexDefinitions": {
           "description": "Структурированные индексы для доказательства filter/sort sufficiency",
           "type": "array",
           "default": [],
-          "items": { "$ref": "#/$defs/indexDefinition" }
+          "items": {
+            "$ref": "#/$defs/indexDefinition"
+          }
         }
       }
     },

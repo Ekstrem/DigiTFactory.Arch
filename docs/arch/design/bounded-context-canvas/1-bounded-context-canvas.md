@@ -54,6 +54,11 @@ XDiary / Chat, берётся из `migration.sourceRef`), затем — по �
 `Draft` при миграции допустим только для черновиков и неполных наборов (Agents, Access-Control,
 Board, Communication). Вопрос «публиковать или нет» не стоит.
 
+**Актуальность (дрейф) — отдельная ось** ([ADR-002](../ADR-002-drift-verification.md)): поле
+`verification` (`verifiedAt`, `result ∈ {consistent, drift, unverifiable}`, `serviceSha`, `evidence`)
+заполняется проверкой после реализации; `Published` без `verification` — «непроверенный», не «верный».
+`Published + drift` — действующий канон с известным расхождением (техдолг), не аварийное состояние.
+
 ## 4. Роль домена
 
 - [x] Execution (исполняет бизнес-операции)
