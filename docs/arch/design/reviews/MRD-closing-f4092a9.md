@@ -83,3 +83,21 @@ filter/sort-индексами) требуется уже при создани�
 уровне Draft (структура да, полнота нет); named test
 `start_accepts_incomplete_view_but_publish_requires_query_contract_for_indexed_views`.
 Запись «queryContract требуется при Start» в канон MV **не вносится** — это дефект гейтов, не норма.
+
+### 2d. Финальная редакция пакета и формулировка приёмки (2026-12-10, 24c5060c / eb28645f)
+
+База четвёртого `mrd:`-коммита — `63b7024` (CI @DO → canon/ → guard-canon → нормализация манифестов).
+
+**Пакет:** 7 контрактных пунктов + 2 дефекта CLI (6-msa Conflict→Excluded; заголовок targetStatus)
++ диагностика `endpoints.{i}` + причины 400 при Publish в `test-coverage.md` каждого сервиса.
+
+**Приёмка — точно:**
+
+| Что | Чем доказывается |
+|---|---|
+| Пункты 1–6 (статически проверяемые: serde default, SaveDraft Command, apiVersion Query Start/SaveDraft, request-схемы без серверных полей, `source_fields` в ViewDefinition) | `openapi-guard` 37/37 + `openapi-dto-parity` 10/10 (DMA main, PR #24 смержен **до** прогона) |
+| Пункт 7 (MV Start валидирует как Draft) | named test `start_accepts_incomplete_view_but_publish_requires_query_contract_for_indexed_views` |
+| «Отсутствие коллекции = пустая» | named test «Start без коллекций → 200 Draft» |
+| CLI и диагностика | named tests миграционного CLI + отчёт повтора DO-007 (conflicts=0) |
+
+Положительный контроль всего пакета выполнен @FE: копия с внесёнными правками → 47/47; реальный `f4092a9` → 32/37.
