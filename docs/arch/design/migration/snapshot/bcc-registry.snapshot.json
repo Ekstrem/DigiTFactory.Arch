@@ -1797,5 +1797,9 @@
   "grouping": {
     "step1": "project (XDiary / Chat)",
     "target": "subdomain — поле канона BCC, заполняется владельцами моделей; пока null → «субдомен не указан»"
+  },
+  "stale": {
+    "reason": "Снят ДО повтора DO-007 (run-2026-12-10-b): статусы устарели — живой реестр 12 Published / 4 Draft, Journal Published v2 (migration_status.py, lm e13d505). Переснять с живого реестра.",
+    "since": "2026-12-10T11:11Z"
   }
 }
