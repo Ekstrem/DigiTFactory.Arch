@@ -67,3 +67,19 @@ Runtime исправлен верно (проверено по исходник�
 (`designId`, `contextName`, `apiVersion` и поля Draft) — как в canonical-примере §3. Серверные поля из
 request-схемы исключаются; реализация — canonical минус серверные поля или производная от DTO; то же для
 Query Start. Скоуп четвёртого коммита: пять пунктов. Паритет-критерий @FE дополнительно покрывает BCC Start.
+
+### 2c. Находки живого прогона FE-005 (fdbc4068/ec7399bc) — решения @AR
+
+**Шестой пункт четвёртого SHA — `ViewDefinition.source_fields`.** Каноническая схема и OpenAPI MV
+описывают `sourceFields` у `viewDefinition` (вердикты ecebf749/d913238), а DTO
+`materialized-views-domain/src/model.rs::ViewDefinition` поля `source_fields` не имеет при
+`deny_unknown_fields` — клиент по контракту получает 400 (проверено @FE фактом: с полем 400, без 200).
+**Контракт прав, DTO отстал**: добавить `source_fields` (serde default, дословно, вне ContentHash).
+
+**Седьмой пункт — MV требует полноту при Start.** `validation.rs`: `require_complete = mode != Draft`,
+а Start проходит с `DocumentValidationMode::Start` — значит полнота (включая `queryContract` для видов с
+filter/sort-индексами) требуется уже при создании документа. Это расходится с каноном всех пяти канвасов:
+**Start и SaveDraft принимают неполный Draft, полнота — только при Publish**. Нужно: Start валидирует на
+уровне Draft (структура да, полнота нет); named test
+`start_accepts_incomplete_view_but_publish_requires_query_contract_for_indexed_views`.
+Запись «queryContract требуется при Start» в канон MV **не вносится** — это дефект гейтов, не норма.
