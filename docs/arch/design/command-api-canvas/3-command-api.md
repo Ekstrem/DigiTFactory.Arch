@@ -51,12 +51,14 @@
   "responseDto": {
     "aggregateId": "Guid",
     "version": "long",
-    "result": "Success | Exception | WithWarnings",
+    "result": "Success",
     "reasons": "string[]",
     "isSuccess": true
   }
 }
 ```
+
+`responseDto` — **фиксированный канонический шаблон** (эскиз типов, не данные экземпляра): клиент присылает его дословно, как в примере выше; `reasons` — строка `"string[]"` (не массив), `result` — одно значение enum `Success | Exception | WithWarnings`. Отклонения отклоняются при Publish; типы проверяются уже при Start.
 
 `designId`, `contextName`, `apiVersion` обязательны. **`version` (integer) в запросах не передаётся** —
 это монотонная версия документа, сервис возвращает её в ответе; в командах изменения используется
