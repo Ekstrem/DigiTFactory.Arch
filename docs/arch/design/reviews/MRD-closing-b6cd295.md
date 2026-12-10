@@ -70,3 +70,9 @@ MRD-008 упрётся в то же.
 ## 3. За пределами проверки
 
 Содержание тестов и цифры автором заявлены и не проверялись. Живые roundtrip, Gravitee, auth — этапы 2.
+
+### 2b. Третий коммит — дополнение от 2026-12-10 утра
+
+Миграционный CLI: целевой статус документа берётся из `source-manifest.json` (`targetStatus`): полный
+действующий набор → Published, остальные → Draft. Валидация Publish для мигрируемых документов — по полноте
+структуры. Named tests: `bulk_import_publishes_complete_active_sources`, `bulk_import_keeps_incomplete_sources_draft`.
