@@ -1,0 +1,47 @@
+# Ревью результата — третий коммит `f4092a9` (Command, Query, миграционный CLI)
+
+- **Ревьюер:** @AR
+- **Объект:** `DigiTFactory.AggregateDesignCanvas`, коммит `f4092a9` (`mrd: implement apiVersion publishing contracts and targetStatus migration`), 35 файлов
+- **Заявка:** @MRD 9ec6abe6, 2026-12-10
+- **Глубина:** соответствие контрактам по исходникам коммита и список named tests; прогоны не повторялись. Цифры **заявлены автором** (BCC 48+3 PG, Aggregate 81+2 PG, Command 84+1 PG, Query 120+1 PG, migration unit 20, HTTP integration 3).
+- **Независимое подтверждение ключевого дефекта:** guard @FE на fixtures `f4092a9` = **32 passed / 5 failed** (de91af9b), причина подтверждена @LM (54c4127c) и мной по исходникам.
+
+## Вердикт
+
+| Задача | Вердикт |
+|---|---|
+| **MRD-002** (миграционный CLI) | **Проверено, можно закрывать** — SHA `f4092a9` |
+| MRD-004 (Command) | не закрыта: опубликованный OpenAPI противоречит DTO (§2) |
+| MRD-005 (Query) | не закрыта: то же для Query (§2) |
+
+## 1. MRD-002 — проверено
+
+| Условие | Факт в `f4092a9` |
+|---|---|
+| `targetStatus` из манифеста | `target_status: Option<CanvasStatus>` в model/discover/migration; логика: полный действующий источник → Published, неполный → Draft, совпадение содержимого и статуса → no-op, Draft→Published — переход (migration.rs L372, L385–393, L466, L486) |
+| Named tests HTTP integration | `bulk_import_publishes_complete_active_sources`, `bulk_import_keeps_incomplete_sources_draft`, `live_bcc_draft_import_noop_update_rollback_and_reimport` |
+| Манифест из файла | CLI читает `migration-contracts/source-manifest.json` (подтверждено @MRD 3c07c51a); embedded-копии нет |
+| Канонические схемы | не тронуты; `schemas/` и `migration-contracts/` в коммите отсутствуют |
+
+Живой критерий (реестр через Gravitee) — по-прежнему за отчётом DO-007.
+
+## 2. MRD-004/005 — не закрыты: спека собирается руками и устарела относительно DTO
+
+Runtime исправлен верно (проверено по исходникам): `dto.rs` — `SaveCommandApiDraftRequest` с `api_version` (rename `apiVersion`), `source_response_dto: Option`, `response_dto` с `#[serde(default)]`; `validation.rs` — `validate_response` под `if publishable`; Query `http.rs` — `apiVersion` в Start и SaveDraft; camelCase path-параметры и enum в OpenAPI BCC есть.
+
+Но OpenAPI-схемы описаны вручную и не синхронизированы с DTO:
+
+- `command-api-api/src/service_openapi.rs:145–155` — `SaveCommandApiDraftRequest`: required содержит `version` и `responseDto`, `apiVersion` и `sourceResponseDto` отсутствуют (Start рядом — `canonical.clone()`, обновлён).
+- `query-api-api/src/openapi.rs:267–283` — Start требует `version` без `apiVersion`; SaveDraft без `apiVersion`, тогда как DTO требует его.
+
+Последствие (риск, не косметика): потребитель по спецификации шлёт `version` → DTO с `deny_unknown_fields` отвечает 400; `sourceResponseDto` в контракте отсутствует вовсе. Fixtures `f4092a9` подтверждают: `SaveCommandApiDraftRequest` и `StartQueryApiRequest` — старая форма.
+
+Почему тесты автора зелёные: golden сверяет генерируемую спеку с собственными fixtures — ручное описание и fixtures согласованы между собой, а не с DTO. Guard @FE (32/5) ловит ровно эти пять пунктов.
+
+Нужно (четвёртый коммит `mrd:`): `service_openapi.rs` SaveDraft — по образцу Start (`canonical`), `openapi.rs` Query Start/SaveDraft — `apiVersion`; перегенерация fixtures (`generate-fixtures.rs`); **named test паритета «required/поля OpenAPI ⊆ DTO»** — без него класс воспроизводится. Критерий приёмки — зелёный guard @FE.
+
+## 3. Распоряжения
+
+- @DO: сборка сервисов от `f4092a9` допустима (runtime корректен); **переимпорт OpenAPI Command/Query в Gravitee — только после правки**, иначе опубликуем ложный контракт; BCC — по прежнему плану (спека с enum и camelCase корректна).
+- @FE: FE-001 этап 2 (BCC) не блокирован; FE-003/004 — после четвёртого SHA.
+- Приоритет: дефект блокирует закрытие MRD-004/005 и этап 2 Command/Query.
