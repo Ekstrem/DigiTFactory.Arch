@@ -1,7 +1,322 @@
 {
   "source": "preview-стенд DTF (адрес и ключ не хранятся)",
-  "fetchedAt": "2026-12-10T14:44:09+00:00",
+  "fetchedAt": "2026-12-10T19:07:46+00:00",
   "items": [
+    {
+      "id": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+      "designId": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+      "name": "QueryApiCanvas",
+      "purpose": "Принимать от Materialized Views таблицы, колонки и сценарии проекций, а от человека или агента — потребителей, GET-эндпоинты, Response DTO, фильтры и пагинацию. Проверять, что каждый сценарий чтения имеет Read Model источник, а каждое поле Response DTO — колонку Materialized View. Публиковать версионируемый Query API для frontend/MCP и реализации. Контекст описывает чтение, но **не обращается к Do",
+      "classification": "Supporting",
+      "role": "Execution",
+      "status": "Published",
+      "version": 2,
+      "inbound": [
+        {
+          "who": "DMA / предыдущий контекст цепочки",
+          "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+          "format": "HTTP/JSON"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Event Bus; следующий контекст цепочки",
+          "what": "QueryApiCanvas lifecycle events; канонический markdown/JSON",
+          "format": "Event Bus / HTTP"
+        }
+      ],
+      "language": [
+        {
+          "term": "QueryApiCanvas",
+          "definition": "Принимать от Materialized Views таблицы, колонки и сценарии проекций, а от человека или агента — потребителей, GET-эндпоинты, Response DTO, фильтры и пагинацию."
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Один дизайн (designId) — один документ на артефакт"
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "MaterializedViewsCanvas",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "docs/arch/design/query-api-canvas/1-bounded-context-canvas.md",
+          "repository": "DTF",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "purpose": "Принимать от Materialized Views таблицы, колонки и сценарии проекций, а от человека или агента — потребителей, GET-эндпоинты, Response DTO, фильтры и пагинацию. Проверять, что каждый сценарий чтения имеет Read Model источник, а каждое поле Response DTO — колонку Materialized View. Публиковать версионируемый Query API для frontend/MCP и реализации. Контекст описывает чтение, но **не обращается к Do"
+        }
+      },
+      "updatedAt": "2026-12-10T19:06:41.007701Z",
+      "project": "DTF",
+      "subdomain": null,
+      "verification": null
+    },
+    {
+      "id": "21546843-194c-5360-bdb1-58c1e538c5ef",
+      "designId": "21546843-194c-5360-bdb1-58c1e538c5ef",
+      "name": "CommandApiCanvas",
+      "purpose": "Принимать от Aggregate Design Handled Commands, входные VO, lifecycle и Created Events, а от человека или агента — HTTP/шинные маршруты и Request/Response DTO. Проверять сквозную корреляцию `Request DTO → Command → Aggregate Method → Event` и публиковать версионированный Command API для реализации, frontend/MCP и Materialized Views. Контекст описывает и публикует **контракты команд**, но не исполн",
+      "classification": "Supporting",
+      "role": "Execution",
+      "status": "Published",
+      "version": 2,
+      "inbound": [
+        {
+          "who": "DMA / предыдущий контекст цепочки",
+          "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+          "format": "HTTP/JSON"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Event Bus; следующий контекст цепочки",
+          "what": "CommandApiCanvas lifecycle events; канонический markdown/JSON",
+          "format": "Event Bus / HTTP"
+        }
+      ],
+      "language": [
+        {
+          "term": "CommandApiCanvas",
+          "definition": "Принимать от Aggregate Design Handled Commands, входные VO, lifecycle и Created Events, а от человека или агента — HTTP/шинные маршруты и Request/Response DTO. "
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Один дизайн (designId) — один документ на артефакт"
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "QueryApiCanvas",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "docs/arch/design/command-api-canvas/1-bounded-context-canvas.md",
+          "repository": "DTF",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "purpose": "Принимать от Aggregate Design Handled Commands, входные VO, lifecycle и Created Events, а от человека или агента — HTTP/шинные маршруты и Request/Response DTO. Проверять сквозную корреляцию `Request DTO → Command → Aggregate Method → Event` и публиковать версионированный Command API для реализации, frontend/MCP и Materialized Views. Контекст описывает и публикует **контракты команд**, но не исполн"
+        }
+      },
+      "updatedAt": "2026-12-10T19:06:40.064237Z",
+      "project": "DTF",
+      "subdomain": null,
+      "verification": null
+    },
+    {
+      "id": "b2a5fe15-4290-5890-baff-98ceeb58b34f",
+      "designId": "b2a5fe15-4290-5890-baff-98ceeb58b34f",
+      "name": "MaterializedViewsCanvas",
+      "purpose": "**Схема:** read_model",
+      "classification": "Supporting",
+      "role": "Execution",
+      "status": "Published",
+      "version": 2,
+      "inbound": [
+        {
+          "who": "DMA / предыдущий контекст цепочки",
+          "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+          "format": "HTTP/JSON"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Event Bus; следующий контекст цепочки",
+          "what": "MaterializedViewsCanvas lifecycle events; канонический markdown/JSON",
+          "format": "Event Bus / HTTP"
+        }
+      ],
+      "language": [
+        {
+          "term": "MaterializedViewsCanvas",
+          "definition": "**Схема:** read_model"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Один дизайн (designId) — один документ на артефакт"
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "DMA",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "Docs/Discovery/5-materialized-views.md",
+          "repository": "DTF",
+          "sourceFormat": "N01",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "inbound": "",
+          "outbound": ""
+        }
+      },
+      "updatedAt": "2026-12-10T19:03:52.304730Z",
+      "project": "DTF",
+      "subdomain": null,
+      "verification": null
+    },
+    {
+      "id": "16d57cfa-8034-5e9e-b6a7-e00424361388",
+      "designId": "16d57cfa-8034-5e9e-b6a7-e00424361388",
+      "name": "AggregateDesignCanvas",
+      "purpose": "Агрегат моделирует один документ BC Canvas: стратегические сведения о контексте и его публичная декларация. Защищает целостность документа (полнота секций, уникальность терминов, корректность связей) и монотонность версии. Границы выбраны по документу целиком: форма сохраняет канвас атомарно, поэтому один документ — одна граница консистентности.",
+      "classification": "Supporting",
+      "role": "Execution",
+      "status": "Published",
+      "version": 2,
+      "inbound": [
+        {
+          "who": "DMA / предыдущий контекст цепочки",
+          "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+          "format": "HTTP/JSON"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Event Bus; следующий контекст цепочки",
+          "what": "AggregateDesignCanvas lifecycle events; канонический markdown/JSON",
+          "format": "Event Bus / HTTP"
+        }
+      ],
+      "language": [
+        {
+          "term": "AggregateDesignCanvas",
+          "definition": "Агрегат моделирует один документ BC Canvas: стратегические сведения о контексте и его публичная декларация. Защищает целостность документа (полнота секций, уник"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Один дизайн (designId) — один документ на артефакт"
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "CommandApiCanvas",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "Docs/Discovery/2-aggregate-design-canvas.md",
+          "repository": "DTF",
+          "sourceFormat": "N01",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "inbound": "Нет. Все инварианты enforced внутри агрегата. Межконтекстная проверка стратегических связей (Core ↛ Conformist к Generic) выполняется сервисом анализа по опубликованным событиям и не влияет на консистентность этого агрегата.",
+          "outbound": "| Команда | Входные VO | Описание | Начальное состояние |\n|---------|-----------|----------|-------------------|\n| `StartCanvas` | Root, Identity | Создать черновик канваса для дизайна | New |\n| `SaveCanvasDraft` | Draft, ExpectedVersion | Сохранить документ целиком | Draft |\n| `PublishCanvas` | ExpectedVersion | Опубликовать черновик (заморозить версию) | Draft |\n| `ReviseCanvas` | ExpectedVersion | Открыть опубликованный канвас для правок | Published |\n| `DeprecateCanvas` | ExpectedVersion, Reason | Вывести канвас из работы | Draft / Published |"
+        }
+      },
+      "updatedAt": "2026-12-10T19:03:49.430521Z",
+      "project": "DTF",
+      "subdomain": null,
+      "verification": null
+    },
+    {
+      "id": "28dd01a4-e946-540b-a428-eddbb2dc77ea",
+      "designId": "28dd01a4-e946-540b-a428-eddbb2dc77ea",
+      "name": "BoundedContextCanvas",
+      "purpose": "Принимать от формы документ BC Canvas, хранить его как версионируемый агрегат с черновиком и публикацией, проверять стратегические инварианты и отдавать канонический markdown/JSON для экспорта и для остальных контекстов цепочки.",
+      "classification": "Supporting",
+      "role": "Execution",
+      "status": "Published",
+      "version": 2,
+      "inbound": [
+        {
+          "who": "DMA, вкладка «1. BC Canvas»",
+          "what": "StartCanvas / SaveCanvasDraft / Publish / Revise / Deprecate",
+          "format": "HTTP/JSON"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Event Bus (Kafka / InMemory)",
+          "what": "BoundedContextCanvas{Started,DraftSaved,Published,Revised,Deprecated}; канонический markdown/JSON — DMA",
+          "format": "Event Bus / HTTP"
+        }
+      ],
+      "language": [
+        {
+          "term": "BoundedContextCanvas",
+          "definition": "Контекст хранения стратегических канвасов ограниченных контекстов"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Документ — версионируемый агрегат: черновик и публикация, стратегические инварианты проверяются при Publish"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "- Фронт присылает полный документ канваса, а не патчи."
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "AggregateDesignCanvas",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "Docs/Discovery/1-bounded-context-canvas.md",
+          "repository": "DTF",
+          "sourceFormat": "N01",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "assumptions": "- Фронт присылает полный документ канваса, а не патчи.\n- `designId` генерирует фронт (UUID v4) при создании нового дизайна.\n- Один автор на канвас; одновременное редактирование несколькими людьми — вне MVP.\n- Ревью и утверждение — вне MVP; публикация доступна автору.\n- Markdown рендерится из сохранённого документа, а не из состояния формы.",
+          "decisions": "- Один канвас = один контекст = один `designId`. Вкладка 1 — точка входа дизайна: создавая BC Canvas, команда задаёт `designId`, который используют вкладки 2–5.\n- Форма владеет редактированием, сервер — инвариантами и версией: черновик меняется свободно (`SaveCanvasDraft`), публикация замораживает версию.\n- Публикация запрещена без имени, назначения, классификации, роли, хотя бы одной ответственности и хотя бы одного термина.\n- Термины уникальны без учёта регистра; пустые строки таблиц при валидации игнорируются.\n- Отказ от по-секционных команд (`AddTerm`, `MapRelationship`) в пользу `SaveCanvasDraft`: один атомарный вызов, одна версия, один конфликт вместо восьми.\n- Сохранение без изменений не порождает событие (сравнение `ContentHash`) — история не засоряется autosave-шумом.\n- После `Deprecated` правки запрещены; допустима только новая ревизия из опубликованной версии.\n- Правило «Core не может быть Conformist к Generic» требует карты контекстов и в агрегате не проверяется: связь сохраняется как есть, проверка — в сервисе анализа.",
+          "inbound": "| Кто вызывает | Что вызывает | Формат |\n|-------------|-------------|--------|\n| DMA, вкладка «1. BC Canvas» | `StartCanvas` — `POST /api/v1/bounded-contexts` | HTTP/JSON |\n| DMA, вкладка «1. BC Canvas» | `SaveCanvasDraft` — `POST /api/v1/bounded-contexts/{id}/draft` | HTTP/JSON |\n| DMA, панель публикации | `PublishCanvas` — `POST /api/v1/bounded-contexts/{id}/publish` | HTTP/JSON |\n| DMA, панель публикации | `ReviseCanvas`, `DeprecateCanvas` | HTTP/JSON |\n| Агент / CI (импорт готового JSON) | `SaveCanvasDraft` с полным документом | HTTP/JSON |",
+          "language": "- **Канвас (Canvas)** — документ BC Canvas для одного контекста; единица хранения\n- **Дизайн (DesignId)** — корреляционный ключ, общий для 5 канвасов одного сервиса\n- **Черновик (Draft)** — редактируемое состояние канваса, сохраняется формой многократно\n- **Публикация (Publication)** — зафиксированная версия черновика, прошедшая инварианты\n- **Ревизия (Revision)** — открытие опубликованного канваса для правок (новая версия)\n- **Устаревание (Deprecation)** — вывод канваса из работы без удаления\n- **Стратегическая классификация (DomainType)** — Core / Supporting / Generic\n- **Роль домена (DomainRole)** — Execution / Gateway / Analysis\n- **Ответственность (Responsibility)** — строка inbound/outbound: кто, что, формат\n- **Термин (Term)** — слово ubiquitous language с определением\n- **Связь (Relationship)** — ребро карты контекстов с шаблоном интеграции\n- **Версия (Version)** — монотонный номер состояния агрегата (оптимистичная блокировка)\n- **Хеш содержимого (ContentHash)** — SHA-256 документа; сохранение без изменений не порождает событие",
+          "outbound": "| Кому отправляет | Что отправляет | Формат |\n|----------------|---------------|--------|\n| Event Bus (Kafka / InMemory) | `BoundedContextCanvasStarted`, `BoundedContextCanvasDraftSaved`, `BoundedContextCanvasPublished`, `BoundedContextCanvasRevised`, `BoundedContextCanvasDeprecated` | Event Bus |\n| DMA, кнопка «Скачать .md» | канонический markdown — `GET /api/v1/bounded-contexts/{id}/markdown` | HTTP `text/markdown` |\n| AggregateDesignCanvas, CommandApiCanvas, QueryApiCanvas | `designId` + `contextName` (published language) | HTTP (query API) |",
+          "relationships": "| Контекст | Тип интеграции |\n|----------|----------------|\n| DMA (UI) | OpenHostService (публикуем REST + OpenAPI) |\n| Export / публикация | PublishedLanguage (markdown + JSON) |\n| AggregateDesignCanvas | CustomerSupplier (мы upstream: `designId`, имя контекста) |\n| CommandApiCanvas | CustomerSupplier (мы upstream: `designId`) |\n| QueryApiCanvas | CustomerSupplier (мы upstream: `designId`) |\n| IdentityAccess (позже) | Conformist (берём идентификаторы пользователей и команд) |"
+        }
+      },
+      "updatedAt": "2026-12-10T19:03:17.366435Z",
+      "project": "DTF",
+      "subdomain": null,
+      "verification": null
+    },
     {
       "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
       "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
@@ -1809,8 +2124,8 @@
       "verification": null
     }
   ],
-  "count": 16,
-  "liveTotal": 21,
+  "count": 21,
+  "liveTotal": 26,
   "excludedProbeDocuments": 5,
   "fetchErrors": []
 }
