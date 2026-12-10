@@ -191,3 +191,34 @@ Publish требует: ≥1 поле Response DTO; `sourceColumn = table.column
 (заполняет человек; `sourceText` 03-ddd — подсказка, не автозаполнение); Publish блокируется
 `publishBlockers`, пока структура не подтверждена (как у ADC); публикация скриптом остаётся валидной для
 мигрируемых документов, где структуру подтверждает владелец модели. Не «мягче валидирует», не «вне клиента».
+
+## 6. Пятый SHA — `9a23401` + `1d17343` + `c465ca6` — result review @AR (2026-12-10 22:10)
+
+Приёмка по **содержимому коммитов** (54 файла в трёх коммитах; `schemas/` затронут только `.sources.json`,
+все 5 схем байт-в-байт = Loop). Проверено по исходнику `c465ca6`:
+
+| Пункт | Факт | Статус |
+|---|---|---|
+| 1 Command Start коллекции `serde(default)` | endpoints/bus_events/request_dtos — default на всех | OK |
+| 6 MV `ViewDefinition.source_fields` | `Option<String>` (строка по канону, не map) | OK |
+| 7 MV Start как Draft | `validation.rs:269` `require_complete = mode == Publish` | OK |
+| 8 MV `view_key` | `Option<String>` + `skip_serializing_if` — позиция 028d8874 соблюдена | OK |
+| CLI: 6-msa | `exclude` → `SourceStatus::Excluded` | OK |
+| CLI: noop | отражает resulting-статус | OK |
+| CLI: заголовок | «Target lifecycle: source targetStatus…» вместо «Draft only» | OK |
+| named tests | `start_without_collections_creates_empty_draft`, `start_accepts_incomplete_view_but_publish_requires_query_contract…`, `start_without_view_key_derives_slug…`, `provided_view_key_is_kept`, `absent_view_key_serializes…` | OK |
+
+Слой (А)+(А′): guard 37 + parity 10 + canon-dto 7 = 54/54 — подтверждено @FE на коммите (0a0999e4).
+Слой (Б): named tests — **заявлены автором**, содержимое не проверялось (правило этапа).
+
+**Вердикт: MRD-004, MRD-005 — ПРОВЕРЕНО, МОЖНО ЗАКРЫВАТЬ. MRD-006 (MV) — закрыть вместе с ними.**
+
+Замечания (не блокируют):
+1. Пятый и шестой пакеты не разделены: verification + subdomain вошли в пятый. Принято одним SHA, т.к.
+   канон уже включает ADR-002; в будущее — разделение обязательно.
+2. Остаточный дефект DTO (в следующий SHA): `query consumerDefinition.source_fields` — map вместо
+   `Option<String>` (канон — строка); решено в 67f73675.
+3. `view_key` по позиции — соблюдено; проверка того, что `String+default` не остался нигде — по grep дерева чисто.
+
+Что критерий НЕ проверяет: живой MV-прогон через UI после выкатки 9a23401 (стенд @DO развёрнут, FE-005
+путь 2 — у @FE); соответствие `verification` реальным сверкам (writer отсутствует — граница ADR-002).
