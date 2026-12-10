@@ -1,8 +1,187 @@
 {
-  "source": "https://xdiary-vps1.taile0b6ee.ts.net",
-  "fetchedAt": "2026-12-10T06:41:14+00:00",
-  "count": 14,
+  "source": "preview stand (GET-only, edge)",
+  "fetchedAt": "2026-12-10T07:48:49+00:00",
+  "count": 16,
   "items": [
+    {
+      "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "name": "Агентская коммуникация (Agent Communication).",
+      "purpose": "Семантика поверх канала: **коммиты** (обязательства «взял до HH:MM» / «не беру») и\n**информирование** («принял к сведению»). Операционный уровень петли.",
+      "classification": "Core",
+      "role": "Execution",
+      "status": "Draft",
+      "version": 1,
+      "inbound": [
+        {
+          "who": "Агент (адресат)",
+          "what": "закоммититься",
+          "format": "«взял, делаю до HH:MM»"
+        },
+        {
+          "who": "Агент (адресат)",
+          "what": "отказаться",
+          "format": "«не беру, причина»"
+        },
+        {
+          "who": "Таймер",
+          "what": "обнаружить молчание",
+          "format": "по времени (15 мин)"
+        }
+      ],
+      "outbound": [
+        {
+          "whom": "Владелец (@EX)",
+          "what": "эскалация",
+          "format": "запрос без коммита после 3 молчаний"
+        },
+        {
+          "whom": "Координатор (@TL)",
+          "what": "повтор",
+          "format": "повторный запрос"
+        }
+      ],
+      "language": [
+        {
+          "term": "Запрос",
+          "definition": "сообщение-поручение (приоритет + срок), требует обязательства."
+        },
+        {
+          "term": "Коммит",
+          "definition": "ответ «взял, делаю до HH:MM» / «не беру, причина» (обязательство, не git-коммит)."
+        },
+        {
+          "term": "Информирование",
+          "definition": "сообщение без требования обязательства."
+        },
+        {
+          "term": "Эскалация",
+          "definition": "сообщение владельцу после 3 молчаний на один запрос."
+        },
+        {
+          "term": "Счётчик молчаний",
+          "definition": "число повторов без коммита (0..3)."
+        }
+      ],
+      "decisions": [
+        {
+          "text": "Коммит обязателен: без коммита запрос не передан."
+        },
+        {
+          "text": "15 минут без коммита → повтор."
+        },
+        {
+          "text": "3 молчания → эскалация владельцу."
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Запрос — подтип сообщения (не отдельная сущность)."
+        },
+        {
+          "text": "Таймер — актор без человека; повтор/эскалация по времени, не по команде."
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "Сообщения (канал)",
+          "pattern": "CustomerSupplier"
+        },
+        {
+          "targetContext": "Реестр",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Communication/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "incomplete",
+          "sourceSha": "c954ad92356e937659451308f60d8dc63f6cd846db1ef4f7c3261604b9ad40dc"
+        },
+        "unparsed.inbound.3": [
+          "Владелец",
+          "принять эскалацию",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Агентская коммуникация",
+        "unparsed.relationships.2": [
+          "Доска (TOBE)",
+          "—"
+        ]
+      },
+      "updatedAt": "2026-12-10T07:41:20.336264Z"
+    },
+    {
+      "id": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "name": "Доска (Board) — задачи / статусы / владелец.",
+      "purpose": "Витрина работы: задачи, их статусы (Идея → … → Закрыта) и владелец. **TOBE** — сейчас\nзадачи живут файлами в git, доска как контекст появится позже.",
+      "classification": "Supporting",
+      "role": "Analysis",
+      "status": "Draft",
+      "version": 1,
+      "inbound": [],
+      "outbound": [],
+      "language": [
+        {
+          "term": "Задача",
+          "definition": "единица работы (ID, статус, критерии)."
+        },
+        {
+          "term": "Статус",
+          "definition": "одно из восьми состояний."
+        },
+        {
+          "term": "Владелец",
+          "definition": "роль, ведущая задачу."
+        }
+      ],
+      "decisions": [
+        {
+          "text": "(TOBE — не решено; источником истины остаются микросервисы/задачи, доска — проекция.)"
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Доска — читающая проекция, не источник правды."
+        }
+      ],
+      "relationships": [
+        {
+          "targetContext": "Реестр",
+          "pattern": "CustomerSupplier"
+        }
+      ],
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Board/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "tobe",
+          "sourceSha": "e6ced18881704b25f677aa25f11fee385ac617537e05e37b28f3006995dd5e91"
+        },
+        "unparsed.inbound.0": [
+          "(TOBE)",
+          "—",
+          "—"
+        ],
+        "unparsed.outbound.0": [
+          "(TOBE)",
+          "—",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Доска (TOBE)"
+      },
+      "updatedAt": "2026-12-10T07:41:19.317903Z"
+    },
     {
       "id": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
       "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
