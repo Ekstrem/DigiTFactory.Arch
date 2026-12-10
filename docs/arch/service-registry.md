@@ -77,9 +77,13 @@ FE-011 в работе (PR #13).
 **Итог дня 2026-12-10 (12:30):** DoD владельца выполнен — `ekstrem.github.io/DMA` показывает 16 контекстов
 и 14 агрегатов из снимков (независимо подтверждено @LM на живом бандле). FE-011 закрыта; PR #14 (CI-фикс)
 принят пост-фактум. Третий коммит `f4092a9`: MRD-002 (CLI с targetStatus) — закрыть; MRD-004/005 — не закрыты:
-OpenAPI собран вручную и расходится с DTO (guard @FE 32/5, reviews/MRD-closing-f4092a9.md). Ждём четвёртый
-коммит @MRD (спека по образцу canonical, named test паритета OpenAPI ⊆ DTO), затем переимпорт Command/Query
-и повтор DO-007 с Published. MRD-001/003/005-рантайм/006 закрыты @LM.
+OpenAPI собран вручную и расходится с DTO (guard @FE 32/5, reviews/MRD-closing-f4092a9.md). FE-001 этап 2 ЗАКРЫТ: живой roundtrip BCC через Gravitee по полной матрице §8 (Start/Load/Save/no-op/stale 409/
+correlation без дубля/Publish/Revise/Deprecate, 401 без ключа; PR #15). FE-012 ЗАКРЫТА: реестр на Pages
+сгруппирован по субдоменам (Core 2 / Supporting 11 / Generic 3). PR #16: guard + DTO-parity — именованные
+критерии MRD-004/005. Ключ BCC подходит ко всем пяти краям (проверено @FE фактически). Ждём четвёртый
+коммит @MRD (спека по образцу canonical, serde default на коллекциях, named test паритета OpenAPI ⊆ DTO),
+затем переимпорт Command/Query и повтор DO-007 с Published; @DO — write-маршруты POST на Aggregate/Query/MV.
+MRD-001/003/005-рантайм/006 закрыты @LM.
 
 ## 6. DoD владельца
 
