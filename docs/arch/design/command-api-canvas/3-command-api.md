@@ -69,6 +69,13 @@
 > (`commandApiId`, `status`, `version`, `contentHash`, `updatedAt`) в запросе отсутствуют; при
 > `additionalProperties: false` их отправка — 400 (решение @AR 2026-12-10, вариант А).
 
+### Правила `uri` и `contextName` (проверены живым сервисом 2026-12-10, FE-003)
+
+- `uri` эндпоинта: `/api/v<major>/<contextName>[/{id}/{action}]` — начинается с `/api/v<major>/` (major из
+  `apiVersion`), сегмент после версии равен `contextName` (без учёта регистра); **пробелы в `uri` запрещены**.
+- Следствие: **`contextName` не содержит пробелов** — с пробелом валидный uri-сегмент невозможен.
+- Draft допускает пустой список `endpoints`; правила применяются к каждому объявленному эндпоинту.
+
 ### SaveCommandApiDraftRequest
 
 Все поля документа, кроме `designId`, `commandApiId`, `status` и `version` (включая необязательные
