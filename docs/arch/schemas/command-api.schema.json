@@ -122,6 +122,11 @@
       "type": "object",
       "description": "Исходные неразобранные JSON-like поля и аннотации, не влияющие на канонический контракт до подтверждения",
       "additionalProperties": true
+    },
+    "uriName": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+      "description": "Slug-сегмент URI: сегмент после /api/v<major>/ сравнивается с uriName, если задан, иначе с contextName (решение @AR 2026-12-11)"
     }
   },
   "$defs": {
