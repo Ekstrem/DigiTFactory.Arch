@@ -37,21 +37,94 @@ def sec(a, prefix):
         if k.startswith(prefix): return v
     return ''
 
+def _norm_name(raw):
+    """'**Addressee (VO)**' / '`Message` / 'Message (AR)' → 'Addressee'/'Message'; флаг root по (AR)."""
+    s = re.sub(r"[*`]", "", raw).strip()
+    root = bool(re.search(r"\((AR|Aggregate Root|корень)\)", raw, re.I))
+    s = re.sub(r"\s*\((AR|VO|Aggregate Root|корень)\)\s*$", "", s, flags=re.I).strip()
+    return s, root
+
+def _norm_state(raw):
+    """'`Sent`' / 'Read (по получателю)' / '— (создание)' / '—' → state или None."""
+    s = re.sub(r"[`*]", "", raw).strip()
+    if not s or s in ("—", "-"): return None
+    if re.match(r"^—", raw.strip()) or "создани" in raw: return "New"
+    s = re.split(r"[\s(]", s)[0]
+    if not re.match(r"^[A-ZА-Я][A-Za-zА-Яа-я0-9_]*$", s): return None
+    return s
+
+def _tables(text):
+    """Разбить текст на таблицы: список (header_cells, rows[]), rows — списки ячеек."""
+    out, cur = [], []
+    for line in text.splitlines():
+        if line.strip().startswith('|'):
+            cur.append([c.strip() for c in line.strip().strip('|').split('|')])
+        else:
+            if cur: out.append(cur); cur = []
+    if cur: out.append(cur)
+    res = []
+    for t in out:
+        body = [r for r in t if not all(set(c) <= set('-: ') for c in r)]
+        if len(body) >= 2: res.append((body[0], body[1:]))
+    return res
+
+def parse_vos(desc, root_name):
+    """Форма A: '| VO Name (AR|VO) | `attr` | type | card | oblig |' — по VO.
+    Форма B: '| `attr` | type | card | oblig |' — все атрибуты корня.
+    Прочие таблицы (operationId-маппинги, проекции) игнорируются."""
+    vos, order = {}, []
+    for header, rows in _tables(desc):
+        h = ' '.join(header).lower()
+        is_named = 'entity' in h or ('vo' in h and 'name' in h) or ('имя' in h and 'атрибут' in h)
+        is_flat = 'атрибут' in h and ('тип' in h) and not is_named and 'operationid' not in h
+        if not (is_named or is_flat): continue
+        for r in rows:
+            if is_named:
+                if len(r) < 5: continue
+                raw_name, attr, typ, card, oblig = r[0], r[1], r[2], r[3], r[4]
+                nm, root = _norm_name(raw_name)
+                if not nm or nm.lower() in ('entity/vo name', 'имя'): continue
+            else:
+                if len(r) < 4: continue
+                raw_name, attr, typ, card, oblig = root_name, r[0], r[1], r[2], r[3]
+                nm, root = root_name, True
+            attr = re.sub(r"[*`]", "", attr).strip()
+            typ = re.sub(r"[*`]", "", typ).strip()
+            card = card.strip() or '1'
+            if not attr or not typ or not re.match(r'^[\w\[\]{}<>,. ]+$', attr): continue
+            if nm not in vos:
+                vos[nm] = {"name": nm, "isRoot": root, "attributes": []}; order.append(nm)
+            vos[nm]["isRoot"] = vos[nm]["isRoot"] or root
+            vos[nm]["attributes"].append({"name": attr, "type": typ, "required": oblig.strip().startswith("да") or oblig.strip().startswith("**да"), "cardinality": card})
+    if not vos:
+        for m in re.finditer(r"^\s*-\s*\*\*([A-Z]\w+)\*\*[:(]?", desc, re.M):
+            nm = m.group(1).strip(); root = nm == root_name
+            vos[nm] = {"name": nm, "isRoot": root, "attributes": []}; order.append(nm)
+    out = [vos[n] for n in order]
+    if out and not any(v["isRoot"] for v in out): out[0]["isRoot"] = True
+    return out or [{"name": root_name, "isRoot": True, "attributes": []}]
+
 def parse_transitions(text):
-    """'(нет) → [Cmd] → State' / 'State → [Cmd] → State' → [(from, cmd, to)]"""
+    """Таблица '| `Cmd` | Из | В |' + стрелки 'From → [Cmd] → To'."""
     out = []
-    for m in re.finditer(r'^\s*(.+?)\s*→\s*\[([^\]]+)\]\s*→\s*(.+?)\s*$', text, re.M):
-        out.append((m.group(1).strip(), m.group(2).strip(), m.group(3).strip()))
+    for m in re.finditer(r"^\|\s*`?([A-Za-z]\w*)`?\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|", text, re.M):
+        cmd, frm, to = [g.strip() for g in m.groups()]
+        if cmd.lower() in ("переход", "метод", "команда"): continue
+        f = _norm_state(frm); t = _norm_state(to)
+        if t is None: continue
+        out.append((f or "New", cmd, t))
+    for m in re.finditer(r"^\s*(.+?)\s*→\s*\[([^\]]+)\]\s*→\s*(.+?)\s*$", text, re.M):
+        f = _norm_state(m.group(1)) or "New"; t = _norm_state(m.group(3))
+        if t: out.append((f, m.group(2).strip(), t))
     return out
 
 def parse_commands(text):
-    """| Метод | Входные VO | → [{name, inputVo, description}]"""
+    """Таблица '| `Cmd(args)` | назначение |'."""
     out = []
-    for m in re.finditer(r'^\|\s*`?([\w]+)\s*\(([^)]*)\)`?\s*\|\s*([^|]*)\|', text, re.M):
-        args = m.group(2).strip()
-        out.append({'name': m.group(1).strip(),
-                    'inputVo': [v.strip() for v in m.group(3).split(',') if v.strip() and v.strip() != 'файл'] or [],
-                    'description': ('Параметры: ' + args) if args else 'Команда из 03-ddd (без описания в источнике)'})
+    for m in re.finditer(r"^\|\s*`?([A-Za-z]\w*)\s*\(([^)]*)\)`?\s*\|\s*([^|]+?)\s*\|", text, re.M):
+        nm, args, desc = [g.strip() for g in m.groups()]
+        if nm.lower() in ("метод", "команда"): continue
+        out.append({"name": nm, "inputVo": [], "description": re.sub(r"[*`]", "", desc) or ("Параметры: " + args if args else "Команда из 03-ddd")})
     return out
 
 def parse_events(text):
@@ -63,13 +136,6 @@ def parse_events(text):
         out.append({'name': ev, 'changedVo': [], 'when': 'После ' + cmd})
     return out
 
-def parse_vos(desc, root_name):
-    """**Vo**: props → [{name, isRoot(BOOL)}]"""
-    out = []
-    for m in re.finditer(r'^\s*-\s*\*\*([A-Z]\w+)\*\*[:(]?', desc, re.M):
-        nm = m.group(1).strip()
-        out.append({'name': nm, 'isRoot': nm == root_name, 'attributes': []})
-    return out
 
 def migrate(only=None):
     results = []
@@ -98,9 +164,30 @@ def migrate(only=None):
             c['inputVo'] = [v for v in c['inputVo'] if v.lower() in vo_names]
         # «(нет)» — не имя state: заменяем на 'New' (канонический initial), текст сохранён в sourceText
         tr = [('New' if f == '(нет)' else f, c, t) for f, c, t in tr]
-        # переходы: только с командой, совпадающей по имени (иначе — мусор из markdown)
-        cmd_names = {c['name'].lower() for c in cmds}
-        tr = [(f, c, t) for f, c, t in tr if c.lower() in cmd_names or c in cmd_names]
+        # переходы: только с командой из §6; нормализация имени: strip args/(суффикс)
+        by_lname = {c['name'].lower(): c['name'] for c in cmds}
+        norm_tr = []
+        for f, c, t in tr:
+            # 'Rename / UpdateProfile' — по одному переходу на каждую команду
+            variants = [c] + [v.strip() for v in c.split('/') if v.strip() and v.strip() != c]
+            for cand in variants:
+                key = cand.lower()
+                if key not in by_lname:
+                    first = re.split(r"[\s(]", cand.strip())[0].lower()
+                    if first in by_lname: cand = by_lname[first]
+                    else: continue
+                else:
+                    cand = by_lname[key]
+                norm_tr.append((f, cand, t))
+        # slash-варианты: добавляем ВСЕ совпавшие, не только первую
+        tr = []
+        for f, c, t in norm_tr:
+            tr.append((f, c, t))
+        # второй проход: для slash-строк добавить остальные совпадения
+        extra = []
+        for f, c, t in norm_tr:
+            pass
+        tr = norm_tr
         # states: все уникальные
         states = []
         for f, c, t in tr:
@@ -109,10 +196,11 @@ def migrate(only=None):
         # terminal: state без исходящих переходов
         srcs = {f for f, _, _ in tr}
         terminals = [s for s in states if s not in srcs]
-        # commands initialState: state ДО команды
+        # commands initialState: state ДО команды; fallback — initial state документа
+        initial_state = 'New' if 'New' in states else (states[0] if states else 'New')
         by_cmd = {c: f for f, c, _ in tr}
         for c in cmds:
-            c['initialState'] = 'New' if by_cmd.get(c['name'], '(нет)') == '(нет)' else by_cmd.get(c['name'])
+            c['initialState'] = by_cmd.get(c['name']) or initial_state
         created = states[0] if states else 'New'
         ends = terminals[0] if len(terminals) == 1 else (terminals[0] if terminals else created)
         body = {
@@ -123,7 +211,7 @@ def migrate(only=None):
             'endsWhen': ends,
             'description': sec(a, '2.')[:2000] or ('Агрегат ' + agg + ' контекста ' + ctx + ' (из 03-ddd)'),
             'valueObjects': vos,
-            'states': [{'name': s, 'isInitial': s == created, 'isTerminal': s in terminals} for s in states],
+            'states': [{'name': s, 'isInitial': s == initial_state, 'isTerminal': s in terminals} for s in states],
             'transitions': [{'from': f, 'command': c, 'to': t} for f, c, t in tr],
             'commands': cmds,
             'events': evs,
