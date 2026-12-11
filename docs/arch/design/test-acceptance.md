@@ -128,6 +128,7 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 | Конфликт версий | 409/отчёт без перезаписи более новых данных |
 | Legacy/generated/demo | Исключаются с причиной и не становятся каноном |
 | Откат | Прежний deployment/snapshot и канал петель восстанавливаются; исходники неизменны |
+| Read-side контракт вне схемы | Поля list-ответа, описанные только в design-документе (например `CanvasListItem.project/subdomain`), `openapi-guard` не проверяет — их нет ни в спеке, ни в DTO: расхождение невидимо для CI. Критерий — живой GET списка на стенд без заглушек (`npm run check:list-item-contract`: 0 реализован / 1 нет / 2 стенд недоступен). Юнит-тест на моке — не доказательство. Случай 2026-12-11: 8c4480c4, FE-019 |
 | Чувствительные данные | Не попадают в логи/отчёт/fixtures; доступ по allow-list |
 
 Обязательные артефакты: mapping report, counts source/imported/skipped/conflicts/excluded,
