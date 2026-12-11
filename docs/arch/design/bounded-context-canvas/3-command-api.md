@@ -82,7 +82,10 @@ DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service
 Правила одни для всех пяти сервисов:
 
 - принимается `Start` и `SaveDraft`, сохраняется в документе, возвращается в `CanvasDetailResponse`;
-- не входит в `ContentHash`: изменение только `sourceFields` — no-op;
+- не входит в `ContentHash`, но изменение только `sourceFields` **НЕ no-op** (ревизия по ee13e55,
+  2026-12-11): `SaveDraft` с diff `sourceFields` при прежнем `ContentHash` создаёт новую версию документа
+  и сохраняет изменения; request fingerprint учитывает `sourceFields`. До ee13e55 такой save был
+  молчаливым no-op — правки аннотаций терялись (инцидент 2026-12-11);
 - не влияет на канонические поля и инварианты, ничего не подразумевается и не типизируется;
 - пустой или отсутствующий объект допустим; `null` — нет.
 
