@@ -127,6 +127,11 @@
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
       "description": "Slug-сегмент URI: сегмент после /api/v<major>/ сравнивается с uriName, если задан, иначе с contextName (решение @AR 2026-12-11)"
+    },
+    "noEndpointsReason": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "Причина пустого списка endpoints (operationId/MCP без HTTP; read-only контекст). Publish: ≥1 endpoint ИЛИ noEndpointsReason (решение @AR 2026-12-11)"
     }
   },
   "$defs": {

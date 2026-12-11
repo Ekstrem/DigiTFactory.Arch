@@ -55,6 +55,12 @@ def migrate():
             print(f'{ref:42} SKIP: нет 03-command-api.md', flush=True); continue
         text = f.read_text(encoding='utf-8-sig', errors='replace')
         endpoints, bus = parse_cmd_table(text)
+        no_reason = None
+        if not endpoints:
+            if re.search(r'команд записи нет|read-only', text, re.I):
+                no_reason = 'Read-only контекст: команд записи нет (03-ddd)'
+            else:
+                no_reason = '03-ddd описывает команды через operationId/методы агрегата без HTTP-роутов; таблицы — в sourceFields'
         ctx_name = re.search(r'^#\s*Command API:\s*(.+?)\s*$', text, re.M)
         ctx_name = ctx_name.group(1).strip() if ctx_name else rest.split('/')[-1]
         cid = ident['commandApiId']
@@ -68,10 +74,16 @@ def migrate():
             'responseDto': {'aggregateId': 'Guid', 'version': 'long', 'result': 'Success', 'reasons': 'string[]', 'isSuccess': True},
             'sourceFields': {'project': repo, 'migration.sourceRef': {'repository': repo, 'path': rest, 'sourceKind': 'active'}, 'sourceText': text[:20000]},
         }
+        if no_reason:
+            body['noEndpointsReason'] = no_reason
         target = 'Draft' if ref in draft_refs else 'Published'
         if existing:
             line = f'{ctx_name[:34]:34} EXISTS {existing.get("status")} v{existing.get("version")}'
             aid = existing.get('commandApiId') or existing.get('id')
+            if existing.get('status') == 'Published' and aid:
+                s0, r0 = call('POST', f'/command-apis/{aid}/revise', {'expectedVersion': existing['version']})
+                line += f' | Revise {s0}'
+                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing['version'])}
             if existing.get('status') == 'Draft' and aid:
                 save = {k: v for k, v in body.items() if k not in ('designId',)}
                 save['expectedVersion'] = existing['version']
