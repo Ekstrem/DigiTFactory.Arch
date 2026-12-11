@@ -23,6 +23,8 @@ def call(method, path, body=None):
         except Exception: return e.code, {'raw': raw[:300]}
 
 snap = json.loads(Path(r'C:\Users\About\Documents\DTF\Loop-ar\docs\arch\design\migration\snapshot\adc-aggregates.snapshot.json').read_text(encoding='utf-8-sig'))
+idm = json.loads(Path(r'C:\Users\About\Documents\DTF\Loop-ar\docs\arch\design\migration\identity-map.json').read_text(encoding='utf-8-sig'))
+IDM_BY_REF = {i['sourceRef']: i for i in idm['identities']}
 man = json.loads(Path(r'C:\Users\About\Documents\DTF\Loop-ar\docs\arch\design\migration\source-manifest.json').read_text(encoding='utf-8-sig'))
 draft_ctx = set()
 for s in man['sources']:
@@ -74,8 +76,9 @@ def migrate(only=None):
     for a in snap['items']:
         ctx, agg = a['contextName'], a['aggregateName']
         if only and agg != only: continue
-        ref = f"{a['repository']}/{a['contextDir']}"
-        did = str(uuid.uuid5(uuid.UUID(NS), ref + '/02-aggregate-design/' + (a.get('aggregateKey') or agg)))
+        ctx_dir = a['contextDir'] if a['contextDir'].startswith('03-ddd') else '03-ddd/' + a['contextDir']
+        ref = f"{a['repository']}/{ctx_dir}"
+        did = (IDM_BY_REF.get(ref) or {}).get('designId') or str(uuid.uuid5(uuid.UUID(NS), ref + '/02-aggregate-design/' + (a.get('aggregateKey') or agg)))
         # идемпотентность: уже зарегистрирован → берём существующий документ
         s0, lst0 = call('GET', f'/aggregate-designs/by-design/{did}')
         docs0 = lst0 if isinstance(lst0, list) else ([lst0] if lst0 else [])
