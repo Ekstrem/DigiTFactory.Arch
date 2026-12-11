@@ -4,7 +4,6 @@
   "name": "Chat",
   "purpose": "Управление обращениями клиентов в чате поддержки",
   "classification": "Core",
-  "subdomain": "Интимное здоровье",
   "role": "Execution",
   "status": "Draft",
   "version": 1,

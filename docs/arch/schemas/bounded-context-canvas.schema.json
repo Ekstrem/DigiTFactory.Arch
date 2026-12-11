@@ -27,14 +27,6 @@
     "classification": {
       "$ref": "#/$defs/domainType"
     },
-    "subdomain": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 120,
-      "description": "Субдомен внутри проекта; заполняется владельцем модели, из classification не вычисляется."
-    },
     "role": {
       "$ref": "#/$defs/domainRole"
     },
@@ -146,14 +138,6 @@
       "type": "object",
       "description": "Исходные неразобранные поля legacy, не влияющие на канонический документ до подтверждения",
       "additionalProperties": true
-    },
-    "project": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 40,
-      "description": "Проект: XDiary / Chat / DTF. В list-ответах и снимках — из migration.sourceRef.repository или заполняется владельцем."
     }
   },
   "$defs": {
