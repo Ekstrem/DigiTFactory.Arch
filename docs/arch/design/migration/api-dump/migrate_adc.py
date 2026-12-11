@@ -68,6 +68,28 @@ def _tables(text):
         if len(body) >= 2: res.append((body[0], body[1:]))
     return res
 
+
+def parse_invariants(text):
+    """Таблица '| # | Инвариант | Проверка |' → [{'text'}]; заголовок/разделитель пропускаются,
+    берётся колонка «Инвариант» (или единственная содержательная)."""
+    out = []
+    for header, rows in _tables(text):
+        h = [c.lower() for c in header]
+        try:
+            col = next(i for i, c in enumerate(h) if 'инвариант' in c)
+        except StopIteration:
+            col = 0
+        for r in rows:
+            if col >= len(r): continue
+            cell = re.sub(r"[*`]", "", r[col]).strip()
+            if not cell or cell.lower() in ('#', 'инвариант'): continue
+            out.append({'text': cell})
+    if not out:
+        for l in text.splitlines():
+            s = re.sub(r'^[-*]\s*', '', l.strip())
+            if l.strip().startswith(('-', '*')) and s: out.append({'text': s})
+    return out[:10]
+
 def parse_vos(desc, root_name):
     """Форма A: '| VO Name (AR|VO) | `attr` | type | card | oblig |' — по VO.
     Форма B: '| `attr` | type | card | oblig |' — все атрибуты корня.
@@ -215,7 +237,7 @@ def migrate(only=None):
             'transitions': [{'from': f, 'command': c, 'to': t} for f, c, t in tr],
             'commands': cmds,
             'events': evs,
-            'invariants': [{'text': re.sub(r'^[-*|]\s*', '', l.strip())} for l in sec(a, '4.').splitlines() if l.strip().startswith(('-', '*', '|'))][:10],
+            'invariants': parse_invariants(sec(a, '4.')),
             'policies': [{'condition': re.sub(r'^[-*|]\s*', '', l.strip()), 'action': 'По 03-ddd (текст политики в sourceText)'} for l in sec(a, '5.').splitlines() if l.strip().startswith(('-', '*'))][:10],
             'sourceFields': {
                 'project': a['repository'],
