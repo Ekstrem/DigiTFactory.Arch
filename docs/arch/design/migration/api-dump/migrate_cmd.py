@@ -68,6 +68,12 @@ def migrate():
         s0, lst0 = call('GET', f'/command-apis/by-design/{ident["designId"]}')
         docs0 = lst0 if isinstance(lst0, list) else ([lst0] if lst0 else [])
         existing = docs0[0] if docs0 else None
+        # uriName: slug из первого сегмента реального URI 03-ddd (если ≠ contextName)
+        uri_name = None
+        if endpoints:
+            seg = re.sub(r'^/api/v\d+/', '', endpoints[0]['uri']).split('/')[0]
+            if seg and seg.lower() != ctx_name.lower().replace(' ', ''):
+                uri_name = seg
         body = {
             'designId': ident['designId'], 'contextName': ctx_name, 'apiVersion': '1.0.0',
             'endpoints': endpoints, 'requestDtos': request_dtos_for(endpoints), 'busEvents': bus,
@@ -76,6 +82,8 @@ def migrate():
         }
         if no_reason:
             body['noEndpointsReason'] = no_reason
+        if uri_name:
+            body['uriName'] = uri_name
         target = 'Draft' if ref in draft_refs else 'Published'
         if existing:
             line = f'{ctx_name[:34]:34} EXISTS {existing.get("status")} v{existing.get("version")}'
