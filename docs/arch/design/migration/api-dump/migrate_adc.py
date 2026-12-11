@@ -119,12 +119,25 @@ def parse_vos(desc, root_name):
             vos[nm]["isRoot"] = vos[nm]["isRoot"] or root
             vos[nm]["attributes"].append({"name": attr, "type": typ, "required": oblig.strip().startswith("да") or oblig.strip().startswith("**да"), "cardinality": card})
     if not vos:
-        for m in re.finditer(r"^\s*-\s*\*\*([A-Z]\w+)\*\*[:(]?", desc, re.M):
+        for m in re.finditer(r"^\s*-\s*\*\*([A-Z]\w+)\*\*\s*:?\s*(.*)$", desc, re.M):
             nm = m.group(1).strip(); root = nm == root_name
-            vos[nm] = {"name": nm, "isRoot": root, "attributes": []}; order.append(nm)
+            props = re.sub(r"[*`]", "", m.group(2)).strip()
+            vo = {"name": nm, "isRoot": root, "attributes": []}
+            if props: vo["sourceProps"] = props
+            vos[nm] = vo; order.append(nm)
     out = [vos[n] for n in order]
     if out and not any(v["isRoot"] for v in out): out[0]["isRoot"] = True
     return out or [{"name": root_name, "isRoot": True, "attributes": []}]
+
+
+def parse_ends_when(name_sec):
+    """§1 'Завершается когда:' → текст; '—', 'нет', 'не удаляется' → '' (вечный агрегат)."""
+    m = re.search(r"Завершается когда:?\*\*\s*(.+)", name_sec)
+    if not m: return ''
+    txt = re.sub(r"[*`]", "", m.group(1)).strip().rstrip('.')
+    low = txt.lower()
+    if txt in ('—', '-', '') or 'не удаляется' in low or re.search(r"\bнет\b", low): return ''
+    return txt[:200]
 
 def parse_transitions(text):
     """Таблица '| `Cmd` | Из | В |' + стрелки 'From → [Cmd] → To'."""
@@ -224,7 +237,7 @@ def migrate(only=None):
         for c in cmds:
             c['initialState'] = by_cmd.get(c['name']) or initial_state
         created = states[0] if states else 'New'
-        ends = terminals[0] if len(terminals) == 1 else (terminals[0] if terminals else created)
+        ends = parse_ends_when(sec(a, '1.'))
         body = {
             'designId': did,
             'aggregateKey': (a.get('aggregateKey') or re.sub(r'[^A-Za-z0-9]', '', agg))[:60] or agg[:60],
@@ -249,6 +262,10 @@ def migrate(only=None):
             line = f'{agg:28} EXISTS {(existing or {}).get("status")} v{(existing or {}).get("version")}'
             aid = (existing or {}).get('aggregateDesignId')
             target = 'Draft' if any(d in ref for d in draft_ctx) else 'Published'
+            if existing.get('status') == 'Published' and aid:
+                s0, r0 = call('POST', f'/aggregate-designs/{aid}/revise', {'expectedVersion': existing['version']})
+                line += f' | Revise {s0}'
+                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing['version'])}
             if existing.get('status') == 'Draft' and aid:
                 # обновляем контент свежим парсом (SaveDraft), затем Publish
                 save = {k: v for k, v in body.items() if k not in ('designId', 'aggregateKey')}
