@@ -1,0 +1,2477 @@
+{
+  "fetchedAt": "2026-12-11T06:32:46+00:00",
+  "service": "BoundedContextCanvas",
+  "edge": "/api/v1/bounded-contexts",
+  "total": 26,
+  "documents": [
+    {
+      "designId": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+      "name": "QueryApiCanvas",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+        "designId": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+        "name": "QueryApiCanvas",
+        "purpose": "Принимать от Materialized Views таблицы, колонки и сценарии проекций, а от человека или агента — потребителей, GET-эндпоинты, Response DTO, фильтры и пагинацию. Проверять, что каждый сценарий чтения имеет Read Model источник, а каждое поле Response DTO — колонку Materialized View. Публиковать версионируемый Query API для frontend/MCP и реализации. Контекст описывает чтение, но **не обращается к Do",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "DMA / предыдущий контекст цепочки",
+            "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+            "format": "HTTP/JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Event Bus; следующий контекст цепочки",
+            "what": "QueryApiCanvas lifecycle events; канонический markdown/JSON",
+            "format": "Event Bus / HTTP"
+          }
+        ],
+        "language": [
+          {
+            "term": "QueryApiCanvas",
+            "definition": "Принимать от Materialized Views таблицы, колонки и сценарии проекций, а от человека или агента — потребителей, GET-эндпоинты, Response DTO, фильтры и пагинацию."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Один дизайн (designId) — один документ на артефакт"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "MaterializedViewsCanvas",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T19:06:41.007701Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "docs/arch/design/query-api-canvas/1-bounded-context-canvas.md",
+          "repository": "DTF",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "purpose": "Принимать от Materialized Views таблицы, колонки и сценарии проекций, а от человека или агента — потребителей, GET-эндпоинты, Response DTO, фильтры и пагинацию. Проверять, что каждый сценарий чтения имеет Read Model источник, а каждое поле Response DTO — колонку Materialized View. Публиковать версионируемый Query API для frontend/MCP и реализации. Контекст описывает чтение, но **не обращается к Do"
+        }
+      }
+    },
+    {
+      "designId": "21546843-194c-5360-bdb1-58c1e538c5ef",
+      "name": "CommandApiCanvas",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "21546843-194c-5360-bdb1-58c1e538c5ef",
+        "designId": "21546843-194c-5360-bdb1-58c1e538c5ef",
+        "name": "CommandApiCanvas",
+        "purpose": "Принимать от Aggregate Design Handled Commands, входные VO, lifecycle и Created Events, а от человека или агента — HTTP/шинные маршруты и Request/Response DTO. Проверять сквозную корреляцию `Request DTO → Command → Aggregate Method → Event` и публиковать версионированный Command API для реализации, frontend/MCP и Materialized Views. Контекст описывает и публикует **контракты команд**, но не исполн",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "DMA / предыдущий контекст цепочки",
+            "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+            "format": "HTTP/JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Event Bus; следующий контекст цепочки",
+            "what": "CommandApiCanvas lifecycle events; канонический markdown/JSON",
+            "format": "Event Bus / HTTP"
+          }
+        ],
+        "language": [
+          {
+            "term": "CommandApiCanvas",
+            "definition": "Принимать от Aggregate Design Handled Commands, входные VO, lifecycle и Created Events, а от человека или агента — HTTP/шинные маршруты и Request/Response DTO. "
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Один дизайн (designId) — один документ на артефакт"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "QueryApiCanvas",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T19:06:40.064237Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "docs/arch/design/command-api-canvas/1-bounded-context-canvas.md",
+          "repository": "DTF",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "purpose": "Принимать от Aggregate Design Handled Commands, входные VO, lifecycle и Created Events, а от человека или агента — HTTP/шинные маршруты и Request/Response DTO. Проверять сквозную корреляцию `Request DTO → Command → Aggregate Method → Event` и публиковать версионированный Command API для реализации, frontend/MCP и Materialized Views. Контекст описывает и публикует **контракты команд**, но не исполн"
+        }
+      }
+    },
+    {
+      "designId": "b2a5fe15-4290-5890-baff-98ceeb58b34f",
+      "name": "MaterializedViewsCanvas",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "b2a5fe15-4290-5890-baff-98ceeb58b34f",
+        "designId": "b2a5fe15-4290-5890-baff-98ceeb58b34f",
+        "name": "MaterializedViewsCanvas",
+        "purpose": "**Схема:** read_model",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "DMA / предыдущий контекст цепочки",
+            "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+            "format": "HTTP/JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Event Bus; следующий контекст цепочки",
+            "what": "MaterializedViewsCanvas lifecycle events; канонический markdown/JSON",
+            "format": "Event Bus / HTTP"
+          }
+        ],
+        "language": [
+          {
+            "term": "MaterializedViewsCanvas",
+            "definition": "**Схема:** read_model"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Один дизайн (designId) — один документ на артефакт"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "DMA",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T19:03:52.304730Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "Docs/Discovery/5-materialized-views.md",
+          "repository": "DTF",
+          "sourceFormat": "N01",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "inbound": "",
+          "outbound": ""
+        }
+      }
+    },
+    {
+      "designId": "16d57cfa-8034-5e9e-b6a7-e00424361388",
+      "name": "AggregateDesignCanvas",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "16d57cfa-8034-5e9e-b6a7-e00424361388",
+        "designId": "16d57cfa-8034-5e9e-b6a7-e00424361388",
+        "name": "AggregateDesignCanvas",
+        "purpose": "Агрегат моделирует один документ BC Canvas: стратегические сведения о контексте и его публичная декларация. Защищает целостность документа (полнота секций, уникальность терминов, корректность связей) и монотонность версии. Границы выбраны по документу целиком: форма сохраняет канвас атомарно, поэтому один документ — одна граница консистентности.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "DMA / предыдущий контекст цепочки",
+            "what": "Start / SaveDraft / Publish / Revise / Deprecate",
+            "format": "HTTP/JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Event Bus; следующий контекст цепочки",
+            "what": "AggregateDesignCanvas lifecycle events; канонический markdown/JSON",
+            "format": "Event Bus / HTTP"
+          }
+        ],
+        "language": [
+          {
+            "term": "AggregateDesignCanvas",
+            "definition": "Агрегат моделирует один документ BC Canvas: стратегические сведения о контексте и его публичная декларация. Защищает целостность документа (полнота секций, уник"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Документ — версионируемый агрегат: Draft/Published/Deprecated, инварианты при Publish"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Один дизайн (designId) — один документ на артефакт"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "CommandApiCanvas",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T19:03:49.430521Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "Docs/Discovery/2-aggregate-design-canvas.md",
+          "repository": "DTF",
+          "sourceFormat": "N01",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "inbound": "Нет. Все инварианты enforced внутри агрегата. Межконтекстная проверка стратегических связей (Core ↛ Conformist к Generic) выполняется сервисом анализа по опубликованным событиям и не влияет на консистентность этого агрегата.",
+          "outbound": "| Команда | Входные VO | Описание | Начальное состояние |\n|---------|-----------|----------|-------------------|\n| `StartCanvas` | Root, Identity | Создать черновик канваса для дизайна | New |\n| `SaveCanvasDraft` | Draft, ExpectedVersion | Сохранить документ целиком | Draft |\n| `PublishCanvas` | ExpectedVersion | Опубликовать черновик (заморозить версию) | Draft |\n| `ReviseCanvas` | ExpectedVersion | Открыть опубликованный канвас для правок | Published |\n| `DeprecateCanvas` | ExpectedVersion, Reason | Вывести канвас из работы | Draft / Published |"
+        }
+      }
+    },
+    {
+      "designId": "28dd01a4-e946-540b-a428-eddbb2dc77ea",
+      "name": "BoundedContextCanvas",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "28dd01a4-e946-540b-a428-eddbb2dc77ea",
+        "designId": "28dd01a4-e946-540b-a428-eddbb2dc77ea",
+        "name": "BoundedContextCanvas",
+        "purpose": "Принимать от формы документ BC Canvas, хранить его как версионируемый агрегат с черновиком и публикацией, проверять стратегические инварианты и отдавать канонический markdown/JSON для экспорта и для остальных контекстов цепочки.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "DMA, вкладка «1. BC Canvas»",
+            "what": "StartCanvas / SaveCanvasDraft / Publish / Revise / Deprecate",
+            "format": "HTTP/JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Event Bus (Kafka / InMemory)",
+            "what": "BoundedContextCanvas{Started,DraftSaved,Published,Revised,Deprecated}; канонический markdown/JSON — DMA",
+            "format": "Event Bus / HTTP"
+          }
+        ],
+        "language": [
+          {
+            "term": "BoundedContextCanvas",
+            "definition": "Контекст хранения стратегических канвасов ограниченных контекстов"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Документ — версионируемый агрегат: черновик и публикация, стратегические инварианты проверяются при Publish"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "- Фронт присылает полный документ канваса, а не патчи."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "AggregateDesignCanvas",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T19:03:17.366435Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "path": "Docs/Discovery/1-bounded-context-canvas.md",
+          "repository": "DTF",
+          "sourceFormat": "N01",
+          "sourceKind": "active"
+        },
+        "project": "DTF",
+        "sourceText": {
+          "assumptions": "- Фронт присылает полный документ канваса, а не патчи.\n- `designId` генерирует фронт (UUID v4) при создании нового дизайна.\n- Один автор на канвас; одновременное редактирование несколькими людьми — вне MVP.\n- Ревью и утверждение — вне MVP; публикация доступна автору.\n- Markdown рендерится из сохранённого документа, а не из состояния формы.",
+          "decisions": "- Один канвас = один контекст = один `designId`. Вкладка 1 — точка входа дизайна: создавая BC Canvas, команда задаёт `designId`, который используют вкладки 2–5.\n- Форма владеет редактированием, сервер — инвариантами и версией: черновик меняется свободно (`SaveCanvasDraft`), публикация замораживает версию.\n- Публикация запрещена без имени, назначения, классификации, роли, хотя бы одной ответственности и хотя бы одного термина.\n- Термины уникальны без учёта регистра; пустые строки таблиц при валидации игнорируются.\n- Отказ от по-секционных команд (`AddTerm`, `MapRelationship`) в пользу `SaveCanvasDraft`: один атомарный вызов, одна версия, один конфликт вместо восьми.\n- Сохранение без изменений не порождает событие (сравнение `ContentHash`) — история не засоряется autosave-шумом.\n- После `Deprecated` правки запрещены; допустима только новая ревизия из опубликованной версии.\n- Правило «Core не может быть Conformist к Generic» требует карты контекстов и в агрегате не проверяется: связь сохраняется как есть, проверка — в сервисе анализа.",
+          "inbound": "| Кто вызывает | Что вызывает | Формат |\n|-------------|-------------|--------|\n| DMA, вкладка «1. BC Canvas» | `StartCanvas` — `POST /api/v1/bounded-contexts` | HTTP/JSON |\n| DMA, вкладка «1. BC Canvas» | `SaveCanvasDraft` — `POST /api/v1/bounded-contexts/{id}/draft` | HTTP/JSON |\n| DMA, панель публикации | `PublishCanvas` — `POST /api/v1/bounded-contexts/{id}/publish` | HTTP/JSON |\n| DMA, панель публикации | `ReviseCanvas`, `DeprecateCanvas` | HTTP/JSON |\n| Агент / CI (импорт готового JSON) | `SaveCanvasDraft` с полным документом | HTTP/JSON |",
+          "language": "- **Канвас (Canvas)** — документ BC Canvas для одного контекста; единица хранения\n- **Дизайн (DesignId)** — корреляционный ключ, общий для 5 канвасов одного сервиса\n- **Черновик (Draft)** — редактируемое состояние канваса, сохраняется формой многократно\n- **Публикация (Publication)** — зафиксированная версия черновика, прошедшая инварианты\n- **Ревизия (Revision)** — открытие опубликованного канваса для правок (новая версия)\n- **Устаревание (Deprecation)** — вывод канваса из работы без удаления\n- **Стратегическая классификация (DomainType)** — Core / Supporting / Generic\n- **Роль домена (DomainRole)** — Execution / Gateway / Analysis\n- **Ответственность (Responsibility)** — строка inbound/outbound: кто, что, формат\n- **Термин (Term)** — слово ubiquitous language с определением\n- **Связь (Relationship)** — ребро карты контекстов с шаблоном интеграции\n- **Версия (Version)** — монотонный номер состояния агрегата (оптимистичная блокировка)\n- **Хеш содержимого (ContentHash)** — SHA-256 документа; сохранение без изменений не порождает событие",
+          "outbound": "| Кому отправляет | Что отправляет | Формат |\n|----------------|---------------|--------|\n| Event Bus (Kafka / InMemory) | `BoundedContextCanvasStarted`, `BoundedContextCanvasDraftSaved`, `BoundedContextCanvasPublished`, `BoundedContextCanvasRevised`, `BoundedContextCanvasDeprecated` | Event Bus |\n| DMA, кнопка «Скачать .md» | канонический markdown — `GET /api/v1/bounded-contexts/{id}/markdown` | HTTP `text/markdown` |\n| AggregateDesignCanvas, CommandApiCanvas, QueryApiCanvas | `designId` + `contextName` (published language) | HTTP (query API) |",
+          "relationships": "| Контекст | Тип интеграции |\n|----------|----------------|\n| DMA (UI) | OpenHostService (публикуем REST + OpenAPI) |\n| Export / публикация | PublishedLanguage (markdown + JSON) |\n| AggregateDesignCanvas | CustomerSupplier (мы upstream: `designId`, имя контекста) |\n| CommandApiCanvas | CustomerSupplier (мы upstream: `designId`) |\n| QueryApiCanvas | CustomerSupplier (мы upstream: `designId`) |\n| IdentityAccess (позже) | Conformist (берём идентификаторы пользователей и команд) |"
+        }
+      }
+    },
+    {
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "name": "Агентская коммуникация (Agent Communication).",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+        "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+        "name": "Агентская коммуникация (Agent Communication).",
+        "purpose": "Семантика поверх канала: **коммиты** (обязательства «взял до HH:MM» / «не беру») и\n**информирование** («принял к сведению»). Операционный уровень петли.",
+        "classification": "Core",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Агент (адресат)",
+            "what": "закоммититься",
+            "format": "«взял, делаю до HH:MM»"
+          },
+          {
+            "who": "Агент (адресат)",
+            "what": "отказаться",
+            "format": "«не беру, причина»"
+          },
+          {
+            "who": "Таймер",
+            "what": "обнаружить молчание",
+            "format": "по времени (15 мин)"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Владелец (@EX)",
+            "what": "эскалация",
+            "format": "запрос без коммита после 3 молчаний"
+          },
+          {
+            "whom": "Координатор (@TL)",
+            "what": "повтор",
+            "format": "повторный запрос"
+          }
+        ],
+        "language": [
+          {
+            "term": "Запрос",
+            "definition": "сообщение-поручение (приоритет + срок), требует обязательства."
+          },
+          {
+            "term": "Коммит",
+            "definition": "ответ «взял, делаю до HH:MM» / «не беру, причина» (обязательство, не git-коммит)."
+          },
+          {
+            "term": "Информирование",
+            "definition": "сообщение без требования обязательства."
+          },
+          {
+            "term": "Эскалация",
+            "definition": "сообщение владельцу после 3 молчаний на один запрос."
+          },
+          {
+            "term": "Счётчик молчаний",
+            "definition": "число повторов без коммита (0..3)."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Коммит обязателен: без коммита запрос не передан."
+          },
+          {
+            "text": "15 минут без коммита → повтор."
+          },
+          {
+            "text": "3 молчания → эскалация владельцу."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Запрос — подтип сообщения (не отдельная сущность)."
+          },
+          {
+            "text": "Таймер — актор без человека; повтор/эскалация по времени, не по команде."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Сообщения (канал)",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Реестр",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T14:42:43.937992Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Communication/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "incomplete",
+          "sourceSha": "c954ad92356e937659451308f60d8dc63f6cd846db1ef4f7c3261604b9ad40dc"
+        },
+        "unparsed.inbound.3": [
+          "Владелец",
+          "принять эскалацию",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Агентская коммуникация",
+        "unparsed.relationships.2": [
+          "Доска (TOBE)",
+          "—"
+        ]
+      }
+    },
+    {
+      "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
+      "name": "Соматика — минутные точки (SomaticSeries)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
+        "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
+        "name": "Соматика — минутные точки (SomaticSeries)",
+        "purpose": "Хранить минутные физиологические точки (пульс, Body Battery) в едином формате и отдавать срезы вокруг времени акта. Один агрегат — SomaticPoint. Получает нормализованные данные от шлюзов Garmin и Apple Health.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Шлюз Garmin / Шлюз Apple Health",
+            "what": "нормализованная соматика (точки)",
+            "format": "точки «YYYY-MM-DDTHH:mm»"
+          },
+          {
+            "who": "Журнал",
+            "what": "запрос среза вокруг акта",
+            "format": "startedAt ± окно (15/30/60 мин)"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Журнал",
+            "what": "срез пульса / Body Battery",
+            "format": "точки «YYYY-MM-DDTHH:mm»"
+          }
+        ],
+        "language": [
+          {
+            "term": "Точка",
+            "definition": "значение за минуту (`t`)."
+          },
+          {
+            "term": "Пульс",
+            "definition": "hr (int)."
+          },
+          {
+            "term": "Body Battery",
+            "definition": "body_battery (int)."
+          },
+          {
+            "term": "Срез вокруг акта",
+            "definition": "окно ±N минут вокруг `startedAt`."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Единый формат хранения независимо от источника (метрики, отсутствующие у источника, отсутствуют)."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Данные приходят уже нормализованными от шлюзов (ACL отдельно)."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Журнал",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Шлюз Garmin",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Шлюз Apple Health",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Переносимость данных",
+            "pattern": "PublishedLanguage"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:57.393452Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-SomaticSeries/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "5c6915c3d010c0383fcb46ec931d7a175991ecda76a3ec0b00dd1a75a78b1bcc"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Соматика — минутные точки",
+        "unparsed.relationships.4": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "39cf3b25-f630-582f-9499-c3129cc18781",
+      "name": "Приватность и доступ (Privacy & Access) — агрегат в контексте Client",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "39cf3b25-f630-582f-9499-c3129cc18781",
+        "designId": "39cf3b25-f630-582f-9499-c3129cc18781",
+        "name": "Приватность и доступ (Privacy & Access) — агрегат в контексте Client",
+        "purpose": "PIN-код, блокировка приложения и автоблокировка после сворачивания. Политика приватности аккаунта-клиента.",
+        "classification": "Generic",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "ввод/смена/удаление PIN",
+            "format": "диалог"
+          },
+          {
+            "who": "Система",
+            "what": "сворачивание приложения > 2 мин",
+            "format": "событие visibilitychange"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Все контексты",
+            "what": "доступ разрешён/запрещён",
+            "format": "состояние блокировки"
+          }
+        ],
+        "language": [
+          {
+            "term": "PIN",
+            "definition": "цифровой код 4–8 цифр."
+          },
+          {
+            "term": "Хеш",
+            "definition": "PBKDF2-SHA256 с солью (хранится только хеш)."
+          },
+          {
+            "term": "Блокировка / Разблокировка",
+            "definition": "состояния доступа."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "PIN хранится как PBKDF2-SHA256 с солью, без открытого текста."
+          },
+          {
+            "text": "Смена PIN — через диалог (в настройках только кнопка)."
+          },
+          {
+            "text": "Автоблокировка при скрытии приложения дольше 2 минут."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Биометрия (отпечаток/лицо) — позже."
+          },
+          {
+            "text": "PIN не обязателен (можно без него)."
+          }
+        ],
+        "relationships": [],
+        "updatedAt": "2026-12-10T09:38:56.688010Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Privacy/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "96b0d6f53a5b0288b578c05c3f9bf0367585195c5ec4f8e357b7c0d21b1ea941"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Приватность и доступ\n\n> **С 2026-11-09 (ADR-024) — это ЧАСТЬ контекста `Client`**, а не отдельный BC: профиль «я», политика приватности\n> и PIN живут в одном контексте-аккаунте. Файл сохранён как описание агрегата `PinCredential` внутри `Client`;\n> отдельный сервис/деплой для Privacy не планируется. Контракты `PIN` остаются, меняется только принадлежность контексту.",
+        "unparsed.relationships.0": [
+          "Все контексты",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
+      "name": "Переносимость данных (Data Portability)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
+        "designId": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
+        "name": "Переносимость данных (Data Portability)",
+        "purpose": "Экспорт и импорт записей и соматики в CSV, чтобы пользователь владел данными и мог их перенести/резервировать.",
+        "classification": "Generic",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "«Экспорт CSV» / «Импорт CSV» / «Импорт данных Garmin»",
+            "format": "файлы CSV"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Журнал",
+            "what": "записи",
+            "format": "CSV (records)"
+          },
+          {
+            "whom": "Соматика (минутные точки)",
+            "what": "соматика (минутные)",
+            "format": "CSV"
+          },
+          {
+            "whom": "Дневные метрики",
+            "what": "сон/стресс/пульс покоя",
+            "format": "CSV"
+          },
+          {
+            "whom": "Каталог",
+            "what": "каталог (перспектива)",
+            "format": "CSV"
+          }
+        ],
+        "language": [
+          {
+            "term": "CSV",
+            "definition": "текстовый формат переноса."
+          },
+          {
+            "term": "Экспорт / Импорт",
+            "definition": "направления переноса."
+          },
+          {
+            "term": "Колонки",
+            "definition": "заголовки (started_at, duration_min, …)."
+          },
+          {
+            "term": "Списки",
+            "definition": "поля, разделённые `;` (позы, теги, игрушки…)."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "CSV — единый формат переноса (открывается в Excel/Sheets)."
+          },
+          {
+            "text": "Списки внутри полей разделяются `;`."
+          },
+          {
+            "text": "Импорт объединяет записи по `id` (дополняет, не дублирует)."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "JSON с полной схемой — позже (для безпотерьного переноса)."
+          },
+          {
+            "text": "CSV соматики/сна импортируется отдельно от CSV записей."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Журнал",
+            "pattern": "PublishedLanguage"
+          },
+          {
+            "targetContext": "Соматика (минутные точки)",
+            "pattern": "PublishedLanguage"
+          },
+          {
+            "targetContext": "Дневные метрики",
+            "pattern": "PublishedLanguage"
+          },
+          {
+            "targetContext": "Каталог и инвентарь",
+            "pattern": "PublishedLanguage"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:55.858397Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Portability/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "6f18b480fc75cb2c31ab07426352f6576bd044ef853b515b6086b3ff795d8d92"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Переносимость данных",
+        "unparsed.relationships.4": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
+      "name": "Партнёры (Partners)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
+        "designId": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
+        "name": "Партнёры (Partners)",
+        "purpose": "Вести профили партнёров (имя, фото, пол, заметки). Поставляет выбор партнёра в журнал и его пол для гендерно-зависимых типов оргазмов.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "CRUD партнёра",
+            "format": "форма (имя, фото, пол, заметки)"
+          },
+          {
+            "who": "Журнал",
+            "what": "выбрать партнёра",
+            "format": "имя партнёра"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Журнал",
+            "what": "список/имя партнёра, его пол",
+            "format": "IndexedDB partners"
+          },
+          {
+            "whom": "Каталог (фантазии)",
+            "what": "список партнёров для привязки",
+            "format": "имена"
+          }
+        ],
+        "language": [
+          {
+            "term": "Партнёр",
+            "definition": "участник акта (может быть несколько в списке)."
+          },
+          {
+            "term": "Пол",
+            "definition": "`male` / `female` (влияет на типы оргазмов)."
+          },
+          {
+            "term": "Фото",
+            "definition": "аватар партнёра."
+          },
+          {
+            "term": "Заметки",
+            "definition": "свободный текст о партнёре."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Пол нового партнёра по умолчанию «женский»."
+          },
+          {
+            "text": "Пол партнёра определяет набор типов оргазмов на шаге «Оргазмы»."
+          },
+          {
+            "text": "Фото сжимается до квадрата (512px) перед сохранением."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Пол бинарный (мужской/женский)."
+          },
+          {
+            "text": "Партнёров может быть несколько; в одной записи — один партнёр (пока)."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Журнал",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Каталог и инвентарь",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:55.042111Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Partners/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "24d76a0b93f5aa3dfbc4644c47f9574495bb02ad9e058f6e1d5026734086facf"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Партнёры",
+        "unparsed.relationships.2": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "5906bb03-fbef-5c38-a46b-44405d61b637",
+      "name": "Журнал интимной активности (Activity Journal)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "5906bb03-fbef-5c38-a46b-44405d61b637",
+        "designId": "5906bb03-fbef-5c38-a46b-44405d61b637",
+        "name": "Журнал интимной активности (Activity Journal)",
+        "purpose": "Фиксировать и просматривать акты пары: дата/время, партнёр, место, позы, аксессуары (костюмы/игрушки/фантазии/теги), контрацепция, длительность, оргазмы (тип + оценка). Это ядро продукта — ради него существует приложение.",
+        "classification": "Core",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "начать запись (вручную или из Garmin-занятия), заполнить экраны визарда, завершить",
+            "format": "визард (экраны), IndexedDB records"
+          },
+          {
+            "who": "Приватность и доступ",
+            "what": "разблокировать приложение",
+            "format": "PIN → доступ к журналу"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Партнёры",
+            "what": "выбор партнёра",
+            "format": "имя партнёра"
+          },
+          {
+            "whom": "Каталог",
+            "what": "выбор костюмов/игрушек/фантазий/контрацепции",
+            "format": "имена элементов (массивы)"
+          },
+          {
+            "whom": "Соматика (минутные точки)",
+            "what": "запрос среза вокруг времени акта",
+            "format": "startedAt ± окно"
+          },
+          {
+            "whom": "Аналитика",
+            "what": "событие «акт записан»",
+            "format": "запись (id, метрики)"
+          },
+          {
+            "whom": "Перенос данных",
+            "what": "экспорт записей",
+            "format": "CSV"
+          }
+        ],
+        "language": [
+          {
+            "term": "Запись / Акт",
+            "definition": "единица фиксации активности."
+          },
+          {
+            "term": "Визард",
+            "definition": "цепочка шагов (экранов) вместо формы; каждый экран — именованный метод агрегата."
+          },
+          {
+            "term": "Ручная запись",
+            "definition": "фиксация с чистого листа (фабрика `StartManualEntry`)."
+          },
+          {
+            "term": "Импорт занятия (Garmin)",
+            "definition": "фиксация из занятия Garmin (фабрика `StartFromGarmin`)."
+          },
+          {
+            "term": "Партнёр, Место, Поза",
+            "definition": "участники и контекст."
+          },
+          {
+            "term": "Аксессуары",
+            "definition": "костюмы, игрушки, фантазии, теги."
+          },
+          {
+            "term": "Контрацепция",
+            "definition": "средства (презервативы) со счётчиком."
+          },
+          {
+            "term": "Длительность",
+            "definition": "`durationMin`."
+          },
+          {
+            "term": "Оргазм",
+            "definition": "счётчик + тип (мультивыбор по полу) + оценка 1–5."
+          },
+          {
+            "term": "startedAt",
+            "definition": "локальное время начала «YYYY-MM-DDTHH:mm»."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Ввод через визард, а не единую форму."
+          },
+          {
+            "text": "Пол («мой» и партнёра) определяет набор типов оргазмов."
+          },
+          {
+            "text": "Клик по плашке инкрементирует счётчик через 0.6 с; кнопка сброса «↺»."
+          },
+          {
+            "text": "Последние партнёр и место подставляются по умолчанию."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Одна пара; данные локальны."
+          },
+          {
+            "text": "Автодетекции нет (пока) — только ручная фиксация."
+          },
+          {
+            "text": "Позы/партнёры со временем получат «вес» (частота + недавность) — PR-1."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Партнёры",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Каталог и инвентарь",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Соматика (минутные точки)",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Переносимость данных",
+            "pattern": "PublishedLanguage"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:54.200706Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Journal/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "5baa52334cf297c7adfc480c680a10dfccdc0eada5337dc5b033572aefcfe968"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Журнал интимной активности",
+        "unparsed.relationships.3": [
+          "Аналитика",
+          "поставщик событий"
+        ],
+        "unparsed.relationships.5": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
+      "name": "Шлюз Garmin (GarminGateway)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
+        "designId": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
+        "name": "Шлюз Garmin (GarminGateway)",
+        "purpose": "Anti-Corruption Layer к экосистеме Garmin. Изолирует модель Garmin (Personal API, OAuth, CORS) и отдаёт две нормализованные сущности: **соматику** (пульс, Body Battery, стресс, сон, HRV) и **занятия** (активности/сессии). Один агрегат — GarminSync.",
+        "classification": "Supporting",
+        "role": "Gateway",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "«Обновить статистику» / синк / «Из Garmin»",
+            "format": "команда синка"
+          },
+          {
+            "who": "Соматика (минутные точки / дневные)",
+            "what": "запрос нормализованной соматики",
+            "format": "метрики за период"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Соматика — минутные точки",
+            "what": "точки пульс / Body Battery",
+            "format": "нормализованные точки"
+          },
+          {
+            "whom": "Дневные метрики",
+            "what": "стресс / пульс покоя / HRV / сон",
+            "format": "нормализованные дневные сводки"
+          },
+          {
+            "whom": "Журнал",
+            "what": "занятия (кандидаты в акты)",
+            "format": "активность (start, end, hr)"
+          },
+          {
+            "whom": "Garmin (внешний)",
+            "what": "запросы данных",
+            "format": "HTTP (Personal API)"
+          }
+        ],
+        "language": [
+          {
+            "term": "Соматика",
+            "definition": "физиологические метрики (точки/дневные сводки)."
+          },
+          {
+            "term": "Занятие",
+            "definition": "активность/сессия с таймстампом (кандидат в акт журнала)."
+          },
+          {
+            "term": "Синк",
+            "definition": "пошаговая загрузка (стресс → пульс/BB → сон → HRV → занятия)."
+          },
+          {
+            "term": "Токен",
+            "definition": "OAuth (кэш 23 ч)."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Синк пошаговый; окно минимум 30 дней; токен кэшируется 23 ч."
+          },
+          {
+            "text": "Занятия по умолчанию без фильтра «избранное» (виден ❤/🖤)."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Garmin доступен на ПК (прокси в той же Wi-Fi)."
+          },
+          {
+            "text": "«Дыхание» пока не импортируется."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Соматика — минутные точки",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Дневные метрики",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Журнал",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Garmin (внешний)",
+            "pattern": "AnticorruptionLayer"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:53.420128Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-GarminGateway/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "cf1cfa0fd0852c33115fe017c9387908dd8d358616d855452ccdcdfa4a6805d6"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Шлюз Garmin",
+        "unparsed.relationships.4": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "25f98486-93ce-5f7f-8dce-689d21b32415",
+      "name": "Дневные метрики (DailyMetrics)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "25f98486-93ce-5f7f-8dce-689d21b32415",
+        "designId": "25f98486-93ce-5f7f-8dce-689d21b32415",
+        "name": "Дневные метрики (DailyMetrics)",
+        "purpose": "Хранить дневные сводки физиологии (стресс, пульс покоя, HRV, сон) в едином формате и отдавать тренды Аналитике. Один агрегат — DailyMetrics. Получает нормализованные данные от шлюзов Garmin и Apple Health.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Шлюз Garmin / Шлюз Apple Health",
+            "what": "нормализованные дневные сводки",
+            "format": "стресс/пульс покоя/HRV/сон"
+          },
+          {
+            "who": "Аналитика",
+            "what": "запрос дневных трендов",
+            "format": "даты"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Аналитика",
+            "what": "стресс / пульс покоя / сон / HRV по дням",
+            "format": "IndexedDB weekly, sleep"
+          }
+        ],
+        "language": [
+          {
+            "term": "Стресс",
+            "definition": "stress (int, день)."
+          },
+          {
+            "term": "Пульс покоя",
+            "definition": "resting_hr (int)."
+          },
+          {
+            "term": "HRV",
+            "definition": "hrv (int, ночной)."
+          },
+          {
+            "term": "Сон",
+            "definition": "score, durationMin, deepMin, lightMin, remMin, awakeMin."
+          },
+          {
+            "term": "День",
+            "definition": "дата (keyPath)."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Единый формат независимо от источника; HRV — только дневной (ночной)."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Данные приходят уже нормализованными от шлюзов."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Аналитика",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Шлюз Garmin",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Шлюз Apple Health",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Переносимость данных",
+            "pattern": "PublishedLanguage"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:52.718185Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-DailyMetrics/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "96b7e36c384e45133a5e06a276a37e0935bdee84da4dac490b050a32480004fc"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Дневные метрики",
+        "unparsed.relationships.4": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
+      "name": "Клиент (Client) — идентификация/аутентификация пользователя (ADR-021).",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
+        "designId": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
+        "name": "Клиент (Client) — идентификация/аутентификация пользователя (ADR-021).",
+        "purpose": "Аккаунт пользователя: номер телефона, верификация (SMS OTP), связь с партнёром-«я».",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "UI (PWA)",
+            "what": "регистрация, верификация OTP, связь с партнёром",
+            "format": "REST /api/v1/clients"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Partners",
+            "what": "ссылка clientId (партнёр-«я»)",
+            "format": "ссылка"
+          }
+        ],
+        "language": [
+          {
+            "term": "Клиент (Client)",
+            "definition": "пользователь (номер телефона)"
+          },
+          {
+            "term": "«Я»",
+            "definition": "партнёр, связанный с текущим клиентом"
+          },
+          {
+            "term": "Верификация",
+            "definition": "подтверждение номера (SMS OTP)"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Идентификация по номеру телефона (пока); PIN — опционально (Privacy BC, ADR-008)."
+          }
+        ],
+        "assumptions": [],
+        "relationships": [
+          {
+            "targetContext": "Partners",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:51.690773Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Client/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "5f610829cb028e998213ffd43d1348011bb6f10a408048c784e5fe5f5cba26ac"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Клиент (Client)",
+        "unparsed.relationships.1": [
+          "Privacy",
+          "PIN/JWT (Gatekeeper)"
+        ]
+      }
+    },
+    {
+      "designId": "c21c7570-f33e-5116-b876-67580d4ec4fd",
+      "name": "Каталог и инвентарь (Catalog & Inventory)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "c21c7570-f33e-5116-b876-67580d4ec4fd",
+        "designId": "c21c7570-f33e-5116-b876-67580d4ec4fd",
+        "name": "Каталог и инвентарь (Catalog & Inventory)",
+        "purpose": "Вести каталог предметов по видам: костюмы, игрушки, фантазии, контрацепция (в перспективе — секс-игры). Отмечать использование, бренд, архивный статус, партнёра фантазии.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "CRUD элемента",
+            "format": "форма (название, бренд, фото, заметки, пол/партнёр, архив)"
+          },
+          {
+            "who": "Журнал",
+            "what": "выбор элементов для записи",
+            "format": "имена по видам"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Журнал",
+            "what": "списки элементов по видам",
+            "format": "IndexedDB catalog"
+          },
+          {
+            "whom": "Аналитика",
+            "what": "использование элементов",
+            "format": "имена (костюмы/игрушки/фантазии)"
+          },
+          {
+            "whom": "Перенос данных",
+            "what": "экспорт каталога",
+            "format": "CSV (перспектива)"
+          }
+        ],
+        "language": [
+          {
+            "term": "Костюм",
+            "definition": "элемент вида `costume`."
+          },
+          {
+            "term": "Игрушка",
+            "definition": "элемент вида `toy` (с брендом и архивом)."
+          },
+          {
+            "term": "Фантазия",
+            "definition": "элемент вида `fantasy` (с партнёром и признаком «реализована»)."
+          },
+          {
+            "term": "Контрацепция",
+            "definition": "элемент вида `contraception` (презервативы)."
+          },
+          {
+            "term": "Бренд",
+            "definition": "производитель игрушки."
+          },
+          {
+            "term": "Архив",
+            "definition": "скрытый элемент (внизу списка, с возвратом)."
+          },
+          {
+            "term": "Реализованная фантазия",
+            "definition": "фантазия, использованная в записи."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Единый каталог с полем `kind` (costume/toy/fantasy/contraception)."
+          },
+          {
+            "text": "Архивные игрушки — внизу списка, полупрозрачные, с кнопкой «Вернуть из архива»."
+          },
+          {
+            "text": "Фантазия привязана к партнёру (select)."
+          },
+          {
+            "text": "Контрацепция выбирается на отдельном шаге записи со счётчиком; недавно использованные — впереди."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Физические секс-игры (настольные/карточные) учтутся как инвентарь позже (IG-07)."
+          },
+          {
+            "text": "Полная история использования и обслуживание игрушек — следующие инкременты."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Журнал",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Партнёры",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:50.850017Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Catalog/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "ec569f106555bd9875c1579f883216d18cbfe3101cbf4409b9da8a321b9b420b"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Каталог и инвентарь",
+        "unparsed.relationships.2": [
+          "Аналитика и статистика",
+          "поставщик данных использования"
+        ],
+        "unparsed.relationships.3": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "7cd653db-7b88-515d-852f-90f9ced772c9",
+      "name": "Шлюз Apple Health (AppleHealthGateway)",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "7cd653db-7b88-515d-852f-90f9ced772c9",
+        "designId": "7cd653db-7b88-515d-852f-90f9ced772c9",
+        "name": "Шлюз Apple Health (AppleHealthGateway)",
+        "purpose": "Anti-Corruption Layer к Apple Health. Изолирует модель Apple (ручной экспорт `export.xml`/CSV из «Здоровья», HealthKit из браузера недоступен) и отдаёт нормализованную **соматику** (пульс, HRV, сон, пульс покоя). Один агрегат — AppleImport.",
+        "classification": "Supporting",
+        "role": "Gateway",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь (UI)",
+            "what": "импорт файла экспорта",
+            "format": "export.xml / CSV"
+          },
+          {
+            "who": "Соматика (минутные точки / дневные)",
+            "what": "запрос нормализованной соматики",
+            "format": "метрики за период"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Соматика — минутные точки",
+            "what": "точки пульс",
+            "format": "нормализованные точки"
+          },
+          {
+            "whom": "Дневные метрики",
+            "what": "пульс покоя / HRV / сон",
+            "format": "нормализованные дневные сводки"
+          },
+          {
+            "whom": "Apple Health (внешний)",
+            "what": "чтение экспорта",
+            "format": "файл"
+          }
+        ],
+        "language": [
+          {
+            "term": "Экспорт",
+            "definition": "`export.xml`/CSV из приложения «Здоровье»."
+          },
+          {
+            "term": "Соматика",
+            "definition": "физиологические метрики (без BB/стресса — это специфика Garmin)."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "HealthKit из браузера недоступен → только ручной экспорт файла."
+          },
+          {
+            "text": "Метрики, отсутствующие у источника, отсутствуют (Body Battery и «стресс» — только Garmin)."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Пользователь вручную выгружает файл из «Здоровья»."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Соматика — минутные точки",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Дневные метрики",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Apple Health (внешний)",
+            "pattern": "AnticorruptionLayer"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:50.050939Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-AppleHealthGateway/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "1fb1872ab08c1187cede795090c282dd107fdbf882f1d4a02533a75385f6d97f"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Шлюз Apple Health",
+        "unparsed.relationships.3": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
+      "name": "Аналитика (Analytics) — бывш. «Статистика и аналитика» / «Тренды».",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
+        "designId": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
+        "name": "Аналитика (Analytics) — бывш. «Статистика и аналитика» / «Тренды».",
+        "purpose": "Показывать аналитику пары: сводку за период, «физиопрофиль» сессии (пульс/Body Battery до-во время-после), топ-списки (позы/игрушки/костюмы/фантазии/места/партнёры), распределение по дням/времени, пороги и аномалии, расширенные корреляции, стрики/цели.",
+        "classification": "Supporting",
+        "role": "Analysis",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Журнал",
+            "what": "событие «акт записан»",
+            "format": "запись (id, метрики)"
+          },
+          {
+            "who": "Дневные метрики",
+            "what": "дневные тренды",
+            "format": "стресс/пульс покоя/сон/HRV"
+          },
+          {
+            "who": "Соматика (минутные точки)",
+            "what": "срезы для физиопрофиля",
+            "format": "пульс/BB"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Пользователь (UI)",
+            "what": "сводка/физиопрофиль/топы/корреляции",
+            "format": "экран «Аналитика»"
+          }
+        ],
+        "language": [
+          {
+            "term": "Сводка за период",
+            "definition": "карточки: сессии, суммарное время, средняя длительность, оргазмы, средняя оценка, стрик."
+          },
+          {
+            "term": "Физиопрофиль сессии",
+            "definition": "пульс и Body Battery до/во время/после (±30 мин) + инсайты."
+          },
+          {
+            "term": "Топ-список",
+            "definition": "позы/игрушки/костюмы/фантазии/места/партнёры (месяц/всё время)."
+          },
+          {
+            "term": "Распределение",
+            "definition": "по дням недели и времени суток."
+          },
+          {
+            "term": "Порог",
+            "definition": "типичный пик пульса, BB на старте, падение BB."
+          },
+          {
+            "term": "Инсайт",
+            "definition": "объяснение на русском + n наблюдений."
+          },
+          {
+            "term": "Корреляция",
+            "definition": "коэффициент Пирсона между парами метрик."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Переключатель периода: 30 / 90 дней / всё время."
+          },
+          {
+            "text": "Корреляции с пояснением на русском и числом наблюдений (n)."
+          },
+          {
+            "text": "Подсветка аномальных сессий против «порогов»."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Требует соматики (инк 3) для физиопрофиля и порогов."
+          },
+          {
+            "text": "Стрики/цели — ST-04 (следующий инкремент)."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Журнал",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Дневные метрики",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Соматика (минутные точки)",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Переносимость данных",
+            "pattern": "PublishedLanguage"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:49.252478Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "40be3956",
+          "originalId": null,
+          "path": "03-ddd/BC-Analytics/01-context-canvas.md",
+          "repository": "XDiary",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "ccb38ba4c0cc0e2dc17135d6a3a7e779f2fefa527a44b6233063f8605616142e"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Аналитика",
+        "unparsed.relationships.4": [
+          "Приватность и доступ",
+          "Gatekeeper"
+        ]
+      }
+    },
+    {
+      "designId": "55bfdaf2-f40d-533b-85f6-610c07d60648",
+      "name": "Сообщения (Messages) — чат-канал.",
+      "status": "Published",
+      "version": 2,
+      "document": {
+        "id": "55bfdaf2-f40d-533b-85f6-610c07d60648",
+        "designId": "55bfdaf2-f40d-533b-85f6-610c07d60648",
+        "name": "Сообщения (Messages) — чат-канал.",
+        "purpose": "Канал взаимодействия агентов: как сообщение пишется, хранится и доставляется. Ресурсный\nуровень — **без семантики** (канал не знает, коммит это или информирование).",
+        "classification": "Generic",
+        "role": "Execution",
+        "status": "Published",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Агент (роль)",
+            "what": "отправить сообщение",
+            "format": "send_message(to, text, extendedFields?) → ответ «отправлено» либо «нарушен инвариант X»"
+          },
+          {
+            "who": "Агент (роль)",
+            "what": "прочитать inbox",
+            "format": "read_inbox()"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Агент (адресат)",
+            "what": "сообщение",
+            "format": "сообщение в inbox"
+          }
+        ],
+        "language": [
+          {
+            "term": "Сообщение",
+            "definition": "текст агента с адресатом и меткой."
+          },
+          {
+            "term": "Отправлено",
+            "definition": "сообщение записано, инварианты прошли (агент получил подтверждение)."
+          },
+          {
+            "term": "Прочитано",
+            "definition": "адресат открыл inbox и увидел сообщение."
+          },
+          {
+            "term": "Метка времени",
+            "definition": "`YYYY-MM-DD HH:mm`, реальное время машины, монотонная."
+          },
+          {
+            "term": "Автор / Адресат",
+            "definition": "позиции роли в одном сообщении."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Инварианты проверяются **в агрегате, в момент отправки**: агент отправляет и сразу\nполучает ответ, какой инвариант нарушен (а не отдельный «гейт»)."
+          },
+          {
+            "text": "Метка монотонна: `max(часы, последняя + 1 мин)`, откат часов обнаруживается."
+          },
+          {
+            "text": "Дедуп по (метка + адресат + текст); разные сообщения одной минуты **не схлопываются**."
+          },
+          {
+            "text": "Порядок — по возрастанию метки во всём файле."
+          },
+          {
+            "text": "Только UTF-8, без BOM, без cp1251."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Сообщение — текст; ограничение «одна строка» было артефактом файловой реализации,\nдоменным **не** является."
+          },
+          {
+            "text": "Один писатель на outbox (роль), один коммиттер (транспорт)."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Реестр",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Агентская коммуникация",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Доска (TOBE)",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:38:48.248845Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Messages/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "active",
+          "sourceSha": "4b6519130dc9c3115f6f7e27f8808f88e2006684bc18e0fe206f7c835013658e"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Сообщения (чат-канал)"
+      }
+    },
+    {
+      "designId": "533064d3-d54e-416f-b913-f0a8eb5f9c1a",
+      "name": "FE-001 stage2 probe (corr)",
+      "status": "Deprecated",
+      "version": 7,
+      "document": {
+        "id": "533064d3-d54e-416f-b913-f0a8eb5f9c1a",
+        "designId": "533064d3-d54e-416f-b913-f0a8eb5f9c1a",
+        "name": "FE-001 stage2 probe (corr)",
+        "purpose": "Проверка этапа 2 FE-001: живой roundtrip через Gravitee",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Deprecated",
+        "version": 7,
+        "inbound": [
+          {
+            "who": "Пользователь",
+            "what": "тестовое событие",
+            "format": "JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Аналитика",
+            "what": "событие создано",
+            "format": "Event"
+          }
+        ],
+        "language": [
+          {
+            "term": "Probe",
+            "definition": "Тестовый термин"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Решение этапа 2"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Допущение этапа 2"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Аналитика",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:35:33.693592Z"
+      },
+      "sourceFields": {
+        "probe.at": "2026-12-10T09:35:33.807Z",
+        "probe.stage": "2"
+      }
+    },
+    {
+      "designId": "7380eeb2-2f23-4c9a-b598-818b31a3bf97",
+      "name": "FE-001 stage2 probe (corr)",
+      "status": "Deprecated",
+      "version": 7,
+      "document": {
+        "id": "7380eeb2-2f23-4c9a-b598-818b31a3bf97",
+        "designId": "7380eeb2-2f23-4c9a-b598-818b31a3bf97",
+        "name": "FE-001 stage2 probe (corr)",
+        "purpose": "Проверка этапа 2 FE-001: живой roundtrip через Gravitee",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Deprecated",
+        "version": 7,
+        "inbound": [
+          {
+            "who": "Пользователь",
+            "what": "тестовое событие",
+            "format": "JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Аналитика",
+            "what": "событие создано",
+            "format": "Event"
+          }
+        ],
+        "language": [
+          {
+            "term": "Probe",
+            "definition": "Тестовый термин"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Решение этапа 2"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Допущение этапа 2"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Аналитика",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:29:11.349871Z"
+      },
+      "sourceFields": {
+        "probe.at": "2026-12-10T09:29:11.625Z",
+        "probe.stage": "2"
+      }
+    },
+    {
+      "designId": "21d35cb1-abf8-46e4-be5f-ef0ec7c2efdc",
+      "name": "FE-001 stage2 probe (corr)",
+      "status": "Deprecated",
+      "version": 7,
+      "document": {
+        "id": "21d35cb1-abf8-46e4-be5f-ef0ec7c2efdc",
+        "designId": "21d35cb1-abf8-46e4-be5f-ef0ec7c2efdc",
+        "name": "FE-001 stage2 probe (corr)",
+        "purpose": "Проверка этапа 2 FE-001: живой roundtrip через Gravitee",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Deprecated",
+        "version": 7,
+        "inbound": [
+          {
+            "who": "Пользователь",
+            "what": "тестовое событие",
+            "format": "JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Аналитика",
+            "what": "событие создано",
+            "format": "Event"
+          }
+        ],
+        "language": [
+          {
+            "term": "Probe",
+            "definition": "Тестовый термин"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Решение этапа 2"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Допущение этапа 2"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Аналитика",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:29:02.863004Z"
+      },
+      "sourceFields": {
+        "probe.at": "2026-12-10T09:29:02.445Z",
+        "probe.stage": "2"
+      }
+    },
+    {
+      "designId": "0cf602d2-b28a-44ae-adc4-67f1cb422d57",
+      "name": "FE-001 stage2 probe",
+      "status": "Deprecated",
+      "version": 2,
+      "document": {
+        "id": "0cf602d2-b28a-44ae-adc4-67f1cb422d57",
+        "designId": "0cf602d2-b28a-44ae-adc4-67f1cb422d57",
+        "name": "FE-001 stage2 probe",
+        "purpose": "Проверка этапа 2 FE-001: живой roundtrip через Gravitee",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Deprecated",
+        "version": 2,
+        "inbound": [
+          {
+            "who": "Пользователь",
+            "what": "тестовое событие",
+            "format": "JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Аналитика",
+            "what": "событие создано",
+            "format": "Event"
+          }
+        ],
+        "language": [
+          {
+            "term": "Probe",
+            "definition": "Тестовый термин"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Решение этапа 2"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Допущение этапа 2"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Аналитика",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:25:55.929251Z"
+      },
+      "sourceFields": {
+        "probe.at": "2026-12-10T09:25:28.829Z",
+        "probe.stage": "2"
+      }
+    },
+    {
+      "designId": "d91f7e34-b442-4c83-81b2-b408bbdb3161",
+      "name": "FE-001 stage2 probe (corr)",
+      "status": "Deprecated",
+      "version": 7,
+      "document": {
+        "id": "d91f7e34-b442-4c83-81b2-b408bbdb3161",
+        "designId": "d91f7e34-b442-4c83-81b2-b408bbdb3161",
+        "name": "FE-001 stage2 probe (corr)",
+        "purpose": "Проверка этапа 2 FE-001: живой roundtrip через Gravitee",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Deprecated",
+        "version": 7,
+        "inbound": [
+          {
+            "who": "Пользователь",
+            "what": "тестовое событие",
+            "format": "JSON"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Аналитика",
+            "what": "событие создано",
+            "format": "Event"
+          }
+        ],
+        "language": [
+          {
+            "term": "Probe",
+            "definition": "Тестовый термин"
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Решение этапа 2"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Допущение этапа 2"
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Аналитика",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T09:25:42.189841Z"
+      },
+      "sourceFields": {
+        "probe.at": "2026-12-10T09:25:42.434Z",
+        "probe.stage": "2"
+      }
+    },
+    {
+      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "name": "Доска (Board) — задачи / статусы / владелец.",
+      "status": "Draft",
+      "version": 1,
+      "document": {
+        "id": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+        "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+        "name": "Доска (Board) — задачи / статусы / владелец.",
+        "purpose": "Витрина работы: задачи, их статусы (Идея → … → Закрыта) и владелец. **TOBE** — сейчас\nзадачи живут файлами в git, доска как контекст появится позже.",
+        "classification": "Supporting",
+        "role": "Analysis",
+        "status": "Draft",
+        "version": 1,
+        "inbound": [],
+        "outbound": [],
+        "language": [
+          {
+            "term": "Задача",
+            "definition": "единица работы (ID, статус, критерии)."
+          },
+          {
+            "term": "Статус",
+            "definition": "одно из восьми состояний."
+          },
+          {
+            "term": "Владелец",
+            "definition": "роль, ведущая задачу."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "(TOBE — не решено; источником истины остаются микросервисы/задачи, доска — проекция.)"
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Доска — читающая проекция, не источник правды."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Реестр",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-10T07:41:19.317903Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Board/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "tobe",
+          "sourceSha": "e6ced18881704b25f677aa25f11fee385ac617537e05e37b28f3006995dd5e91"
+        },
+        "unparsed.inbound.0": [
+          "(TOBE)",
+          "—",
+          "—"
+        ],
+        "unparsed.outbound.0": [
+          "(TOBE)",
+          "—",
+          "—"
+        ],
+        "unparsed.preamble": "# Bounded Context Canvas: Доска (TOBE)"
+      }
+    },
+    {
+      "designId": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
+      "name": "Агенты (Agents).",
+      "status": "Draft",
+      "version": 1,
+      "document": {
+        "id": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
+        "designId": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
+        "name": "Агенты (Agents).",
+        "purpose": "**Кто есть кто и где живёт**: команда (проект), агент (роль в команде), его текущая\nсессия (тред DSH), связь агент↔сессия. Единственный источник для маршрутизации,\nпробуждения и выдачи прав.",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Draft",
+        "version": 1,
+        "inbound": [
+          {
+            "who": "Агент (self)",
+            "what": "зарегистрировать свою сессию",
+            "format": "(команда, роль, session) — существующий chat_register"
+          },
+          {
+            "who": "Агент (self)",
+            "what": "снять регистрацию",
+            "format": "(команда, роль)"
+          },
+          {
+            "who": "Владелец (@EX)",
+            "what": "снять агента из продукта",
+            "format": "(команда, роль)"
+          },
+          {
+            "who": "Система",
+            "what": "уточнить «кто за тегом»",
+            "format": "(команда, роль) → агент/сессия"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Сообщения (канал)",
+            "what": "маршрутизация адресата и пробуждение",
+            "format": "(команда, роль) → сессия (живая)"
+          },
+          {
+            "whom": "Управление доступом",
+            "what": "носитель права",
+            "format": "(команда, роль)"
+          },
+          {
+            "whom": "Агентская коммуникация",
+            "what": "кому коммит/запрос",
+            "format": "роль в команде"
+          },
+          {
+            "whom": "Доска (TOBE)",
+            "what": "роли/задачи",
+            "format": "(команда, роль)"
+          }
+        ],
+        "language": [
+          {
+            "term": "Команда (проект)",
+            "definition": "ячейка петли (XDiary, Chat); изолирована по общению."
+          },
+          {
+            "term": "Агент",
+            "definition": "роль в команде; участник петли (автор/адресат), живёт дольше сессии."
+          },
+          {
+            "term": "Сессия",
+            "definition": "текущий тред DSH агента; меняется, агент живёт."
+          },
+          {
+            "term": "Регистрация",
+            "definition": "связь агент↔сессия (кто сейчас за тегом), обновляется агентом сам."
+          },
+          {
+            "term": "Снятие с регистрации",
+            "definition": "сессия закрыта/архив; сообщения ждут, агент остаётся."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "Агент возникает первой регистрацией сессии в продукте — **команду/агента заранее не\nзаводим** (решение владельца 2026-12-03; исходим из существующего UX)."
+          },
+          {
+            "text": "Сессия меняется, агент живёт: архив треда ≠ удаление агента; рестарт в новой сессии —\nштатный `chat_register`, новая связь заменяет старую."
+          },
+          {
+            "text": "**Регистрация — действием самого агента** (chat_register), не догадкой системы:\n«кто сейчас за тегом» знает только живая сессия."
+          },
+          {
+            "text": "Один агент — одна активная сессия (новая регистрация заменяет старую)."
+          },
+          {
+            "text": "Доставка — на агента, пробуждение — на живую сессию (push ≠ wake)."
+          },
+          {
+            "text": "Права (Управление доступом) ссылаются на агента; проверка — на отправке."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Агент живёт дольше сессии; история чата не привязана к сессии."
+          },
+          {
+            "text": "Команда — это продукт (product) в канале: одно и то же деление."
+          },
+          {
+            "text": "Владелец сам заводит команды/агентов (нет саморегистрации новых агентов без владельца)."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Сообщения (канал)",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Управление доступом",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Агентская коммуникация",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Доска (TOBE)",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-09T21:18:01.613256Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Agents/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "draft",
+          "sourceSha": "3378184c55087efa041eefc860609aad2e1c3a19ad53b691024b271b4961c36f"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Агенты (агенты · сессии · команды)\n\n> По предложению владельца 2026-12-03: контекст связи «агент ↔ сессия»,\n> вместо абстракции «Реестр» — доменные термины петли: **Агент**, **Сессия**, **Команда**.\n> Статус: черновик; замена «Реестра» на «Агенты» **подтверждена @AR** (b16fd335).",
+        "unparsed.sections.10": {
+          "heading": "Открытые вопросы",
+          "text": "1. ~~Имя: «Агенты» заменяет «Реестр»~~ — **подтверждено @AR** (`b16fd335`).\n2. ~~Регистрация: автоматически или явным `chat_register`?~~ — **явным** (подтверждено @AR;\n   MCP-метод уже существует).\n3. Хранить ли историю регистраций (кто был за тегом раньше) — для аудита?\n4. ~~Команда = product или отдельная сущность?~~ — **product; команды не создаются**\n   (решение владельца 2026-12-03)."
+        }
+      }
+    },
+    {
+      "designId": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
+      "name": "Управление доступом (Access Control · Permissions).",
+      "status": "Draft",
+      "version": 1,
+      "document": {
+        "id": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
+        "designId": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
+        "name": "Управление доступом (Access Control · Permissions).",
+        "purpose": "Права коммуникации на платформе петли: **кто кому может писать**, какие сообщения\nпринимаются, **кто что может читать**, и **временное делегирование доступа** для\nобсуждения конкретного вопроса. Работает поверх Реестра (идентичность) и применяется\nканалом при адресации/чтении.\n\nНе дублирует Реестр: Реестр — «кто существует и чья сессия», здесь — «что разрешено».",
+        "classification": "Supporting",
+        "role": "Execution",
+        "status": "Draft",
+        "version": 1,
+        "inbound": [
+          {
+            "who": "Владелец (@EX)",
+            "what": "задать политику (кому можно писать в какой продукт)",
+            "format": "(product, role) → allow-list"
+          },
+          {
+            "who": "Владелец (@EX)",
+            "what": "выдать/отозвать право на чтение",
+            "format": "(subject, scope)"
+          },
+          {
+            "who": "Роль",
+            "what": "делегировать своё право на обсуждение вопроса",
+            "format": "(делегатор, делегат, тема, срок)"
+          },
+          {
+            "who": "Система",
+            "what": "проверить адресацию при отправке",
+            "format": "(from, to) → allow/deny"
+          }
+        ],
+        "outbound": [
+          {
+            "whom": "Сообщения (канал)",
+            "what": "вердикт адресации",
+            "format": "allow/deny + причина"
+          },
+          {
+            "whom": "Реестр",
+            "what": "уточнение роли (если права на сессию, а не роль)",
+            "format": "(product, role, session)"
+          },
+          {
+            "whom": "Агентская коммуникация",
+            "what": "«кому можно запрос/коммит»",
+            "format": "allow-list"
+          },
+          {
+            "whom": "Доска (TOBE)",
+            "what": "видимость задач по правам",
+            "format": "scope"
+          }
+        ],
+        "language": [
+          {
+            "term": "Роль в проекте",
+            "definition": "(product, role) из Реестра; носитель прав. Новых сущностей не вводим."
+          },
+          {
+            "term": "Право на адресацию",
+            "definition": "можно ли роли A писать роли B (правило allow/deny)."
+          },
+          {
+            "term": "Право на чтение",
+            "definition": "какие ленты/инбоксы роль может читать (свой продукт, кросс-проект)."
+          },
+          {
+            "term": "Делегирование",
+            "definition": "временная передача права A→B для обсуждения **конкретной темы**\n(вопрос/задача), с обязательным сроком и отзывом."
+          },
+          {
+            "term": "Отзыв (revoke)",
+            "definition": "немедленное прекращение права; сообщения, уже отправленные, не\nотзываются, но новые адресации блокируются."
+          },
+          {
+            "term": "Политика по умолчанию",
+            "definition": "deny-by-default вне явно разрешённых пар."
+          },
+          {
+            "term": "Разрешение на беседу (владелец 2026-12-07 через @LM 2afa9606)",
+            "definition": "LM выдаёт временное\nправо обсудить вопрос: `DelegateTopic` (тема, срок) или `Grant*` (точечный мост).\nСрок обязателен, бессрочных нет; действует только на тему/цель; LM не выдаёт сверх\nсобственных; чужой инбокс недоступен никому, включая LM."
+          }
+        ],
+        "decisions": [
+          {
+            "text": "**Решения владельца 2026-12-03:**"
+          },
+          {
+            "text": "**Сейчас — запрет общения между командами (проектами).** Кросс-командная адресация\nблокируется по умолчанию; внутри команды общение свободно."
+          },
+          {
+            "text": "**Шаг 2 — LM разрешают отдельные коммуникации.** LM выдаёт точечные разрешения\n(пара роль↔роль / команда↔команда); **общение LM↔LM разрешено всегда** (мета-канал\nкоординации петли)."
+          },
+          {
+            "text": "**Права — на роль в команде, не на сессию.** Новая сессия наследует права; архив сессии\nправ не меняет."
+          },
+          {
+            "text": "**Идеально — выгрузка разрешений в авторизацию**: если в XDiary есть механизм\n(ADR-002, JWT claims) — присоединиться к нему; иначе проверку выполняет этот сервис.\nВыбор — за @AR (контракт), реализация — @BE."
+          },
+          {
+            "text": "**Делегирование — гибкое, на тему.** Тема (вопрос/задача/карточка) имеет **владельца —\nдругого агента**; делегатор выдаёт делегату право обсуждать эту тему с владельцем\n(или в её контексте). Срок и отзыв — обязательны."
+          },
+          {
+            "text": "**Проверка — в момент адресации** (на отправке): сообщение без права отклоняется\nс причиной, не постфактум."
+          },
+          {
+            "text": "**Права выдаёт владелец/LM; роль не расширяет свои права сама** — только делегирует\nто, что у неё есть, и только на тему + срок."
+          },
+          {
+            "text": "**P0 — авторизация идентичности (доказано инцидентом 2026-12-03):** любой клиент\nможет вызвать любой эндпоинт от имени любой роли — прочитать чужой инбокс,\nотправить сообщение от чужого имени, подделать product. Живой пример: @LM выполнил\n`GET /messages/inbox?role=@AR` и прочитал инбокс @AR (b17cce03) — без каких-либо прав.\n**Требование: читать чужие сообщения должно быть невозможно.** Идентичность\n(product, role) берётся из машинного токена (ADR-002), а не из параметров запроса;\nпараметры `role`/`product` — только цель операции, и она сверяется с правами субъекта."
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Агенты — единственный источник идентичности (команда/роль/сессия)."
+          },
+          {
+            "text": "Делегирование — редкая операция (исключение для обсуждения), не штатный маршрут."
+          },
+          {
+            "text": "Статистика чата (CHAT-STATS-2026-12-02: шум 10,6%, ack-пустота 6,3%, дубли 2,9%)\nпоказывает, что часть шума структурно режется правами «кому писать», а не дисциплиной."
+          }
+        ],
+        "relationships": [
+          {
+            "targetContext": "Агенты",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Сообщения (канал)",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Агентская коммуникация",
+            "pattern": "CustomerSupplier"
+          },
+          {
+            "targetContext": "Доска (TOBE)",
+            "pattern": "CustomerSupplier"
+          }
+        ],
+        "updatedAt": "2026-12-09T21:18:00.778465Z"
+      },
+      "sourceFields": {
+        "migration.sourceRef": {
+          "migrationRunId": "e42d72bf-84ef-5c89-9deb-1862099e20ae",
+          "originalHash": "9476a3df",
+          "originalId": null,
+          "path": "03-ddd/BC-Access-Control/01-context-canvas.md",
+          "repository": "Chat",
+          "sourceFormat": "N01",
+          "sourceKind": "draft",
+          "sourceSha": "a17d2765dee63ea01b62df9454fa97f07151377d19a789c562b44bcb02c63dbc"
+        },
+        "unparsed.preamble": "# Bounded Context Canvas: Управление доступом (Access Control)\n\n> Новый контекст по запросу владельца 2026-12-03: «связь сессий, кому можно что писать,\n> делегирование доступа для обсуждения вопроса». Отделяет **права** от **идентичности**\n> (Реестр отвечает «кто есть кто», этот контекст — «кому что можно»).\n> Статус: черновик на обсуждение с владельцем и @AR.",
+        "unparsed.sections.10": {
+          "heading": "8в. Контракт (ответы @AR 2026-12-03 b16fd335; ревизии владельца 1cdd6256 → 66d940e7; срок у всех прав — acb31443)",
+          "text": "**Агрегат: `AgentAccess`** — ОДИН на агента (актуальная структура — `02-aggregate-canvas.md` рев. 4+):\n- корень — плоская идентичность `(product, role)`; всё содержимое — VO:\n  - **`WriteAccess.targets[]`** / **`ReadAccess.targets[]`** — цель **одной строкой формата чата**\n    (`@роль@product` — агент; `product` — всем ролям/лента): `{target, grantedAt, expiresAt, revokedAt?, throttle?}`;\n  - **`TopicDelegation`** {delegator, topicKind, topicId, topicProduct, expiresAt, revokedAt?, revokedBy?};\n  - **`AccessManager`** {managerRole, since} — кто управляет правами агента (по умолчанию владелец и LM).\n- **`expiresAt` обязателен у ВСЕХ выдаваемых прав** (владелец 2026-12-07: «временное разрешение»\n  относится к разрешению как таковому); бессрочных нет. «Внутри команды свободно» и LM↔LM —\n  политика без выдачи, срока не имеет.\n- `throttle` у цели — эксплуатационная политика (поправка @LM c1e937b0): превышение →\n  отказ + эскалация `escalationRole`.\n- Тема делегирования — VO-ссылка на существующий артефакт; содержимое не дублируется.\n\n**Авторизация (идентичность — ADR-002; права — эта модель):**\n- Идентичность — из JWT-claims (product+role в токене); параметры role/product — только цель.\n- Разрешения в claims НЕ выгружаются: токены долгоживущие (365 дней), отзыв действует\n  немедленно, claims заморожены до перевыпуска. Проверка — в сервисе по `AgentAccess`\n  (кэш с инвалидацией по событиям).\n- Коды: **401** — нет/битый токен; **403** — валидный токен, нет права на цель (чужой\n  инбокс, чужая product-лента, адресат вне прав); **404** — ресурс не существует (messageId);\n  **400** — цель синтаксически невалидна (пустой/пробельный/malformed-мусор; голое слово\n  без `@` — валидная product-цель, не 400). Чужой инбокс — **403**, не 404.\n- Опциональная миграция (`AuthMode=optional`, решение владельца e5d0810): анонимно — только\n  `POST /agents/register|deregister` и `GET /hc`/`/metrics`; всё остальное — по токену.\n- Сервисный токен `@service` (kind=service) — poller/push/SSE: читает ленту/курсоры,\n  писать от имени роли не может.\n\n**Команда = product** (одно деление). Отдельная сущность «команда» не вводится.\n\n**Регистрация** — явным `chat_register`, ОТКРЫТА (без токена, до него — решение владельца\n2026-12-07 через @LM 20551bd2): иначе порочный круг «нет токена → не зарегистрироваться →\nне запросить токен». Двигают курсор — только ролевые операции."
+        },
+        "unparsed.sections.11": {
+          "heading": "8а. Образ результата (PO, target picture)",
+          "text": "- **Команда (проект) — закрытая ячейка**: роли общаются внутри; кросс-командный контакт\n  по умолчанию невозможен.\n- **LM — шлюз**: только LM открывает мосты (индивидуальные пары или LM↔LM всегда).\n- **Делегирование темы**: агент A разрешает агенту B обсудить тему, которой владеет агент C;\n  право живёт до срока/отзыва и отображается в аудите чата.\n- **Авторизация**: идентичность — из JWT-claims (ADR-002), разрешения — проверяются\n  сервисом по модели Access-Control на отправке/чтении; в claims не выгружаются\n  (долгоживущие токены, немедленный отзыв).\n- **Связь агент↔сессия** фиксируется в контексте «Агенты» (бывший Реестр) — без него\n  нельзя ни маршрутизировать, ни выдавать права."
+        },
+        "unparsed.sections.14": {
+          "heading": "Открытые вопросы (на обсуждение с владельцем/@AR)",
+          "text": "1. Права на **адресацию** и права на **чтение** — один агрегат или два?\n2. Делегирование «на тему» — тема = задача/карточка/сообщение? Кто владелец темы?\n3. Нужен ли deny-by-default сразу или переходный период open (как сейчас)?\n4. Как делегирование отражается в аудите чата (сообщение «делегировал»)?\n5. Связь с Реестром: права на роль или на пару (роль, продукт)?"
+        },
+        "unparsed.sections.8": {
+          "heading": "8б. Авторизация: как это устроено (целевое)",
+          "text": ""
+        },
+        "unparsed.sections.9": {
+          "heading": "8б. Авторизация: как это устроено (состояние на 2026-12-07)",
+          "text": "| Слой | Что | Статус |\n|---|---|---|\n| Идентичность | per-role machine JWT (claims: product, role); подпись проверяется Chat MS (ADR-002) | ✅ прод |\n| Вызов | роль/product из токена; параметры — только цель; несовпадение → 403 | ✅ прод |\n| Чтение | свой инбокс всегда; ленты — своя свободно, чужая по ReadAccess; чужой инбокс — 403 | ✅ прод (инцидент b17cce03 закрыт механизмом) |\n| Адресация | вердикт права до записи (CanWrite), 400/403 по классу (66d940e7) | ✅ прод |\n| Пуш/сервис | сервисный токен @service для poller'а/push/SSE (read-only) | ✅ прод |\n| Управление правами | grant/revoke — только владелец/LM (AccessManager) | ✅ прод |\n| Режим | AuthMode=optional: анонимно только register/deregister + hc/metrics | ✅ прод (миграция opt-in, e5d0810) |\n| Срок у прав | expiresAt обязателен у всех грантов (acb31443) | 🔨 в разработке @BE (до 20:00) |"
+        }
+      }
+    }
+  ]
+}
