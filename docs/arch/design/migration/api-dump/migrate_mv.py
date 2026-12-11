@@ -1,4 +1,4 @@
-﻿"""Миграция MV-канвасов из 03-ddd в живой сервис materialized-views.
+"""Миграция MV-канвасов из 03-ddd в живой сервис materialized-views.
 
 Владелец 17:44/17:12: миграция данных — работа архитектора через API.
 """
@@ -25,18 +25,95 @@ by_ref = {i['sourceRef']: i for i in idm['identities']}
 man = json.loads(Path(r'C:\Users\About\Documents\DTF\Loop-ar\docs\arch\design\migration\source-manifest.json').read_text(encoding='utf-8-sig'))
 draft_refs = {s['sourceRef'] for s in man['sources'] if s.get('targetStatus') == 'Draft'}
 
-def parse_views(text, mv_id):
-    """## Materialized Views: | Представление | Тип/Источник | ... → views."""
+def _tables(text):
+    out, cur = [], []
+    for line in text.splitlines():
+        if line.strip().startswith('|'):
+            cur.append([c.strip() for c in line.strip().strip('|').split('|')])
+        else:
+            if cur: out.append(cur); cur = []
+    if cur: out.append(cur)
+    res = []
+    for t in out:
+        body = [r for r in t if not all(set(c) <= set('-: ') for c in r)]
+        if len(body) >= 2: res.append((body[0], body[1:]))
+    return res
+
+_DB = [('uuid[]','jsonb'), ('string[]','jsonb'), ('json[]','jsonb'), ('uuid','uuid'), ('int','bigint'), ('long','bigint'), ('datetime','timestamptz'), ('timestamp','timestamptz'), ('bool','text'), ('string','text'), ('text','text'), ('json','jsonb')]
+def _dbtype(typ):
+    t = typ.lower().replace(' pk','').replace(' (key)','').replace('?','').replace('|null','').strip()
+    for k, v in _DB:
+        if t.startswith(k): return v
+    return 'text'
+
+def parse_mv_doc(text):
+    """05-канвас: §1 stores (Store|Тип|Обслуживает); '## Store: X'/'## MV: X' — таблицы «Поле|Тип|Источник»;
+    '## Проекционные правила' — матрица событие×store→действие. Без таблицы полей view не создаётся."""
+    stores = []
+    for header, rows in _tables(text):
+        h = ' '.join(header).lower()
+        if 'store' in h or 'проекция' in h:
+            for r in rows:
+                nm = re.sub(r"[*`]", "", r[0]).strip()
+                if re.match(r"^[a-z][a-z0-9_]*$", nm) and nm not in [s for s, _ in stores]:
+                    stores.append((nm, r[1] if len(r) > 1 else ''))
+            break
+    cols_by_store = {}
+    for sct in re.split(r'^## ', text, flags=re.M):
+        m = re.match(r'(?:Store|MV):\s*`?([a-z][a-z0-9_]*)`?', sct)
+        if not m: continue
+        nm = m.group(1)
+        for header, rows in _tables(sct):
+            h = ' '.join(header).lower()
+            if 'поле' in h or 'атрибут' in h:
+                cols = []
+                for r in rows:
+                    if len(r) < 2: continue
+                    col = re.sub(r"[*`]", "", r[0]).strip()
+                    if not re.match(r"^[a-zA-Z][\w]*$", col): continue
+                    typ = re.sub(r"[*`]", "", r[1]).strip()
+                    srct = re.sub(r"[*`]", "", r[2]).strip() if len(r) > 2 else ''
+                    cols.append((col, typ, srct))
+                if cols: cols_by_store[nm] = cols
+    proj = {}
+    pm = re.search(r'Проекционные правила[^\n]*\n(.*?)(?=^## |\Z)', text, re.S | re.M)
+    if pm:
+        for header, rows in _tables(pm.group(1)):
+            scols = [re.sub(r"[*`]", "", c).strip() for c in header[1:]]
+            for r in rows:
+                ev = re.sub(r"[*`]", "", r[0]).strip()
+                if not re.match(r"^[A-Z][A-Za-z0-9]*$", ev): continue
+                for j, cell in enumerate(r[1:]):
+                    if j < len(scols) and cell.strip() and cell.strip() not in ('—', '-'):
+                        low = cell.lower()
+                        act = 'DELETE' if 'delete' in low else ('UPSERT' if 'upsert' in low or 'пересчёт' in low or 'очистка' in low else 'INSERT')
+                        proj.setdefault(scols[j], []).append({'event': ev, 'action': act})
     views = []
-    for m in re.finditer(r'^\|\s*`?([a-z_][a-z0-9_]*)`?\s*\|([^|]*)\|([^|]*)\|?', text, re.M):
-        name, rest1, rest2 = [g.strip() for g in m.groups()]
-        if name in ('представление', 'view', 'mv', 'имя'): continue
-        if any(v['viewKey'] == name for v in views): continue
-        colnames = sorted({c.strip() for c in re.findall(r'[a-z_][a-z0-9_]*', rest1 + ' ' + rest2)})[:8] or ['id']
-        cols = [{'column': c, 'dbType': 'text', 'source': name.title() + 'Changed.' + c, 'queryDto': c} for c in colnames]
-        views.append({'viewKey': name, 'tableName': name, 'type': 'Основная', 'columns': cols,
-                      'projections': [{'event': name.title() + 'Changed', 'action': 'INSERT', 'affected': colnames[:3]}],
-                      'queryApi': 'GET /api/v1/' + name, 'readModelClass': name.title() + 'Row', 'indexes': ['PK:id'], 'queryContract': {'filters': [], 'sort': [], 'pagination': {'defaultPageSize': 20, 'maxPageSize': 100}}})
+    for nm, _typ in stores:
+        cols = cols_by_store.get(nm)
+        if not cols: continue
+        evs = proj.get(nm) or []
+        first_ev = evs[0]['event'] if evs else None
+        columns = []
+        known_evs = {e['event'] for e in evs}
+        for col, typ, srct in cols:
+            evm = re.search(r'`?([A-Z][A-Za-z0-9]{3,})`?', srct)
+            if evm and evm.group(1) in known_evs:
+                source = f"{evm.group(1)}.{col}"
+            elif first_ev:
+                source = f"{first_ev}.{col}"
+            else:
+                source = 'Formula: ' + (srct or 'из 03-ddd')
+            columns.append({'column': col, 'dbType': _dbtype(typ), 'source': source, 'queryDto': col})
+        projections = [{'event': e['event'], 'action': e['action'], 'affected': [c['column'] for c in columns[:5]]} for e in evs]
+        if not projections:
+            projections = [{'event': nm.title().replace('_', '') + 'Changed', 'action': 'INSERT', 'affected': [c['column'] for c in columns[:5]]}]
+        pk = 'id' if any(c['column'] == 'id' for c in columns) else columns[0]['column']
+        views.append({'viewKey': nm, 'tableName': nm, 'type': 'Основная', 'queryApi': f'GET /api/v1/{nm}',
+                      'readModelClass': ''.join(w.title() for w in nm.split('_')) + 'Row',
+                      'columns': columns, 'projections': projections,
+                      'indexes': ['PK:' + pk],
+                      'queryContract': {'filters': [], 'sort': [], 'pagination': {'defaultPageSize': 20, 'maxPageSize': 100}}})
     return views
 
 def migrate():
@@ -51,11 +128,8 @@ def migrate():
         ctx_name = re.search(r'^#\s*Materialized Views:\s*(.+?)\s*$', text, re.M)
         ctx_name = ctx_name.group(1).strip() if ctx_name else rest.split('/')[-1]
         mvid = ident.get('materializedViewId')
-        views = parse_views(text, mvid)
-        if not views:
-            views = [{'viewKey': 'main_view', 'tableName': 'main_view', 'type': 'Основная', 'columns': [{'column': 'id', 'dbType': 'uuid', 'source': 'MainChanged.AggregateId', 'queryDto': 'id'}],
-                      'projections': [{'event': 'MainChanged', 'action': 'INSERT', 'affected': ['id']}],
-                      'queryApi': 'GET /api/v1/main', 'readModelClass': 'MainRow', 'indexes': ['id']}]
+        views = parse_mv_doc(text)
+        no_views_in_source = not views
         sf_note = f"Миграция из 03-ddd ({repo}/{rest}); project={repo}; исходный markdown секций — в снимке Loop (legacy-parse-rules)"
         for v in views:
             v['sourceFields'] = sf_note
@@ -64,12 +138,29 @@ def migrate():
         s0, lst0 = call('GET', f'/materialized-views/by-design/{ident["designId"]}')
         docs0 = lst0 if isinstance(lst0, list) else ([lst0] if lst0 else [])
         existing = docs0[0] if docs0 else None
+        if no_views_in_source:
+            # в источнике вьюсов нет: фабричный контент — деприкейт, свежий пустой Draft
+            if existing and existing.get('status') != 'Deprecated':
+                aid0 = existing.get('materializedViewId') or existing.get('id')
+                sd0, rd0 = call('POST', f'/materialized-views/{aid0}/deprecate', {'expectedVersion': existing['version'], 'reason': 'Миграция: фабричный контент первого прогона (нет вьюсов в 03-ddd) — заменён честным пустым'})
+                line = f'{ctx_name[:34]:34} фабрика Deprecated {sd0}'
+            else:
+                line = f'{ctx_name[:34]:34}'
+            s1, r1 = call('POST', '/materialized-views', {'designId': ident['designId'], 'contextName': ctx_name, 'views': []})
+            line += f' | пустой Draft Start {s1} → {(r1 or {}).get("status")} v{(r1 or {}).get("version")}'
+            if s1 != 200: line += f' | {str((r1 or {}).get("reasons"))[:120]}'
+            print(line, flush=True); results.append((ctx_name, 200)); continue
         if existing:
             line = f'{ctx_name[:34]:34} EXISTS {existing.get("status")} v{existing.get("version")}'
             aid = existing.get('materializedViewId') or existing.get('id')
+            old_views = list(existing.get('views') or [])
+            if existing.get('status') == 'Published' and aid:
+                s0, r0 = call('POST', f'/materialized-views/{aid}/revise', {'expectedVersion': existing['version']})
+                line += f' | Revise {s0}'
+                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing['version'])}
             if existing.get('status') == 'Draft' and aid:
                 # существующие views сохраняем (viewKey нельзя переименовать/удалить), новые добавляем уникальные
-                merged = list(existing.get('views') or [])
+                merged = list(old_views)
                 # нормализация существующих (пробных) views под валидацию Publish:
                 # колонки dbType/source/queryDto, PK-индекс, affected в projections
                 for v in merged:
@@ -106,10 +197,8 @@ def migrate():
                     v['projections'] = projs
                     if not v.get('queryContract'):
                         v['queryContract'] = {'filters': [], 'sort': [], 'pagination': {'defaultPageSize': 20, 'maxPageSize': 100}}
-                have = {v.get('viewKey') for v in merged}
-                for v in views:
-                    if v.get('viewKey') not in have:
-                        merged.append(v); have.add(v.get('viewKey'))
+                new_keys = {v.get('viewKey') for v in views}
+                merged = [v for v in old_views if v.get('viewKey') not in new_keys] + views
                 body['views'] = merged
                 save = {k: v for k, v in body.items() if k != 'designId'}
                 save['expectedVersion'] = existing['version']
