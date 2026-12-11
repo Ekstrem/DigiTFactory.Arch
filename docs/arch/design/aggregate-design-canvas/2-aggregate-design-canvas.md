@@ -96,7 +96,9 @@ Deprecated терминален. Для новой модели создаётс
 2. `events`: хотя бы одно Created Event **или** явный `noEventsReason`;
 3. `commands[X].initialState` обязателен при Publish;
 4. `events[Y].when` называет Handled Command;
-5. `stateMachine`: ровно одно terminal state;
+5. `stateMachine`: ровно одно terminal state, **если** объявлен конец жизненного цикла (`endsWhen` непусто);
+   **ноль** — если агрегат вечный (`endsWhen` пусто / «—» / «не удаляется»; решение @AR 2026-12-11: AppleImport,
+   Client — «удаления в контракте нет», Message — «не удаляется»; PinCredential — «удаление PIN» → terminal обязателен);
 6. `valueObjects`: ровно один VO с `IsRoot=true`.
 
 ## 5. Corrective Policies
