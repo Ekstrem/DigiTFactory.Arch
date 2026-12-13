@@ -86,9 +86,9 @@ DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service
   2026-12-11): `SaveDraft` с diff `sourceFields` **применяет и сохраняет** изменения; request fingerprint
   учитывает `sourceFields`. До ee13e55 такой save был молчаливым no-op — правки аннотаций терялись
   (инцидент 2026-12-11);
-- **версию не поднимает** (ADR-004, решение владельца 2026-12-13: «Version — инвариант»): `version`
-  и `contentHash` остаются прежними, меняется только `sourceFieldsVersion` (+1). Критерий применения
-  аннотаций — readback значения, не `version+1`;
+- **не поднимает `modelEdition` и `revision`** (ADR-005, решение владельца 2026-12-13): `modelEdition`,
+  `revision` и `contentHash` остаются прежними, меняется только `sourceFieldsHash` (хеш аннотаций,
+  не счётчик). Критерий применения аннотаций — readback значения, а не приращение номера;
 - не влияет на канонические поля и инварианты, ничего не подразумевается и не типизируется;
 - пустой или отсутствующий объект допустим; `null` — нет.
 
