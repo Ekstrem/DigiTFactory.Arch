@@ -112,7 +112,12 @@
       "description": "Исходное текстовое описание Operation Response из формы; допустимо в Draft вместо responseDto. Publish требует разрешённый responseDto"
     },
     "contentHash": {
-      "$ref": "#/$defs/contentHash"
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 канонизированного документа; в detail отдаётся всегда, у Draft может быть null/пусто (опубликованного канона ещё нет)"
     },
     "updatedAt": {
       "type": "string",
@@ -145,6 +150,28 @@
       "type": "integer",
       "minimum": 1,
       "description": "Технический монотонный счётчик записей для optimistic concurrency (ADR-005): +1 на каждое сохранение канонического содержания, аннотации не меняют"
+    },
+    "publication": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Read-side снимок последней публикации; в write-DTO не принимается (при попытке вернуть его в SaveDraft — 400 unknown field)",
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "$defs": {
