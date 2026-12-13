@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:22:52+00:00",
+  "generatedAt": "2026-12-13T01:42:49+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -26,39 +26,49 @@
   },
   "registryTotals": {
     "bcc": {
-      "total": 89,
-      "active": 52
+      "total": 104,
+      "active": 53,
+      "activeProducts": 52,
+      "activeFixtures": 1
     },
     "adc": {
       "total": 63,
-      "active": 45
+      "active": 45,
+      "activeProducts": 45,
+      "activeFixtures": 0
     },
     "cmd": {
-      "total": 113,
-      "active": 14
+      "total": 162,
+      "active": 18,
+      "activeProducts": 14,
+      "activeFixtures": 4
     },
     "qry": {
       "total": 29,
-      "active": 14
+      "active": 14,
+      "activeProducts": 14,
+      "activeFixtures": 0
     },
     "mv": {
       "total": 17,
-      "active": 10
+      "active": 10,
+      "activeProducts": 10,
+      "activeFixtures": 0
     }
   },
   "showcase": {
     "groups": {
       "DTF": {
-        "total": 21,
+        "total": 33,
+        "active": 6
+      },
+      "Chat": {
+        "total": 24,
         "active": 5
       },
       "XDiary": {
         "total": 11,
         "active": 11
-      },
-      "Chat": {
-        "total": 21,
-        "active": 5
       },
       "CreditBank": {
         "total": 14,
@@ -74,8 +84,8 @@
       }
     },
     "totals": {
-      "total": 89,
-      "active": 52
+      "total": 104,
+      "active": 53
     },
     "note": "подпись витрины = «N (активных M)»; группы считают ВСЕ документы, active — не-Deprecated"
   },

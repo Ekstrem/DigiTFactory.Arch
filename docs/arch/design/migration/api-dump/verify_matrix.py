@@ -54,8 +54,18 @@ def registry_totals():
     for artifact, _k, short in ARTIFACTS:
         try:
             items, total = list_all(artifact)
-            active = sum(1 for i in items if i.get('status') != 'Deprecated')
-            out[short] = {'total': total, 'active': active}
+            live = [i for i in items if i.get('status') != 'Deprecated']
+            fixtures = 0
+            for i in live:
+                try:
+                    doc = get(f'/{artifact}/by-design/{i.get("designId")}')
+                    doc = (doc if isinstance(doc, list) else [doc])[0]
+                    sf = doc.get('sourceFields') or {}
+                    if any(str(k).startswith('probe.') for k in sf): fixtures += 1
+                except Exception:
+                    pass
+            out[short] = {'total': total, 'active': len(live),
+                          'activeProducts': len(live) - fixtures, 'activeFixtures': fixtures}
         except Exception as e:
             out[short] = {'total': None, 'active': None, 'error': type(e).__name__}
     return out
