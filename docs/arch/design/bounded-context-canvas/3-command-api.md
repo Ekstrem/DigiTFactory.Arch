@@ -78,7 +78,7 @@ DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service
 но `null`/отсутствие не превращается в default enum. Публикация проверяет полноту отдельно.
 
 **`sourceFields`** (ревизия 0.5) — необязательный объект с произвольными ключами
-(`additionalProperties: true`, как в [документы дизайнаической схеме](../../schemas/bounded-context-canvas.schema.json)).
+(`additionalProperties: true`, как в [документы канонической схеме](../../schemas/bounded-context-canvas.schema.json)).
 Правила одни для всех пяти сервисов:
 
 - принимается `Start` и `SaveDraft`, сохраняется в документе, возвращается в `CanvasDetailResponse`;
@@ -89,7 +89,7 @@ DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service
 - **не поднимает `modelEdition` и `revision`** (ADR-005, решение владельца 2026-12-13): `modelEdition`,
   `revision` и `contentHash` остаются прежними, меняется только `sourceFieldsHash` (хеш аннотаций,
   не счётчик). Критерий применения аннотаций — readback значения, а не приращение номера;
-- не влияет на документы дизайнаические поля и инварианты, ничего не подразумевается и не типизируется;
+- не влияет на документы канонические поля и инварианты, ничего не подразумевается и не типизируется;
 - пустой или отсутствующий объект допустим; `null` — нет.
 
 Кто его заполняет: миграция (provenance `sourceRef/sourceSha/sourceFormat/sourceKind/originalHash/
@@ -128,7 +128,7 @@ migrationRunId` и неразобранные legacy-поля) и клиент D
 | `inbound[].who` | `inbound[].who` | Сохраняется при roundtrip |
 | `inbound[].what` | `inbound[].what` | Сохраняется при roundtrip |
 | `inbound[].format` | `inbound[].format` | Не заменяется `""` |
-| `outbound[].whom` | `outbound[].whom` | Документы дизайнаическое имя для получателя; не `technicalName` |
+| `outbound[].whom` | `outbound[].whom` | Документы каноническое имя для получателя; не `technicalName` |
 | `outbound[].what` | `outbound[].what` | Сохраняется при roundtrip |
 | `outbound[].format` | `outbound[].format` | Не заменяется `""` |
 | `language[].term` | `language[].term` | Непустой у непустой строки |
@@ -200,7 +200,7 @@ migrationRunId` и неразобранные legacy-поля) и клиент D
    загрузка идёт через `/by-design/{designId}` или `/{id}`.
 3. **`BoundedContextCanvas.jsx`:** сохранять все `who/whom/format`; не вводить defaults;
    enum mapping только по таблице; пустые строки не отправлять как фактические значения.
-4. **`App.jsx`:** хранить общий `designId` пяти артефактов; документы дизайнаический порядок вкладок —
+4. **`App.jsx`:** хранить общий `designId` пяти артефактов; документы канонический порядок вкладок —
    Query API №4, MV №5; экспорт и серверный Markdown не создают второй источник правды.
 5. Не редактировать независимую схему frontend: типы генерируются/сверяются с OpenAPI backend.
 6. `bc-api.js` обращается только к публичному Base URL Gravitee, назначенному @DO;

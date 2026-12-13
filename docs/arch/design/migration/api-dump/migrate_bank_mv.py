@@ -2,7 +2,7 @@
 
 Источник: «## Обзор проекций» (таблица) + секции «## N. <table>» с блоками
 «### Колонки», «### Проекционные правила», «### Индексы».
-Канон: viewDefinition требует viewKey/tableName/type/queryApi/readModelClass/columns/projections/indexes;
+Правила: viewDefinition требует viewKey/tableName/type/queryApi/readModelClass/columns/projections/indexes;
 индекс PK обязателен для Publish; queryContract.pagination 1..100; source = `Event.field` или `Formula: …`.
 """
 import json, re, sys, urllib.request, urllib.error, uuid
@@ -55,7 +55,7 @@ DBTYPES = {'uuid': 'uuid', 'bigint': 'bigint', 'bigserial': 'bigserial', 'jsonb'
            'date': 'timestamptz', 'json': 'jsonb', 'decimal': 'text', 'numeric': 'text', 'money': 'text',
            'serial': 'bigserial', 'real': 'text', 'double': 'text', 'bytea': 'jsonb'}
 def dbtype(value):
-    """Канон MV допускает: uuid, bigint, bigserial, jsonb, text, timestamptz, varchar(N), char(N).
+    """Правила MV допускает: uuid, bigint, bigserial, jsonb, text, timestamptz, varchar(N), char(N).
     Остальные типы источника отображаются в ближайший допустимый (decimal/date/bool → text/timestamptz);
     исходный тип остаётся в sourceText."""
     v = (value or '').strip().lower().split()[0]
@@ -129,7 +129,7 @@ def parse_mv(text):
                 if m_ev:
                     source = f"{m_ev.group(1)}.{m_ev.group(2).split('.')[-1]}"
                 elif src and re.match(r'^[\w.]+$', src):
-                    # источник вида Root.Field без события — канон освобождает префикс Event
+                    # источник вида Root.Field без события — правила освобождает префикс Event
                     source = f"Event.{src.split('.')[-1]}"
                 else:
                     source = f'Formula: {src[:60] or "из Артефакта 5"}'
@@ -154,7 +154,7 @@ def parse_mv(text):
                 aff = [t for t in re.findall(r'[a-z][a-z0-9_]*', (r[fi] if len(r) > fi else '')) if t in colnames]
                 projections.append({'event': ev, 'action': act, 'affected': (aff or [c['column'] for c in columns[:3]])[:8]})
         # события, на которые ссылаются колонки, но для которых в источнике нет проекционной строки:
-        # канон требует явную причину отсутствия — объявляем её, а не придумываем правило
+        # правила требует явную причину отсутствия — объявляем её, а не придумываем правило
         covered = {x['event'] for x in projections}
         exceptions = []
         for c in columns:

@@ -103,7 +103,7 @@
 | `views[].projections[].affected` | `views[].projections[].affected[]`, исходный текст — в `views[].sourceFields` | Форма даёт свободный текст (`id, user_id`); клиент не разбивает его по запятой. В Draft правило уходит с `affected: []`, текст — в `views[].sourceFields`; **Publish требует хотя бы одну affected-колонку** в каждом правиле (вердикт @AR 2026-12-09, 3e62f1f0) |
 | `views[].indexes[]` | `views[].indexes[]` + `views[].indexDefinitions[]` | Исходные строки индексов сохраняются как есть. Структурированное `indexDefinitions` заполняется только для записей с явным префиксом: `PK:` → `PrimaryKey`, `UNIQUE:` → `Unique`; записи вида `IX_…` и без префикса не преобразуются — вид индекса не выдумывается, текст остаётся в `indexes[]` и `views[].sourceFields`. Имя индекса: явное `<name>:` в исходной строке, иначе детерминированно `PK_<tableName>` / `UNIQUE_<tableName>` — одно правило для миграции и клиента (вердикт @AR 2026-12-09, e548ff35). **Draft может не иметь PK/UNIQUE; Publish требует хотя бы один `PrimaryKey`/`Unique`** (вердикт @AR 2026-12-09, bd172330) |
 | `viewKey` (новое служебное) | `views[].viewKey` | Устойчивый ключ View внутри `designId`. Клиент его **не генерирует**: если `viewKey` не передан или пуст, сервис выводит его из `tableName` как slug (строчные латиница, цифры, дефис) и возвращает в ответе; клиент показывает как read-only. После Start не меняется (уже есть инвариант). Если из `tableName` ключ не выводится — 400 (вердикт @AR 2026-12-09, 3e62f1f0) |
-| частично заполненная строка колонки | `views[].sourceFields` | В документы дизайнаические `columns[]` попадают только строки со всеми четырьмя полями (`column`, `dbType`, `source`, `queryDto`); неполная строка сохраняется как текст в `views[].sourceFields`, пустая — отбрасывается (вердикт @AR 2026-12-09, 3e62f1f0) |
+| частично заполненная строка колонки | `views[].sourceFields` | В документы канонические `columns[]` попадают только строки со всеми четырьмя полями (`column`, `dbType`, `source`, `queryDto`); неполная строка сохраняется как текст в `views[].sourceFields`, пустая — отбрасывается (вердикт @AR 2026-12-09, 3e62f1f0) |
 
 Пустые строки игнорируются. Неизвестные ViewType, ProjectionAction, DbType и Source
 отклоняются, а не заменяются defaults.
@@ -131,8 +131,8 @@
 
 | Операция | Authoring event | Payload |
 |---|---|---|
-| Start | `MaterializedViewStarted` | Полный документы дизайнаический документ |
-| Save changed | `MaterializedViewDraftSaved` | Полный документы дизайнаический документ |
+| Start | `MaterializedViewStarted` | Полный документы канонический документ |
+| Save changed | `MaterializedViewDraftSaved` | Полный документы канонический документ |
 | Publish | `MaterializedViewPublished` | Полный документ + Publication |
 | Revise | `MaterializedViewRevised` | Полный документ |
 | Deprecate | `MaterializedViewDeprecated` | Полный документ + Reason |

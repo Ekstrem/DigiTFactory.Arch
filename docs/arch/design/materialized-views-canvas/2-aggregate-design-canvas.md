@@ -90,7 +90,7 @@ Deprecated терминален; новая версия спецификаци�
 | Timestamps | `updated_at/changed_at` происходят только из event/persisted timestamp | `HasDeterministicTimestamps` |
 | Rebuild | Одни mapping functions поддерживают incremental и reset+replay обеих форм | `IsRebuildEquivalent` |
 | Публикация | Таблицы, колонки, события, правила, индексы и DTO correlations полны | `IsPublishable` |
-| No-op | Документы дизайнаизированный документ не изменился → нет события/history | `HasContentChanged` |
+| No-op | Документы канонизированный документ не изменился → нет события/history | `HasContentChanged` |
 
 ## 5. Corrective Policies
 
@@ -116,8 +116,8 @@ Projection failure после durable success не скрывается: тре�
 
 | Authoring-событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `MaterializedViewStarted` | После StartMaterializedView | Полный документы дизайнаический документ |
-| `MaterializedViewDraftSaved` | После SaveMaterializedViewDraft при изменённом ContentHash | Полный документы дизайнаический документ |
+| `MaterializedViewStarted` | После StartMaterializedView | Полный документы канонический документ |
+| `MaterializedViewDraftSaved` | После SaveMaterializedViewDraft при изменённом ContentHash | Полный документы канонический документ |
 | `MaterializedViewPublished` | После PublishMaterializedView | Полный документ + Publication |
 | `MaterializedViewRevised` | После ReviseMaterializedView | Полный документ |
 | `MaterializedViewDeprecated` | После DeprecateMaterializedView | Полный документ + Reason |

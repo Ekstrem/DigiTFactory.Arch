@@ -3,7 +3,7 @@
 > **Ревизия:** 0.1, в проектировании  
 > **Вкладка DMA:** 3. Command API  
 > **Источники:** [DMA Command API](../../../../../DMA/src/canvases/CommandApiCanvas.jsx), [EDM template](../../../../../edm-skills/common/command-api.md), [AggregateDesign 0.1](../aggregate-design-canvas/2-aggregate-design-canvas.md)  
-> **Документы дизайнаическая JSON Schema:** [command-api.schema.json](../../schemas/command-api.schema.json)
+> **Документы каноническая JSON Schema:** [command-api.schema.json](../../schemas/command-api.schema.json)
 
 ## 1. Имя
 
@@ -50,7 +50,7 @@
 | Реализация производимого сервиса | Маршруты, Request/Response DTO, коды и связь команда → событие | Опубликованный Command API + OpenAPI |
 | MaterializedViews | Created Events и изменённые VO | Опубликованный каталог событий |
 | QueryApiCanvas | Общие правила Operation Response и идентичность aggregate/version | Published Language |
-| DMA / MCP-клиент | Документы дизайнаический документ, статус, версия и ошибки согласованности | JSON / Markdown |
+| DMA / MCP-клиент | Документы канонический документ, статус, версия и ошибки согласованности | JSON / Markdown |
 | Анализ дизайна | Опубликованные контракты для проверки межконтекстных связей | События публикации; wire-format проектируется |
 
 ## 7. Ubiquitous Language
@@ -102,7 +102,7 @@
 ### Открытые вопросы следующих канвасов
 
 - Идентичность `commandApiId`, `designId + apiVersion` и правила смены major/minor/patch.
-- Документы дизайнаическая схема Operation Response, `correlationToken`, `Idempotency-Key` и `X-Correlation-Id`.
+- Документы каноническая схема Operation Response, `correlationToken`, `Idempotency-Key` и `X-Correlation-Id`.
 - Правила выбора URI/action из Handled Command без механической транслитерации с ошибками.
 - Как представлять несколько агрегатов и одинаковые имена команд из разных контекстов.
 - Полный документ или diff в authoring-событиях, ContentHash и детерминированные timestamps.

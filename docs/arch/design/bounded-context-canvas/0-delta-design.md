@@ -25,11 +25,11 @@
    восстановить `Publication`, `Deprecate.Reason` и полноту Term/Responsibility.
 3. **API:** сохранить plural `/api/v1/bounded-contexts`, full-draft и 200/400/409;
    старый sectional клиент DMA заменяется, а не поддерживается как второй источник правды.
-4. **MCP:** добавить агентный вход на те же прикладные операции и документы дизайнаический документ;
+4. **MCP:** добавить агентный вход на те же прикладные операции и документы канонический документ;
    tools/resources/auth выносятся в отдельный контракт.
 5. **События:** разрешить противоречие full-document/diff явно; важен не выбранный заранее
    формат, а гарантия одинакового replay, incremental projection и clean Rebuild.
-6. **No-op:** документы дизайнаизированный документ сравнивается по ContentHash; transport formatting
+6. **No-op:** документы канонизированный документ сравнивается по ContentHash; transport formatting
    не должен создавать ложные изменения.
 7. **Read side:** реализовать и основную MV, и append-only history; timestamps детерминированы
    для incremental и Rebuild.

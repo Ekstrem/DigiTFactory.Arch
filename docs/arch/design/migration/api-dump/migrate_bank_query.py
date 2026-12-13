@@ -1,7 +1,7 @@
 """Миграция Query API домена CreditBank из Examples/CreditBank/ContextMap (Артефакт 4).
 
 Формат источника: таблица `| # | Метод | URI | Описание | Response DTO | MV-источник |`,
-блоки Response DTO в json, раздел «Потребители». Канон: queryEndpointDefinition требует
+блоки Response DTO в json, раздел «Потребители». Правила: queryEndpointDefinition требует
 method/uri/description/responseDto/mvSource; responseFieldDefinition — name/type (+ sourceColumn).
 """
 import json, re, sys, urllib.request, urllib.error, uuid
@@ -55,7 +55,7 @@ def parse_query(text):
         if len(r) < 5: continue
         method, uri = r[1].upper(), ticks(r[2])
         if method != 'GET' or not uri.startswith('/api/'): continue
-        uri = uri.split('?')[0]  # канон маршрута: путь без query-строки
+        uri = uri.split('?')[0]  # правила маршрута: путь без query-строки
         if any(e['uri'] == uri for e in endpoints): continue
         desc = r[3] if len(r) > 3 else ''
         dto = ticks(r[4]) if len(r) > 4 else ''
@@ -97,7 +97,7 @@ def list_dto(name, block, mvsrc):
         if f['name'] in seen_names: continue
         seen_names.add(f['name'])
         sc = f.get('sourceColumn')
-        # канон: sourceColumn обязателен у каждого поля и обязан относиться к view этого эндпоинта (mvSource).
+        # правила: sourceColumn обязателен у каждого поля и обязан относиться к view этого эндпоинта (mvSource).
         # Источник может ссылаться на другую view (например, *_bureaus) — берём колонку и привязываем к mvSource;
         # «вычисляемое»/отсутствие источника — колонка `<mv>.<snake(name)>`; исходный текст — в sourceText.
         if sc and re.match(r'^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$', sc):
@@ -121,7 +121,7 @@ def dto_fields(block, name):
         mm = re.match(r'\s*"([A-Za-z_][\w]*)":\s*(.+?),?\s*(?://\s*←\s*([\w.]+))?\s*$', line)
         if not mm: continue
         fname, val, src = mm.group(1), mm.group(2).strip(), mm.group(3)
-        # канон response field type: string, int, long, number/decimal, bool, Guid, DateTimeOffset, array, object
+        # правила response field type: string, int, long, number/decimal, bool, Guid, DateTimeOffset, array, object
         vt = 'string'
         if val.startswith('['): vt = 'array'
         elif val.startswith('{'): vt = 'object'
