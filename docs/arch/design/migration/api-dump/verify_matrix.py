@@ -44,6 +44,8 @@ def list_all(artifact):
         items.extend(chunk)
         if not chunk or (total is not None and len(items) >= total): break
         page += 1
+    if total is not None and len(items) < total:
+        raise RuntimeError(f'неполный список: получено {len(items)} из total={total} (пагинация не доехала)')
     return items, total
 
 def registry_totals():
@@ -103,7 +105,11 @@ def main():
     def count(short, status):
         return sum(1 for r in rows if r[short]['status'] == status)
     summary = {s: {'Published': count(s, 'Published'), 'Draft': count(s, 'Draft')} for _a, _k, s in ARTIFACTS}
-    totals = registry_totals()
+    try:
+        totals = registry_totals()
+    except RuntimeError as e:
+        print('НЕ МОГУ ПОСМОТРЕТЬ (exit 2):', e)
+        return 2
     showcase = showcase_groups()
     print('\nИТОГ по 14 контекстам:', json.dumps(summary, ensure_ascii=False))
     print('РЕЕСТРЫ (total=все версии включая Deprecated; active=не-Deprecated):', json.dumps(totals, ensure_ascii=False))

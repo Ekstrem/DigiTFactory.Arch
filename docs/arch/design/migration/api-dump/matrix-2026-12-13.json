@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:21:16+00:00",
+  "generatedAt": "2026-12-13T01:22:52+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
