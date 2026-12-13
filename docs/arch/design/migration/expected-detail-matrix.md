@@ -73,6 +73,10 @@ Query — `uriName` есть у 25/25, `noEndpointsReason` отсутствуе�
    признак «write доступен», а не отказ пользователя. Подпись видна в журнале тел.
 2. **Заголовок:** `X-DTF-Probe: write-support` — машинный фильтр для приборов и сводок.
 
+**Обе подписи обязательны одновременно** — это норма, а не «достаточно одной»:
+заголовок невидим в журналах без заголовков (перехватчик пишет только тело), тело невидимо
+в журналах без тел. Фильтрация в приборах — по ЛЮБОЙ из двух, но клиент обязан слать обе.
+
 Правила: запросы с любой из двух подписей относятся к категории «проба клиента» и НЕ смешиваются
 с 4xx пользователя; ожидаемый код — 400 (любой: `missing field designId` для пустого тела или
 `unknown field probe` для подписанного). Без подписи такая проба неотличима от массового дефекта —
@@ -87,3 +91,70 @@ Query — `uriName` есть у 25/25, `noEndpointsReason` отсутствуе�
 | Start-DTO | `designId, name, purpose, classification, subdomain, role, inbound, outbound, language, decisions, assumptions, relationships, sourceFields` | `apiVersion` → 400 unknown field |
 
 `classification: "Supporting"` — валидно (создаёт Draft); ограничение не в значении, а в регистре и в выборе поля.
+
+### 7.1 Живая матрица перечислений (2026-12-13, каждый документ убран в Deprecated)
+
+| classification × role | Ответ |
+|---|---|
+| Core × Execution | 200 Draft |
+| Supporting × Execution | 200 Draft |
+| Generic × Execution | 200 Draft |
+| Core × Gateway | 200 Draft |
+| Core × Analysis | 200 Draft |
+| Supporting × Gateway | 200 Draft |
+
+Вывод: допустимы ВСЕ значения из схемы (`Core|Supporting|Generic` × `Execution|Gateway|Analysis`);
+регистр строгий. Наблюдение «валидно только Core/Execution» — неверно: те 400 объясняются другими
+дефектами тела (пустое `{}`, `language` строкой, отсутствие `name`), а не значением перечисления.
+
+## 8. Коды отказа записи (проверено живьём 2026-12-13)
+
+| Условие | Код | Сообщение |
+|---|---|---|
+| устаревший `expectedRevision` | **409** | `expectedRevision: expected 163, actual 64` |
+| устаревший `expectedSourceFieldsHash` (при верном `expectedRevision`) | **409** | `expectedSourceFieldsHash: expected 0…0, actual d9efd8b6…` |
+| нет `expectedRevision` в теле SaveDraft | 400 | `missing field expectedRevision` |
+| нет `name` в теле SaveDraft | 400 | `missing field name` |
+| пустое тело `{}` (проба) | 400 | `missing field designId` |
+
+После 409 документ НЕ меняется: `revision` и `modelEdition` те же, `sourceFieldsHash` тот же —
+это и есть проверяемый признак «конфликт без побочных эффектов».
+
+### 7.2 Воспроизводимый кейс «два различия в теле» (пара тел, отличающаяся ОДНИМ полем)
+
+```
+POST /api/v1/bounded-contexts
+{"designId":"<uuid>","name":"Probe","apiVersion":"1.0.0","language":[],"classification":"Supporting","role":"Execution"}
+-> 400  (причина: лишнее поле apiVersion; Start-DTO BCC его не допускает)
+
+POST /api/v1/bounded-contexts
+{"designId":"<uuid>","name":"Probe","language":[],"classification":"Supporting","role":"Execution"}
+-> 200 Draft  (classification Supporting валиден)
+```
+
+Правило разбора: если в теле два различия, код ответа называет ПЕРВУЮ ошибку и не доказывает причину.
+Причина доказывается парой тел, отличающихся ровно одним полем — эта пара переиспользуется.
+
+### 7.3 Итоговая формулировка нормы
+
+`classification in {Core, Supporting, Generic}`, `role in {Execution, Gateway, Analysis}` — **регистр точный**;
+`language` — массив `TermDto {term, definition}`; `apiVersion` в Start-DTO BCC **отсутствует**;
+read-only поля (`status`, `revision`, `modelEdition`, `contentHash`, `sourceFieldsHash`, `publication`,
+`updatedAt`, `verification`) в теле записи недопустимы -> 400 unknown field.
+
+## 9. Правила проб (после инцидента «total вырос от наших же проб»)
+
+1. Контрактная проба **не создаёт новых строк**: фиксированный `designId` + фиксированный `apiVersion`,
+   документ остаётся активной объявленной фикстурой (`probe.tool`, `probe.reuse` в `sourceFields`),
+   а не уходит в Deprecated. Созданная и убранная проба оставляет строку в реестре навсегда.
+2. **`total` — не критерий приёмки.** Критерий: активных контекстов, hash бандла, время замера.
+3. Приборы печатают три числа: `активных / deprecated / из них проб` — тогда рост виден сразу.
+4. Уже созданные deprecated-строки проб не удаляются (удаления в контракте нет): они остаются историей,
+   а в UI главным числом печатается «Контекстов: <активных>», записи — вторичной строкой.
+
+## 10. 409: как проверять
+
+409 на устаревший `expectedRevision` / `expectedSourceFieldsHash` **воспроизводится отдельным кейсом**
+(проверено 2026-12-13: `expectedRevision: expected 163, actual 64`; `expectedSourceFieldsHash: expected 0...0, actual d9efd8b6...`),
+но **не воспроизводится в окне записи** — там нет конкурирующих запросов. Отсутствие 409 в журнале окна
+не означает, что контракт его не отдаёт.
