@@ -63,3 +63,27 @@ Query — `uriName` есть у 25/25, `noEndpointsReason` отсутствуе�
 - Соответствие README/канона и кода (parity) — зона @FE.
 - Write-сценарии (сохранение, 409, no-op) — уже покрыто `check:uri-name-diff`/`check-source-fields-diff` @FE
   и `annotation-single-change.py` @DO.
+
+## 6. Клиентская проба записи (объявленная, не дефект)
+
+Клиент вправе один раз на загрузку проверить доступность записи — проба обязана иметь ДВЕ подписи,
+потому что часть журналов не пишет заголовки:
+
+1. **Тело:** `{"probe":"write-support"}` — сервер ответит 400 `unknown field probe`; это ожидаемый
+   признак «write доступен», а не отказ пользователя. Подпись видна в журнале тел.
+2. **Заголовок:** `X-DTF-Probe: write-support` — машинный фильтр для приборов и сводок.
+
+Правила: запросы с любой из двух подписей относятся к категории «проба клиента» и НЕ смешиваются
+с 4xx пользователя; ожидаемый код — 400 (любой: `missing field designId` для пустого тела или
+`unknown field probe` для подписанного). Без подписи такая проба неотличима от массового дефекта —
+именно так возник ложный вывод «84 POST→400 = владелец жмёт сохранить».
+## 7. Словарь перечислений BCC: схема = сервер (проверено живой матрицей 2026-12-13)
+
+| Поле | Допустимые значения (регистр строгий) | Невалидное |
+|---|---|---|
+| `classification` | `Core`, `Supporting`, `Generic` | `supporting` → 400 `DomainType: unknown value` |
+| `role` | `Execution`, `Gateway`, `Analysis` | `Supporting` → 400 `DomainRole: unknown value` (это тип, не роль) |
+| `language` | массив `{term, definition}` | строка → 400 invalid type |
+| Start-DTO | `designId, name, purpose, classification, subdomain, role, inbound, outbound, language, decisions, assumptions, relationships, sourceFields` | `apiVersion` → 400 unknown field |
+
+`classification: "Supporting"` — валидно (создаёт Draft); ограничение не в значении, а в регистре и в выборе поля.
