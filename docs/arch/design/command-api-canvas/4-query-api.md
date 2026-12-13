@@ -13,7 +13,7 @@
 | 3 | GET | `/api/v1/command-apis/by-design/{designId}` | Все версии дизайна, 0..N | `CommandApiDetailResponse[]` |
 | 4 | GET | `/api/v1/command-apis/by-design/{designId}/{apiVersion}` | Одна версия дизайна, 0 или 1 | `CommandApiDetailResponse[]` |
 | 5 | GET | `/api/v1/command-apis/{id}/openapi` | OpenAPI, сгенерированный из документа | `application/json` / `application/yaml` |
-| 6 | GET | `/api/v1/command-apis/{id}/markdown` | Человекочитаемый канонический Markdown | `text/markdown` |
+| 6 | GET | `/api/v1/command-apis/{id}/markdown` | Человекочитаемый документы дизайнаический Markdown | `text/markdown` |
 | 7 | GET | `/api/v1/command-apis/{id}/versions` | История версий документа | `CommandApiVersionListResponse` |
 
 `{id} = commandApiId`. Статические маршруты `/by-design/...`, `/openapi`, `/markdown`,

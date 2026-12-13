@@ -56,7 +56,7 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 ## 4. Источники миграции канвасов
 
 Найдено **19 неисключённых наборов: 17 полных и 2 только с BCC**.
-`N01` означает имена `01-context`, `02-aggregate`, …; `N1` — канонические `1..5`.
+`N01` означает имена `01-context`, `02-aggregate`, …; `N1` — документы дизайнаические `1..5`.
 Наличие пяти файлов не означает завершённость или внутреннюю согласованность дизайна.
 
 ### 4.1 GitHub/Chat
@@ -93,7 +93,7 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 
 | Набор | Полнота | Миграционные замечания |
 |---|---:|---|
-| [Chat.Go/Docs/Discovery](../../../Chat.Go/Docs/Discovery/1-bounded-context-canvas.md) | 5/5, N1 | Канонические имена; enum-таблицы не имеют прямого поля в текущем DMA; `designId` отсутствует. |
+| [Chat.Go/Docs/Discovery](../../../Chat.Go/Docs/Discovery/1-bounded-context-canvas.md) | 5/5, N1 | Документы дизайнаические имена; enum-таблицы не имеют прямого поля в текущем DMA; `designId` отсутствует. |
 | [BoundedContextCanvas/Docs/Discovery](../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/1-bounded-context-canvas.md) | 5/5, N1 | Самоописание сервиса BCC; уже содержит `designId`, lifecycle/version/contentHash. |
 
 Для файловых наборов Chat/XDiary `designId`, `expectedVersion` и `contentHash` не найдены.
@@ -114,7 +114,7 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 1. **DMA ↔ BCC API:** singular/sectional клиент против plural/full-draft сервиса; маршруты, DTO,
    `expectedVersion`, `designId` и загрузка несовместимы.
 2. **Нумерация DMA 4/5:** интерфейс/экспорт DMA меняет Query API и Materialized Views местами
-   относительно канона `1 BCC → 2 ADC → 3 Command → 4 Query → 5 MV`.
+   относительно документов дизайна `1 BCC → 2 ADC → 3 Command → 4 Query → 5 MV`.
 3. **BCC full-document против diff:** README требует полный документ в событии, ADC и библиотеки
    формируют diff; физические Event Store схемы .NET BCC и Rust различаются.
 4. **BCC канвасы против C#:** no-op/hash, HTTP 409, history/rebuild, blank rows, enum fallback,

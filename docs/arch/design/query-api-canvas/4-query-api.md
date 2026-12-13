@@ -13,7 +13,7 @@
 | 3 | GET | `/api/v1/query-apis/by-design/{designId}` | Все версии дизайна, 0..N | `QueryApiDetailResponse[]` |
 | 4 | GET | `/api/v1/query-apis/by-design/{designId}/{apiVersion}` | Одна версия дизайна, 0 или 1 | `QueryApiDetailResponse[]` |
 | 5 | GET | `/api/v1/query-apis/{id}/openapi` | OpenAPI, сгенерированный из документа | `application/json` / `application/yaml` |
-| 6 | GET | `/api/v1/query-apis/{id}/markdown` | Канонический Markdown | `text/markdown` |
+| 6 | GET | `/api/v1/query-apis/{id}/markdown` | Документы дизайнаический Markdown | `text/markdown` |
 | 7 | GET | `/api/v1/query-apis/{id}/versions` | История версий документа | `QueryApiVersionListResponse` |
 
 `{id} = queryApiId`. Статические маршруты регистрируются до динамического `/{id}`,

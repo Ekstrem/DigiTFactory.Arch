@@ -21,7 +21,7 @@
 | `targetStatus` из манифеста | `target_status: Option<CanvasStatus>` в model/discover/migration; логика: полный действующий источник → Published, неполный → Draft, совпадение содержимого и статуса → no-op, Draft→Published — переход (migration.rs L372, L385–393, L466, L486) |
 | Named tests HTTP integration | `bulk_import_publishes_complete_active_sources`, `bulk_import_keeps_incomplete_sources_draft`, `live_bcc_draft_import_noop_update_rollback_and_reimport` |
 | Манифест из файла | CLI читает `migration-contracts/source-manifest.json` (подтверждено @MRD 3c07c51a); embedded-копии нет |
-| Канонические схемы | не тронуты; `schemas/` и `migration-contracts/` в коммите отсутствуют |
+| Документы дизайнаические схемы | не тронуты; `schemas/` и `migration-contracts/` в коммите отсутствуют |
 
 Живой критерий (реестр через Gravitee) — по-прежнему за отчётом DO-007.
 
@@ -53,7 +53,7 @@ Runtime исправлен верно (проверено по исходник�
 требует — запрос без них по спецификации выглядит валидным, рантайм отвечает 400.
 
 **Решение @AR 2026-12-10: ослабить DTO** — `#[serde(default)]` на всех полях-коллекциях запросов во всех
-сервисах: отсутствие коллекции эквивалентно пустой, Draft допускает неполноту по канону. Схемы и примеры
+сервисах: отсутствие коллекции эквивалентно пустой, Draft допускает неполноту по документам дизайна. Схемы и примеры
 не меняются. Входит в четвёртый коммит; named test: Start без коллекций → 200 Draft, Publish требует
 полноты. Остальные три падения паритета — известные дефекты §2 (Command SaveDraft, Query Start/SaveDraft).
 
@@ -70,7 +70,7 @@ Query Start. Скоуп четвёртого коммита: пять пункт
 
 ### 2c. Находки живого прогона FE-005 (fdbc4068/ec7399bc) — решения @AR
 
-**Шестой пункт четвёртого SHA — `ViewDefinition.source_fields`.** Каноническая схема и OpenAPI MV
+**Шестой пункт четвёртого SHA — `ViewDefinition.source_fields`.** Документы дизайнаическая схема и OpenAPI MV
 описывают `sourceFields` у `viewDefinition` (вердикты ecebf749/d913238), а DTO
 `materialized-views-domain/src/model.rs::ViewDefinition` поля `source_fields` не имеет при
 `deny_unknown_fields` — клиент по контракту получает 400 (проверено @FE фактом: с полем 400, без 200).
@@ -78,11 +78,11 @@ Query Start. Скоуп четвёртого коммита: пять пункт
 
 **Седьмой пункт — MV требует полноту при Start.** `validation.rs`: `require_complete = mode != Draft`,
 а Start проходит с `DocumentValidationMode::Start` — значит полнота (включая `queryContract` для видов с
-filter/sort-индексами) требуется уже при создании документа. Это расходится с каноном всех пяти канвасов:
+filter/sort-индексами) требуется уже при создании документа. Это расходится с документами дизайна всех пяти канвасов:
 **Start и SaveDraft принимают неполный Draft, полнота — только при Publish**. Нужно: Start валидирует на
 уровне Draft (структура да, полнота нет); named test
 `start_accepts_incomplete_view_but_publish_requires_query_contract_for_indexed_views`.
-Запись «queryContract требуется при Start» в канон MV **не вносится** — это дефект гейтов, не норма.
+Запись «queryContract требуется при Start» в документы дизайна MV **не вносится** — это дефект гейтов, не норма.
 
 ### 2d. Финальная редакция пакета и формулировка приёмки (2026-12-10, 24c5060c / eb28645f)
 
@@ -107,16 +107,16 @@ filter/sort-индексами) требуется уже при создани�
 | Слой | Чем доказывается | Что означает |
 |---|---|---|
 | (А) спека = рантайм | `openapi-guard` + `openapi-dto-parity` | OpenAPI согласован с DTO; **canon не проверяется в принципе** — required выводится из DTO (`!hasDefault && !isOption`), поэтому DTO без `serde(default)` → required=true → стороны согласованы → зелёный |
-| (А′) DTO = канон | `canon-dto-optional-collections` (PR #26) | поля-коллекции Start/SaveDraft опциональны в DTO (`serde(default)`/`Option`) и не входят в OpenAPI required; сверка с каноном 5cb5a34, а не спека↔DTO |
-| (Б) рантайм = канон | named tests @MRD | соответствие правилам design-документов |
+| (А′) DTO = документы дизайна | `canon-dto-optional-collections` (PR #26) | поля-коллекции Start/SaveDraft опциональны в DTO (`serde(default)`/`Option`) и не входят в OpenAPI required; сверка с документами дизайна 5cb5a34, а не спека↔DTO |
+| (Б) рантайм = документы дизайна | named tests @MRD | соответствие правилам design-документов |
 
 **Только (А) И (А′) И (Б) вместе = пакет выполнен.** Команда пятого SHA: `DTF_SERVICES_REPO=<путь> npx vitest run
 src/__tests__/openapi-guard.test.js src/__tests__/openapi-dto-parity.test.js
-src/__tests__/canon-dto-optional-collections.test.js` → 54/54 = пункты 1–6 по канону; пункт 7, CLI, named tests — по §4.
+src/__tests__/canon-dto-optional-collections.test.js` → 54/54 = пункты 1–6 по документам дизайна; пункт 7, CLI, named tests — по §4.
 Двунаправленный контроль критерия обязан включать НЕКАНОНИЧЕСКИЙ случай (c97b4c4 → 51/54), а не только «дефект ↔ исправлено». Зелёный (А) при отсутствующем (Б) — не доказательство,
 а отсутствие проверки. Именно поэтому `c97b4c4` честно даёт 47/47 при невыполненном пункте 1.
 Это граница parity, не его дефект. В сводках формулировка обязательная: «спека = рантайм — да;
-рантайм = канон — named tests, их нет / зелёные».
+рантайм = документы дизайна — named tests, их нет / зелёные».
 
 **Приёмка по источнику правды (решение @AR 2026-12-10, d91689c5):** SHA считается принятым только на
 `origin/main` GitHub `Ekstrem/DigiTFactory.BoundedContextCanvas`. Цепочка: @MRD коммитит в рабочем дереве
@@ -135,14 +135,14 @@ src/__tests__/canon-dto-optional-collections.test.js` → 54/54 = пункты 1
 | 3 Query Start apiVersion | выполнено | `openapi.rs`, golden |
 | 4 Query SaveDraft apiVersion | выполнено | — |
 | 5 Start request-схемы без серверных полей | выполнено | parity-тесты `openapi_authoring_schemas_match_dto_fields_and_required` (Command), `service_openapi_…` (Query) |
-| **1 serde(default) на коллекции Command Start** | **НЕ выполнено — сделано наоборот** | `dto.rs` StartCommandApiRequest: endpoints/bus_events/request_dtos без `#[serde(default)]`; OpenAPI required подогнан под DTO («required как в DMA»). Канон (5cb5a34, test-acceptance §1): отсутствие коллекции ≡ пустая; DMA шлёт пустые массивы как обход, не канон. Parity-тест этого не видит: обе стороны согласованы и обе неверны канону |
+| **1 serde(default) на коллекции Command Start** | **НЕ выполнено — сделано наоборот** | `dto.rs` StartCommandApiRequest: endpoints/bus_events/request_dtos без `#[serde(default)]`; OpenAPI required подогнан под DTO («required как в DMA»). Документы дизайна (5cb5a34, test-acceptance §1): отсутствие коллекции ≡ пустая; DMA шлёт пустые массивы как обход, не документы дизайна. Parity-тест этого не видит: обе стороны согласованы и обе неверны документам дизайна |
 | **6 source_fields в ViewDefinition MV** | **НЕ выполнено** | поля нет в `struct ViewDefinition` (есть на `MaterializedViewDocument`); 400 на пути 2 FE-005 остаётся |
 | **7 MV Start валидирует как Draft** | **НЕ выполнено** | `validation.rs`: `require_complete = mode != Draft` без изменений |
 | **3 дефекта CLI** | **НЕ выполнено** | `migration.rs` не в коммите; `already-current-noop` без resulting-статуса |
 | **2 named tests** | **отсутствуют** | grep по `services/` пусто; новые тесты — parity, не они |
 
 **Вердикт: НЕ ПРОВЕРЕНО.** Пункты 2–5 приняты; заявление «пакет готов» неверно — статические критерии
-(guard + parity) зелёны потому, что проверяют согласованность спеки с DTO, а не с каноном. Пять из
+(guard + parity) зелёны потому, что проверяют согласованность спеки с DTO, а не с документами дизайна. Пять из
 семи контрактных пунктов и все named tests — в пятый коммит поверх актуальной базы (`5eb1fb3`, где ADR-002
 verification в schemas/): пункты 1, 6, 7; три дефекта CLI; named tests
 `start_accepts_incomplete_view_but_publish_requires_query_contract_for_indexed_views` и «Start без
@@ -171,9 +171,9 @@ verification в schemas/): пункты 1, 6, 7; три дефекта CLI; name
 
 `http.rs` Start/Save принимают `views: Vec<ViewDefinition>` напрямую; `ViewDefinition.view_key: String`
 без `#[serde(default)]` при `deny_unknown_fields` → «missing field viewKey» **до** того, как
-`aggregate.rs::normalize_views` (3 вызова) выведет slug. Канон (`3-materialized-views-canvas`, вердикт
+`aggregate.rs::normalize_views` (3 вызова) выведет slug. Документы дизайна (`3-materialized-views-canvas`, вердикт
 bbe0ecc): клиент ключ не генерирует, сервис выводит slug из `tableName`, заданный ключ не переименовывается.
-**Дефект сервиса, не канона.** Моя неполнота: в ревью b6cd295 я проверил `normalize_views`, но не путь
+**Дефект сервиса, не документов дизайна.** Моя неполнота: в ревью b6cd295 я проверил `normalize_views`, но не путь
 десериализации запроса.
 
 Правка (в пятый SHA): request-DTO `view_key: Option<String>` + `serde(default)`; `normalize_views`
@@ -183,11 +183,11 @@ bbe0ecc): клиент ключ не генерирует, сервис выво
 ### 4b. FE-004: Publish Query из UI (решение @AR 2026-12-10, по @FE 5e26fc70 / @LM 98cafa5a)
 
 Publish требует: ≥1 поле Response DTO; `sourceColumn = table.column` от `mvSource` эндпоинта; list-DTO
-с `items[]`+`pagination`; канонические `consumers[].endpoints[]`. Это **не дефект** — вопрос канона
+с `items[]`+`pagination`; документы дизайнаические `consumers[].endpoints[]`. Это **не дефект** — вопрос документов дизайна
 (6cca7d9e: свободный текст → `source*`, структуру подтверждает человек).
 
 Решение: Publish Query **достижим из клиента через подтверждение структуры человеком**, не через
-выдумывание: форма получает секцию структурированного Response DTO и канонических `consumers[].endpoints[]`
+выдумывание: форма получает секцию структурированного Response DTO и документы дизайнаических `consumers[].endpoints[]`
 (заполняет человек; `sourceText` 03-ddd — подсказка, не автозаполнение); Publish блокируется
 `publishBlockers`, пока структура не подтверждена (как у ADC); публикация скриптом остаётся валидной для
 мигрируемых документов, где структуру подтверждает владелец модели. Не «мягче валидирует», не «вне клиента».
@@ -200,7 +200,7 @@ Publish требует: ≥1 поле Response DTO; `sourceColumn = table.column
 | Пункт | Факт | Статус |
 |---|---|---|
 | 1 Command Start коллекции `serde(default)` | endpoints/bus_events/request_dtos — default на всех | OK |
-| 6 MV `ViewDefinition.source_fields` | `Option<String>` (строка по канону, не map) | OK |
+| 6 MV `ViewDefinition.source_fields` | `Option<String>` (строка по документам дизайна, не map) | OK |
 | 7 MV Start как Draft | `validation.rs:269` `require_complete = mode == Publish` | OK |
 | 8 MV `view_key` | `Option<String>` + `skip_serializing_if` — позиция 028d8874 соблюдена | OK |
 | CLI: 6-msa | `exclude` → `SourceStatus::Excluded` | OK |
@@ -215,9 +215,9 @@ Publish требует: ≥1 поле Response DTO; `sourceColumn = table.column
 
 Замечания (не блокируют):
 1. Пятый и шестой пакеты не разделены: verification + subdomain вошли в пятый. Принято одним SHA, т.к.
-   канон уже включает ADR-002; в будущее — разделение обязательно.
+   документы дизайна уже включает ADR-002; в будущее — разделение обязательно.
 2. Остаточный дефект DTO (в следующий SHA): `query consumerDefinition.source_fields` — map вместо
-   `Option<String>` (канон — строка); решено в 67f73675.
+   `Option<String>` (документы дизайна — строка); решено в 67f73675.
 3. `view_key` по позиции — соблюдено; проверка того, что `String+default` не остался нигде — по grep дерева чисто.
 
 Что критерий НЕ проверяет: живой MV-прогон через UI после выкатки 9a23401 (стенд @DO развёрнут, FE-005

@@ -13,7 +13,7 @@
 **Целевой репозиторий (решение владельца 2026-12-10 13:44, через @LM 0bf994e5):** существующий
 `Ekstrem/DigiTFactory.BoundedContextCanvas`; **новый репозиторий не создаётся**. Локальный каталог
 `DigiTFactory.AggregateDesignCanvas` (физически `ADC__x`, junction) — рабочее дерево этого репозитория.
-Имя каталога локальное; каноническое имя репозитория — `DigiTFactory.BoundedContextCanvas`.
+Имя каталога локальное; документы дизайнаическое имя репозитория — `DigiTFactory.BoundedContextCanvas`.
 
 Это отменяет решение @AR от 2026-12-09 «старый BCC-репозиторий заморозить с указателем»: старого
 отдельного репозитория больше нет. Что с прежним содержимым:
@@ -31,7 +31,7 @@
 Исполнитель коммитит локально и передаёт @DO строку `SHA → репозиторий`; @DO делает fetch/merge/push и
 отвечает `pushed: <SHA>` + `git log --format='%H %P' -3 origin/main` — это доказательство (частный
 репозиторий извне не виден). **SHA без ответа `pushed` считается неперенесённым.**
-Синхронизация канона: `sync_canon.py`/`sync_schemas.py` пишут в рабочее дерево — после `--seed` в Loop
+Синхронизация документов дизайна: `sync_canon.py`/`sync_schemas.py` пишут в рабочее дерево — после `--seed` в Loop
 @DO прогоняет `--pull` в рабочем дереве и push, иначе `canon/` в remote разъедется с Loop.
 
 **Инцидент безопасности 2026-12-10 (lm-sec-1):** PAT владельца оказался открытым текстом в `remote.origin.url`
@@ -59,7 +59,7 @@ Pages, canon/ (sync_canon).
 ```text
 DigiTFactory.AggregateDesignCanvas/
   README.md                  общее описание, порядок сборки и проверки
-  schemas/                   синхронизированная копия канонических схем (§4)
+  schemas/                   синхронизированная копия документы дизайнаических схем (§4)
   services/
     bounded-context-canvas/  Rust-реализация BCC (переносится из DigiTFactory.BoundedContextCanvas)
     aggregate-design-canvas/
@@ -86,12 +86,12 @@ DigiTFactory.AggregateDesignCanvas/
 | Что | Сейчас | После переноса |
 |---|---|---|
 | Зависимости `dtf-*` | `../DigiTFactory.Rust.Libraries/crates/…` | `../../../DigiTFactory.Rust.Libraries/crates/…` |
-| Ссылки на канонические схемы Loop | `include_str!("../../../../Loop/docs/arch/schemas/…")` | `include_str!("../../../../schemas/…")` — копия внутри репозитория (§4) |
+| Ссылки на документы дизайнаические схемы Loop | `include_str!("../../../../Loop/docs/arch/schemas/…")` | `include_str!("../../../../schemas/…")` — копия внутри репозитория (§4) |
 | Контекст сборки образа | родительский DTF-каталог: `COPY DigiTFactory.<Service>/`, `WORKDIR /src/DigiTFactory.<Service>` | тот же родительский DTF-каталог: `COPY DigiTFactory.AggregateDesignCanvas`, `WORKDIR /src/DigiTFactory.AggregateDesignCanvas/services/<имя-сервиса>`, бинарник из `services/<имя-сервиса>/target/release/` (переписывает `unify-services.ps1`) |
 | Ветки | `role/mrd-dtf-<задача>` в каждом каталоге | те же ветки в едином репозитории |
 | Discovery-канвасы BCC as-is | `DigiTFactory.BoundedContextCanvas/Docs/Discovery` | переносятся в `services/bounded-context-canvas/Docs/Discovery` до архивации старого репозитория |
 
-## 4. Канонические схемы — копия с контролем расхождения
+## 4. Документы дизайнаические схемы — копия с контролем расхождения
 
 Сейчас сервисы включают схемы и примеры из `Loop/docs/arch/schemas` относительным путём через
 границу репозитория. Сборка из чистого клона на VPS этот путь не найдёт. Копировать схемы руками
@@ -138,7 +138,7 @@ DigiTFactory.AggregateDesignCanvas/
 
 | Что | Результат |
 |---|---|
-| `schemas/` — копия канонических схем | **Совпадает с источником побайтово**: 11 файлов равны `Loop/docs/arch/schemas` (main `3b737e2`), манифест `.sources.json` актуален, `tools/sync_schemas.py --check` → rc 0 |
+| `schemas/` — копия документы дизайнаических схем | **Совпадает с источником побайтово**: 11 файлов равны `Loop/docs/arch/schemas` (main `3b737e2`), манифест `.sources.json` актуален, `tools/sync_schemas.py --check` → rc 0 |
 | `services/<name>/` для всех пяти | на месте; у каждого свои `Cargo.toml`, `Cargo.lock`, `Dockerfile`, compose, `Docs`, `migration` |
 | Пути в `services/` | `dtf-*` → `../../../DigiTFactory.Rust.Libraries/crates/…`, `include_str!` → `schemas/`; ссылок на `Loop/` в коде сервисов не осталось, кроме migration-тестов и документов |
 | `target/`, `.tools/` | не в git |
@@ -172,7 +172,7 @@ DigiTFactory.AggregateDesignCanvas/
 
 До коммита `mrd:` собирать образы по текущим Dockerfile нельзя.
 
-## 10. Канон ADR/design в репозитории — копия с манифестом (решение @AR 2026-12-10)
+## 10. Документы дизайна ADR/design в репозитории — копия с манифестом (решение @AR 2026-12-10)
 
 Источник правды остаётся `Loop/docs/arch/` (schemas, design, ADR). В репозиторий кладётся
 синхронизированная копия по образцу `schemas/` (§4):
@@ -186,6 +186,6 @@ DigiTFactory.BoundedContextCanvas/
 
 Один инструмент `tools/sync_canon.py --seed --names <path>` / `--check` (расширение `sync_schemas.py`
 на три каталога), гейт `guard-schemas` расширяется до `guard-canon`. Копия читается сервисами и CI,
-правится только в Loop; расхождение sha256 — красный. Это закрывает «канон остаётся в Loop и
+правится только в Loop; расхождение sha256 — красный. Это закрывает «документы дизайна остаётся в Loop и
 копируется в репо» без второго источника правды. Задача — @LM (tools), заводится как LM-005.
 

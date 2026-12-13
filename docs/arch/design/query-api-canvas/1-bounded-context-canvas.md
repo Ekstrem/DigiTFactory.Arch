@@ -1,9 +1,9 @@
 # Bounded Context Canvas: QueryApiCanvas
 
 > **Ревизия:** 0.1, в проектировании  
-> **Вкладка DMA:** 4. Query API (канонический порядок)  
+> **Вкладка DMA:** 4. Query API (документы дизайнаический порядок)  
 > **Источники:** [DMA Query API](../../../../../DMA/src/canvases/QueryApiCanvas.jsx), [EDM template](../../../../../edm-skills/common/query-api.md)  
-> **Каноническая JSON Schema:** [query-api.schema.json](../../schemas/query-api.schema.json)
+> **Документы дизайнаическая JSON Schema:** [query-api.schema.json](../../schemas/query-api.schema.json)
 
 ## 1. Имя
 
@@ -49,7 +49,7 @@
 | Кому отправляет | Что отправляет | Формат |
 |----------------|---------------|--------|
 | Реализация Query Side | GET-эндпоинты, Response DTO, фильтры, pagination и MV-источники | Опубликованный Query API + OpenAPI |
-| DMA / MCP-клиент | Канонический документ, статус, версия и ошибки согласованности | JSON / Markdown |
+| DMA / MCP-клиент | Документы дизайнаический документ, статус, версия и ошибки согласованности | JSON / Markdown |
 | MaterializedViews | Обратная связь о недостающих колонках/индексах для чтения | Вопросы и несоответствия LeftShift |
 | Анализ дизайна | Опубликованные сценарии чтения и их потребители | События публикации; wire-format проектируется |
 
@@ -101,8 +101,8 @@
 ### Открытые вопросы следующих канвасов
 
 - Идентичность `queryApiId`, `designId + apiVersion` и правила смены major/minor/patch.
-- Представление вычисляемых полей, вложенных DTO и `items[] + total` в канонической JSON Schema.
-- Канонические фильтры, сортировка, `page`, `pageSize`, `q`, timestamps и NULL semantics.
+- Представление вычисляемых полей, вложенных DTO и `items[] + total` в документы дизайнаической JSON Schema.
+- Документы дизайнаические фильтры, сортировка, `page`, `pageSize`, `q`, timestamps и NULL semantics.
 - Полный документ или diff в authoring-событиях, ContentHash и детерминированные timestamps.
 - Как различать отсутствие ресурса 404 и пустой список 200 в каждом Read Scenario.
 

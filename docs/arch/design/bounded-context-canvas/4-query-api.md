@@ -10,7 +10,7 @@
 |---:|---|---|---|---|
 | 1 | GET | `/api/v1/bounded-contexts/{id}` | Полный канвас по id | `CanvasDetailResponse` |
 | 2 | GET | `/api/v1/bounded-contexts?designId=&status=&q=&page=&pageSize=` | **Реестр контекстов** и фильтры | `CanvasListResponse` |
-| 3 | GET | `/api/v1/bounded-contexts/{id}/markdown` | Канонический Markdown | `text/markdown` |
+| 3 | GET | `/api/v1/bounded-contexts/{id}/markdown` | Документы дизайнаический Markdown | `text/markdown` |
 | 4 | GET | `/api/v1/bounded-contexts/{id}/versions` | История версий | `CanvasVersionListResponse` |
 | 5 | GET | `/api/v1/bounded-contexts/by-design/{designId}` | Полный канвас дизайна, 0 или 1 | `CanvasDetailResponse[]` |
 
@@ -116,7 +116,7 @@ inbound[], outbound[], language[], decisions[], assumptions[], relationships[], 
 |---|---|---|
 | DMA, выбор существующего контекста | `GET /bounded-contexts` | Реестр «выбрать или создать» |
 | DMA / MCP, полный документ | `GET /{id}`, `GET /by-design/{designId}` | Загрузка перед редактированием и для сквозного designId |
-| DMA, скачать Markdown | `GET /{id}/markdown` | Серверный канонический экспорт |
+| DMA, скачать Markdown | `GET /{id}/markdown` | Серверный документы дизайнаический экспорт |
 | Панель истории | `GET /{id}/versions` | Версии, diff и аудит |
 | Остальные артефакты дизайна | `GET /by-design/{designId}`, справочно `GET ?designId=` | Проверка существования BCC и чтение опубликованных границ |
 

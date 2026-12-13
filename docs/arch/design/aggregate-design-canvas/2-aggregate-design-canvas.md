@@ -87,7 +87,7 @@ Deprecated терминален. Для новой модели создаётс
 | State machine | Есть initial state; нет недостижимых обязательных состояний или дублей terminal без причины | `IsStateMachineValid` |
 | Публикация | Root, команда, согласованный state machine и событие/причина отсутствия обязательны | `IsPublishable` |
 | Оптимистичная блокировка | ExpectedVersion равен текущей версии; конфликт → 409 | `IsExpectedVersion` + storage fence |
-| No-op | Канонизированный документ не изменился → нет события/history | `HasContentChanged` |
+| No-op | Документы дизайнаизированный документ не изменился → нет события/history | `HasContentChanged` |
 
 **Блокеры Publish — явный список** (проверены живым сервисом 2026-12-10, FE-002; Draft их **не**
 требует, публикация возвращает 400 ровно с этими причинами):
@@ -126,8 +126,8 @@ Legacy `props/inputVo/changedVo` не разбирается эвристико�
 
 | Логическое событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `AggregateDesignStarted` | После StartAggregateDesign | Полный канонический документ |
-| `AggregateDesignDraftSaved` | После SaveAggregateDesignDraft при изменённом ContentHash | Полный канонический документ |
+| `AggregateDesignStarted` | После StartAggregateDesign | Полный документы дизайнаический документ |
+| `AggregateDesignDraftSaved` | После SaveAggregateDesignDraft при изменённом ContentHash | Полный документы дизайнаический документ |
 | `AggregateDesignPublished` | После PublishAggregateDesign | Полный документ + Publication |
 | `AggregateDesignRevised` | После ReviseAggregateDesign | Полный документ |
 | `AggregateDesignDeprecated` | После DeprecateAggregateDesign | Полный документ + Reason |

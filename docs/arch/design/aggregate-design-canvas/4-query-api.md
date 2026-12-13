@@ -12,7 +12,7 @@
 | 2 | GET | `/api/v1/aggregate-designs?designId=&aggregateKey=&status=&q=&page=&pageSize=` | Реестр агрегатов и фильтры | `AggregateDesignListResponse` |
 | 3 | GET | `/api/v1/aggregate-designs/by-design/{designId}` | Все агрегаты дизайна, 0..N | `AggregateDesignDetailResponse[]` |
 | 4 | GET | `/api/v1/aggregate-designs/by-design/{designId}/{aggregateKey}` | Один агрегат по устойчивому ключу, 0 или 1 | `AggregateDesignDetailResponse[]` |
-| 5 | GET | `/api/v1/aggregate-designs/{id}/markdown` | Канонический Markdown | `text/markdown` |
+| 5 | GET | `/api/v1/aggregate-designs/{id}/markdown` | Документы дизайнаический Markdown | `text/markdown` |
 | 6 | GET | `/api/v1/aggregate-designs/{id}/versions` | История версий документа | `AggregateDesignVersionListResponse` |
 
 `{id} = aggregateDesignId`. Статические маршруты `/by-design/...` регистрируются до
@@ -54,7 +54,7 @@ tps, concurrency, onePerClient, eventsPerLife, lifetime, snapshots,
 status, version, updatedAt
 ```
 
-Все коллекции соответствуют `initAgg()` и канонической JSON Schema. `props` миграции
+Все коллекции соответствуют `initAgg()` и документы дизайнаической JSON Schema. `props` миграции
 не подменяется подтверждёнными `attributes[]`: пока типы не согласованы, исходный текст
 и unresolved-статус возвращаются явно.
 

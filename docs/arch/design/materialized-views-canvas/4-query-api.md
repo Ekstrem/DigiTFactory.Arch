@@ -13,7 +13,7 @@
 | 3 | GET | `/api/v1/materialized-views/by-design/{designId}` | MV Document дизайна, 0 или 1 | `MaterializedViewDetailResponse[]` |
 | 4 | GET | `/api/v1/materialized-views/by-design/{designId}/{viewKey}` | Документ с выбранной View, 0 или 1 | `MaterializedViewDetailResponse[]` |
 | 5 | GET | `/api/v1/materialized-views/{id}/openapi` | OpenAPI, сгенерированный из документа | `application/json` / `application/yaml` |
-| 6 | GET | `/api/v1/materialized-views/{id}/markdown` | Канонический Markdown | `text/markdown` |
+| 6 | GET | `/api/v1/materialized-views/{id}/markdown` | Документы дизайнаический Markdown | `text/markdown` |
 | 7 | GET | `/api/v1/materialized-views/{id}/versions` | История версий документа | `MaterializedViewVersionListResponse` |
 
 `{id} = materializedViewId`. Статические маршруты регистрируются до динамического `/{id}`,

@@ -25,7 +25,7 @@
 | Resource | Содержимое | Источник |
 |---|---|---|
 | `dtf://bounded-contexts` | Реестр с `designId/name/status/version/updatedAt` и полным filtered total | Query API реестра |
-| `dtf://bounded-context-canvas/{id}` | Полный канонический документ | `bc_canvases` |
+| `dtf://bounded-context-canvas/{id}` | Полный документы дизайнаический документ | `bc_canvases` |
 | `dtf://bounded-context-canvas/{id}/history` | Версии с `eventName/contentHash/changedAt` | `bc_canvas_history` |
 | `dtf://bounded-context-canvas/{id}/markdown` | Детерминированный Markdown | Сохранённый документ |
 
@@ -46,7 +46,7 @@
 
 `document` соответствует [JSON Schema](../../schemas/bounded-context-canvas.schema.json)
 и [example](../../schemas/examples/bounded-context-canvas.example.json). `sourceFields`
-используется только для исходных legacy-полей и не влияет на канон до подтверждения.
+используется только для исходных legacy-полей и не влияет на документы дизайна до подтверждения.
 
 ## 4. Идентичность, версии и idempotency
 
@@ -88,7 +88,7 @@
 ## 7. Миграция и петли
 
 - Миграция использует те же Start/Save/Publish операции и `sourceRef`, без отдельного bypass API.
-- Существующие `sourceFields` не становятся каноном автоматически.
+- Существующие `sourceFields` не становятся документами дизайна автоматически.
 - `owner_decision_required` и конфликтные источники не импортируются.
 - Петли после cutover используют MCP, а не прежние файловые каналы; rollback возвращает прежний
   deployment/канал, без удаления append-only событий.

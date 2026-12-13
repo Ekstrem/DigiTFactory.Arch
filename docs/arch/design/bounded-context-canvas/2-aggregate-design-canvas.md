@@ -61,7 +61,7 @@ frontend и MCP сохраняют канвас атомарно, а не нез
 | Из состояния | Команда | В состояние | Примечание |
 |-------------|---------|-------------|------------|
 | New | StartCanvas | Draft | Создаётся версия 1 |
-| Draft | SaveCanvasDraft | Draft | Только при изменении канонизированного содержимого появляется событие |
+| Draft | SaveCanvasDraft | Draft | Только при изменении документы дизайнаизированного содержимого появляется событие |
 | Draft | PublishCanvas | Published | Проверяется полнота публикации |
 | Published | ReviseCanvas | Draft | Открывается новая редактируемая версия |
 | Draft / Published | DeprecateCanvas | Deprecated | Reason сохраняется в доменной модели |
@@ -80,7 +80,7 @@ frontend и MCP сохраняют канвас атомарно, а не нез
 | Ответственности | Каждая непустая строка содержит `Who`, `What`, `Format`; пустые строки игнорируются | `AreResponsibilitiesWellFormed` |
 | Связи | `TargetContext` непустой, не равен `ContextName`; `Pattern` ∈ IntegrationPattern | `AreRelationshipsWellFormed` |
 | Полнота публикации | Identity, назначение, классификация, роль; ≥1 responsibility; ≥1 полный термин | `IsPublishable` |
-| No-op | Если канонизированный документ не изменился, `DraftSaved` не создаётся | `HasContentChanged` |
+| No-op | Если документы дизайнаизированный документ не изменился, `DraftSaved` не создаётся | `HasContentChanged` |
 | Deprecate reason | Причина устаревания не теряется между API и событием | `HasDeprecateReason` |
 
 Конфликт версии не маскируется как общий HTTP 400. Ошибка durable-записи не приводит
@@ -122,14 +122,14 @@ frontend и MCP сохраняют канвас атомарно, а не нез
 | Логическое событие | Когда порождается | Требование к данным |
 |--------------------|-------------------|---------------------|
 | `BoundedContextCanvasStarted` | После StartCanvas | Root + Identity + исходный документ |
-| `BoundedContextCanvasDraftSaved` | После SaveCanvasDraft при изменённом ContentHash | Достаточно данных для восстановления канонического документа и истории |
+| `BoundedContextCanvasDraftSaved` | После SaveCanvasDraft при изменённом ContentHash | Достаточно данных для восстановления документы дизайнаического документа и истории |
 | `BoundedContextCanvasPublished` | После PublishCanvas | Draft + Publication |
 | `BoundedContextCanvasRevised` | После ReviseCanvas | Root, версия и метаданные команды |
 | `BoundedContextCanvasDeprecated` | После DeprecateCanvas | Root, версия, Reason и метаданные команды |
 
 **Открытый контрактный вопрос:** событие содержит полный `Root+Identity+Document`
 или diff VO. Этот выбор не делается неявно. В любом случае replay обязан восстанавливать
-тот же канонический документ, а incremental projection и clean Rebuild — совпадать.
+тот же документы дизайнаический документ, а incremental projection и clean Rebuild — совпадать.
 
 Пять логических имён не обязаны быть пятью Rust-типами события; wire-имя, envelope и
 `CommandName` фиксируются отдельным контрактом сериализации.
