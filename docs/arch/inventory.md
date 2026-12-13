@@ -114,8 +114,8 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 1. **DMA ↔ BCC API:** singular/sectional клиент против plural/full-draft сервиса; маршруты, DTO,
    `expectedVersion`, `designId` и загрузка несовместимы.
 2. **Нумерация DMA 4/5:** интерфейс/экспорт DMA меняет Query API и Materialized Views местами
-   относительно документов дизайна `1 BCC → 2 ADC → 3 Command → 4 Query → 5 MV`.
-3. **BCC full-document против diff:** README требует полный документ в событии, ADC и библиотеки
+   относительно документов дизайна `1 BCC → 2 Aggregate Design Canvas → 3 Command → 4 Query → 5 MV`.
+3. **BCC full-document против diff:** README требует полный документ в событии, Aggregate Design Canvas и библиотеки
    формируют diff; физические Event Store схемы .NET BCC и Rust различаются.
 4. **BCC канвасы против C#:** no-op/hash, HTTP 409, history/rebuild, blank rows, enum fallback,
    `Deprecate.reason`, `eventName/commandName`, pagination и DesignId uniqueness расходятся.

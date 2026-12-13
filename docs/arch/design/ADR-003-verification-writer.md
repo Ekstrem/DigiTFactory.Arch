@@ -45,7 +45,7 @@
 
 ### 2.4. Что пишется первым
 
-Пять контекстов DTF (BCC/ADC/Command/Query/MV): у них есть и документы дизайна, и реализация, и guard/parity —
+Пять контекстов DTF (BCC / Aggregate Design Canvas / Command / Query / MV): у них есть и документы дизайна, и реализация, и guard/parity —
 первая честная запись `consistent` с `serviceSha` пятого/шестого SHA и evidence = CI run.
 
 ## 3. Следствия
