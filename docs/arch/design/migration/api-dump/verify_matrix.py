@@ -34,6 +34,20 @@ def active_doc(artifact, design_id):
     if not live: return None, 'deprecated-only' if docs else 'empty'
     return max(live, key=lambda d: d.get('version') or 0), None
 
+def registry_totals():
+    """total (все версии, включая Deprecated) и active по каждому реестру — чтобы «97» не читалось как «97 API»."""
+    out = {}
+    for artifact, _k, short in ARTIFACTS:
+        try:
+            page = get(f'/{artifact}?page=1&pageSize=100')
+            items = page.get('items') or []
+            total = page.get('total')
+            active = sum(1 for i in items if i.get('status') != 'Deprecated')
+            out[short] = {'total': total, 'active': active}
+        except Exception as e:
+            out[short] = {'total': None, 'active': None, 'error': type(e).__name__}
+    return out
+
 def main():
     idm = json.loads(IDM.read_text(encoding='utf-8-sig'))
     refs = [i for i in idm['identities'] if i['sourceRef'].startswith(('XDiary/', 'Chat/'))]
@@ -62,14 +76,17 @@ def main():
     def count(short, status):
         return sum(1 for r in rows if r[short]['status'] == status)
     summary = {s: {'Published': count(s, 'Published'), 'Draft': count(s, 'Draft')} for _a, _k, s in ARTIFACTS}
+    totals = registry_totals()
     print('\nИТОГ по 14 контекстам:', json.dumps(summary, ensure_ascii=False))
+    print('РЕЕСТРЫ (total=все версии включая Deprecated; active=не-Deprecated):', json.dumps(totals, ensure_ascii=False))
     if errors:
         print('\nНЕ СМОГ ПОСМОТРЕТЬ (exit 2):')
         for e in errors: print('  ', e)
 
     out = {'generatedAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(timespec='seconds'),
            'method': 'GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated',
-           'contexts': len(rows), 'summary': summary, 'rows': rows, 'errors': errors}
+           'contexts': len(rows), 'summary': summary, 'registryTotals': totals, 'rows': rows, 'errors': errors,
+           'note': 'total — все документы реестра, ВКЛЮЧАЯ Deprecated-версии: каждый revise/deprecate создаёт версию; active — только не-Deprecated. «total» не равно количеству контекстов.'}
     json_path = None
     if '--json' in sys.argv:
         json_path = Path(sys.argv[sys.argv.index('--json') + 1])

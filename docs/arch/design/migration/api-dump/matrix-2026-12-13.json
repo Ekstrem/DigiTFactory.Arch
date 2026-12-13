@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:54:45+00:00",
+  "generatedAt": "2026-12-13T00:56:27+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -22,6 +22,28 @@
     "mv": {
       "Published": 8,
       "Draft": 2
+    }
+  },
+  "registryTotals": {
+    "bcc": {
+      "total": 86,
+      "active": 52
+    },
+    "adc": {
+      "total": 63,
+      "active": 45
+    },
+    "cmd": {
+      "total": 97,
+      "active": 14
+    },
+    "qry": {
+      "total": 29,
+      "active": 14
+    },
+    "mv": {
+      "total": 17,
+      "active": 10
     }
   },
   "rows": [
@@ -476,5 +498,6 @@
       }
     }
   ],
-  "errors": []
+  "errors": [],
+  "note": "total — все документы реестра, ВКЛЮЧАЯ Deprecated-версии: каждый revise/deprecate создаёт версию; active — только не-Deprecated. «total» не равно количеству контекстов."
 }
