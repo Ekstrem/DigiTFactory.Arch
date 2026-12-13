@@ -57,6 +57,20 @@
    `sourceFieldsHash` **изменился**.
 3. Негативный контроль: `SaveDraft` с прежним `sourceFields` → `sourceFieldsHash` не меняется (no-op).
 
+### 4.1. Колонка прибора (для @TE, @DO, @FE)
+
+Поле в DTO называется **`sourceFieldsHash`** (string | null, ^[a-f0-9]{64}$). `sourceFieldsVersion`
+в ADR не существует — первая ревизия его содержала, ревизия 2026-12-13 его отменила (это был бы
+«Version+1» под другим именем).
+
+| Что | До аннотации | После аннотации |
+|---|---|---|
+| `version` | N | **N** (то же) |
+| `contentHash` | H | **H** (то же) |
+| `sourceFieldsHash` | `null` (аннотаций не было) | **непустой, отличается** |
+| применяемое поле (`uriName`/`noEndpointsReason`/`sourceFields.project`) | пусто | **значение** |
+| `total` реестра | T | **T** |
+
 ## 5. Что меняется в реализации (для @MRD)
 
 - Сравнение no-op: каноническое содержимое сравнивается по `contentHash`; `sourceFields`
