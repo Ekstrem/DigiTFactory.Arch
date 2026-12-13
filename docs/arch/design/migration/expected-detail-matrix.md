@@ -1,0 +1,59 @@
+# Ожидаемая матрица деталей по типам артефактов (DoR для TE-004)
+
+Назначение: read-only прибор сверки `detail` по Query / Aggregate Design / Materialized Views по тем же правилам,
+что уже приняты для Command (TE-003): сравниваем **форму**, не значения; `before`/`after`; коды 0/1/2;
+объекты замера фиксируются и печатаются с id.
+
+Источник чисел: живой реестр, 2026-12-13 (после миграции Command и провенанса MV банка).
+
+## 1. Сколько ожидается (14 контекстов XDiary/Chat + BCC-контексты без артефактов)
+
+| Тип | Published | Draft | Нет документа |
+|---|---|---|---|
+| Bounded Context | **13** | **3** (Agents, Access-Control, …по манифесту) | Discovery |
+| Aggregate Design | **4** | **10** | Communication, Board, Discovery |
+| Command API | **12** | **2** (Agents, Access-Control — по манифесту) | Communication, Board, Discovery |
+| Query API | **8** | **6** | Communication, Board, Discovery |
+| Materialized Views | **8** | **2** | Communication, Board, Analytics, AppleHealthGateway, GarminGateway, Portability, Discovery |
+
+Правило проверки: **Draft не является провалом** — Draft там, где источник не даёт полного набора для Publish
+(ADC: события без команд, команды без переходов; Query: дубль маршрутов; MV: нет MV в источнике).
+Прибор краснеет, только если Published стало **меньше** ожидаемого или Draft появился там, где был Published.
+
+## 2. Обязательные поля-оси в `detail` (все типы)
+
+| Поле | Требование | У Draft |
+|---|---|---|
+| `modelEdition` | string `^\d+\.\d+$` | обязано присутствовать (легаси-число читается как `1.(N-1)`) |
+| `revision` | integer ≥ 1 | обязано присутствовать |
+| `contentHash` | **top-level**, 64 hex | допускается `null` |
+| `sourceFieldsHash` | 64 hex | допускается `null`, если аннотаций не было |
+| `publication` | read-only снимок; **не** обязателен | отсутствует |
+
+Дополнительно для канонических полей (Command/Query): `uriName` и `noEndpointsReason` обязаны присутствовать
+**ключом всегда** — `null` вместо отсутствия ключа (для Query это правка @MRD; Command уже так делает).
+
+## 3. Осознанные SKIP (не краснеть)
+
+- **Communication**, **Board** — у контекста нет `03-command-api`, `04-query-api`, `05-materialized-views`;
+  проверяется только BCC.
+- **Discovery** (`XDiary/6-msa/…/Discovery`) — не контекст, документов нет по определению.
+- Контексты без MV в источнике (Analytics, AppleHealthGateway, GarminGateway, Portability) — MV-документа нет
+  законно; отсутствие документа ≠ отсутствие поля.
+
+## 4. Как мерить
+
+1. `--mode before` — срез на текущем стенде (все Draft/Published как есть), exit 0 при совпадении с таблицей §1.
+2. Миграция/выкатка.
+3. `--mode after` — те же объекты по id, сравнение формы: оси присутствуют и валидны; `contentHash` top-level;
+   расхождение «есть у X, НЕТ у Y» печатается построчно.
+4. Значения (`uriName`, хеши) **не сравниваются между сервисами и контекстами** — только форма; значения —
+   у одного объекта до/после.
+5. Коды: `0` совпало, `1` расхождение формы, `2` «не смог прочитать» (не путать с 0).
+
+## 5. Что НЕ проверяется этим прибором
+
+- Содержание документов (полнота модели, корректность колонок/переходов) — это зона миграции @AR и ревью @LM.
+- Соответствие README/канона и кода (parity) — зона @FE.
+- Write-сценарии (сохранение, 409, no-op) — уже покрыто `check:uri-name-diff`/`check-source-fields-diff` @FE
+  и `annotation-single-change.py` @DO.
