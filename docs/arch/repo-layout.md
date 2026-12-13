@@ -59,7 +59,7 @@ Pages, canon/ (sync_canon).
 ```text
 DigiTFactory.AggregateDesignCanvas/
   README.md                  общее описание, порядок сборки и проверки
-  schemas/                   синхронизированная копия документы канонических схем (§4)
+  schemas/                   синхронизированная копия канонических схем (§4)
   services/
     bounded-context-canvas/  Rust-реализация BCC (переносится из DigiTFactory.BoundedContextCanvas)
     aggregate-design-canvas/
@@ -86,12 +86,12 @@ DigiTFactory.AggregateDesignCanvas/
 | Что | Сейчас | После переноса |
 |---|---|---|
 | Зависимости `dtf-*` | `../DigiTFactory.Rust.Libraries/crates/…` | `../../../DigiTFactory.Rust.Libraries/crates/…` |
-| Ссылки на документы канонические схемы Loop | `include_str!("../../../../Loop/docs/arch/schemas/…")` | `include_str!("../../../../schemas/…")` — копия внутри репозитория (§4) |
+| Ссылки на канонические схемы Loop | `include_str!("../../../../Loop/docs/arch/schemas/…")` | `include_str!("../../../../schemas/…")` — копия внутри репозитория (§4) |
 | Контекст сборки образа | родительский DTF-каталог: `COPY DigiTFactory.<Service>/`, `WORKDIR /src/DigiTFactory.<Service>` | тот же родительский DTF-каталог: `COPY DigiTFactory.AggregateDesignCanvas`, `WORKDIR /src/DigiTFactory.AggregateDesignCanvas/services/<имя-сервиса>`, бинарник из `services/<имя-сервиса>/target/release/` (переписывает `unify-services.ps1`) |
 | Ветки | `role/mrd-dtf-<задача>` в каждом каталоге | те же ветки в едином репозитории |
 | Discovery-канвасы BCC as-is | `DigiTFactory.BoundedContextCanvas/Docs/Discovery` | переносятся в `services/bounded-context-canvas/Docs/Discovery` до архивации старого репозитория |
 
-## 4. Документы канонические схемы — копия с контролем расхождения
+## 4. Канонические схемы — копия с контролем расхождения
 
 Сейчас сервисы включают схемы и примеры из `Loop/docs/arch/schemas` относительным путём через
 границу репозитория. Сборка из чистого клона на VPS этот путь не найдёт. Копировать схемы руками
@@ -138,7 +138,7 @@ DigiTFactory.AggregateDesignCanvas/
 
 | Что | Результат |
 |---|---|
-| `schemas/` — копия документы канонических схем | **Совпадает с источником побайтово**: 11 файлов равны `Loop/docs/arch/schemas` (main `3b737e2`), манифест `.sources.json` актуален, `tools/sync_schemas.py --check` → rc 0 |
+| `schemas/` — копия канонических схем | **Совпадает с источником побайтово**: 11 файлов равны `Loop/docs/arch/schemas` (main `3b737e2`), манифест `.sources.json` актуален, `tools/sync_schemas.py --check` → rc 0 |
 | `services/<name>/` для всех пяти | на месте; у каждого свои `Cargo.toml`, `Cargo.lock`, `Dockerfile`, compose, `Docs`, `migration` |
 | Пути в `services/` | `dtf-*` → `../../../DigiTFactory.Rust.Libraries/crates/…`, `include_str!` → `schemas/`; ссылок на `Loop/` в коде сервисов не осталось, кроме migration-тестов и документов |
 | `target/`, `.tools/` | не в git |

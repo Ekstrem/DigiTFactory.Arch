@@ -142,7 +142,7 @@ def migrate():
             # в источнике вьюсов нет: фабричный контент — деприкейт, свежий пустой Draft
             if existing and existing.get('status') != 'Deprecated':
                 aid0 = existing.get('materializedViewId') or existing.get('id')
-                sd0, rd0 = call('POST', f'/materialized-views/{aid0}/deprecate', {'expectedVersion': existing['version'], 'reason': 'Миграция: фабричный контент первого прогона (нет вьюсов в 03-ddd) — заменён честным пустым'})
+                sd0, rd0 = call('POST', f'/materialized-views/{aid0}/deprecate', {'expectedRevision': existing.get('revision'), 'reason': 'Миграция: фабричный контент первого прогона (нет вьюсов в 03-ddd) — заменён честным пустым'})
                 line = f'{ctx_name[:34]:34} фабрика Deprecated {sd0}'
             else:
                 line = f'{ctx_name[:34]:34}'
@@ -155,9 +155,9 @@ def migrate():
             aid = existing.get('materializedViewId') or existing.get('id')
             old_views = list(existing.get('views') or [])
             if existing.get('status') == 'Published' and aid:
-                s0, r0 = call('POST', f'/materialized-views/{aid}/revise', {'expectedVersion': existing['version']})
+                s0, r0 = call('POST', f'/materialized-views/{aid}/revise', {'expectedRevision': existing.get('revision')})
                 line += f' | Revise {s0}'
-                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing['version'])}
+                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing.get('revision'))}
             if existing.get('status') == 'Draft' and aid:
                 # существующие views сохраняем (viewKey нельзя переименовать/удалить), новые добавляем уникальные
                 merged = list(old_views)
@@ -201,12 +201,12 @@ def migrate():
                 merged = [v for v in old_views if v.get('viewKey') not in new_keys] + views
                 body['views'] = merged
                 save = {k: v for k, v in body.items() if k != 'designId'}
-                save['expectedVersion'] = existing['version']
+                save['expectedRevision'] = existing.get('revision')
                 sd, rd = call('POST', f'/materialized-views/{aid}/draft', save)
                 line += f' | SaveDraft {sd} → v{(rd or {}).get("version")}'
                 if sd != 200: line += f' | {str((rd or {}).get("reasons"))[:150]}'
                 if target == 'Published' and sd == 200:
-                    s2, r2 = call('POST', f'/materialized-views/{aid}/publish', {'expectedVersion': rd['version']})
+                    s2, r2 = call('POST', f'/materialized-views/{aid}/publish', {'expectedRevision': rd.get('revision')})
                     line += f' | Publish {s2} → {(r2 or {}).get("status")}'
                     if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:150]}'
             print(line, flush=True); results.append((ctx_name, 200)); continue
@@ -214,7 +214,7 @@ def migrate():
         line = f'{ctx_name[:34]:34} Start {s1} → {(r1 or {}).get("status")} v{(r1 or {}).get("version")}'
         if s1 != 200: line += f' | {str((r1 or {}).get("reasons"))[:150]}'
         else:
-            s2, r2 = call('POST', f'/materialized-views/{mvid}/publish', {'expectedVersion': r1['version']}) if mvid else (0, None)
+            s2, r2 = call('POST', f'/materialized-views/{mvid}/publish', {'expectedRevision': r1.get('revision')}) if mvid else (0, None)
             line += f' | Publish {s2} → {(r2 or {}).get("status")}'
             if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:150]}'
         print(line, flush=True); results.append((ctx_name, s1))

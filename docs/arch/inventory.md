@@ -56,7 +56,7 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 ## 4. Источники миграции канвасов
 
 Найдено **19 неисключённых наборов: 17 полных и 2 только с BCC**.
-`N01` означает имена `01-context`, `02-aggregate`, …; `N1` — документы канонические `1..5`.
+`N01` означает имена `01-context`, `02-aggregate`, …; `N1` — канонические `1..5`.
 Наличие пяти файлов не означает завершённость или внутреннюю согласованность дизайна.
 
 ### 4.1 GitHub/Chat
@@ -93,7 +93,7 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 
 | Набор | Полнота | Миграционные замечания |
 |---|---:|---|
-| [Chat.Go/Docs/Discovery](../../../Chat.Go/Docs/Discovery/1-bounded-context-canvas.md) | 5/5, N1 | Документы канонические имена; enum-таблицы не имеют прямого поля в текущем DMA; `designId` отсутствует. |
+| [Chat.Go/Docs/Discovery](../../../Chat.Go/Docs/Discovery/1-bounded-context-canvas.md) | 5/5, N1 | Канонические имена; enum-таблицы не имеют прямого поля в текущем DMA; `designId` отсутствует. |
 | [BoundedContextCanvas/Docs/Discovery](../../../DigiTFactory.AggregateDesignCanvas/services/bounded-context-canvas/Docs/Discovery/1-bounded-context-canvas.md) | 5/5, N1 | Самоописание сервиса BCC; уже содержит `designId`, lifecycle/version/contentHash. |
 
 Для файловых наборов Chat/XDiary `designId`, `expectedVersion` и `contentHash` не найдены.

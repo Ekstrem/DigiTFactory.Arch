@@ -58,7 +58,7 @@
 }
 ```
 
-`responseDto` — **фиксированный документы канонический шаблон** (эскиз типов, не данные экземпляра): клиент присылает его дословно, как в примере выше; `reasons` — строка `"string[]"` (не массив), `result` — одно значение enum `Success | Exception | WithWarnings`. Отклонения отклоняются при Publish; типы проверяются уже при Start.
+`responseDto` — **фиксированный канонический шаблон** (эскиз типов, не данные экземпляра): клиент присылает его дословно, как в примере выше; `reasons` — строка `"string[]"` (не массив), `result` — одно значение enum `Success | Exception | WithWarnings`. Отклонения отклоняются при Publish; типы проверяются уже при Start.
 
 `designId`, `contextName`, `apiVersion` обязательны. **`version` (integer) в запросах не передаётся** —
 это монотонная версия документа, сервис возвращает её в ответе; в командах изменения используется
@@ -142,7 +142,7 @@ somatic-series). Пробелы в URI остаются запрещены вс�
 | `requestDtos[].name` | `requestDtos[].name` | Уникальное имя DTO в документе |
 | `requestDtos[].fields` | `requestDtos[].fields[]` | Структурированные `name,type,required,source,voCorrelation` |
 | `requestDtos[].voCorrelation` | `requestDtos[].sourceFields` (в составе исходного текста), после подтверждения — `requestDtos[].fields[].voCorrelation` | Корреляция на уровне DTO в форме — одна на весь DTO; клиент не разносит её по полям. Пока поля не подтверждены, значение сохраняется в тексте `sourceFields` этого DTO; новое поле не вводится (вердикт @AR 2026-12-09, 285878b1) |
-| `responseDto` | `sourceResponseDto` в Draft; `responseDto` — после подтверждения | Форма даёт JSON-строку с перечислениями (`result: Success \| Exception \| WithWarnings`, `reasons: string[]`); клиент не выбирает одно значение. Исходная строка уходит в `sourceResponseDto`, документы канонический `responseDto` заполняется, только когда пользователь подтвердит конкретные значения. Подстановка (`result: "Success"`, пустой `reasons`) запрещена (вердикт @AR 2026-12-09, 285878b1) |
+| `responseDto` | `sourceResponseDto` в Draft; `responseDto` — после подтверждения | Форма даёт JSON-строку с перечислениями (`result: Success \| Exception \| WithWarnings`, `reasons: string[]`); клиент не выбирает одно значение. Исходная строка уходит в `sourceResponseDto`, канонический `responseDto` заполняется, только когда пользователь подтвердит конкретные значения. Подстановка (`result: "Success"`, пустой `reasons`) запрещена (вердикт @AR 2026-12-09, 285878b1) |
 
 Legacy `fields` как JSON-like строка сохраняется в `sourceFields` до подтверждения типов;
 не подменяется автоматически подтверждёнными `FieldDefinition[]`.
@@ -176,8 +176,8 @@ Legacy `fields` как JSON-like строка сохраняется в `sourceF
 
 | Операция | Authoring event | Payload |
 |---|---|---|
-| Start | `CommandApiStarted` | Полный документы канонический документ |
-| Save changed | `CommandApiDraftSaved` | Полный документы канонический документ |
+| Start | `CommandApiStarted` | Полный канонический документ |
+| Save changed | `CommandApiDraftSaved` | Полный канонический документ |
 | Publish | `CommandApiPublished` | Полный документ + Publication |
 | Revise | `CommandApiRevised` | Полный документ |
 | Deprecate | `CommandApiDeprecated` | Полный документ + Reason |

@@ -81,7 +81,7 @@ Deprecated терминален; новая версия Query API создаё�
 | Ошибки | Пустой список 200 не подменяет отсутствие ресурса 404 | `AreEmptyAndMissingDistinct` |
 | Версия | ApiVersion соответствует SemVer и deprecation-окну предыдущей major | `IsVersioningValid` |
 | Публикация | Consumers, Endpoints, DTO, MV Sources и correlations полны | `IsPublishable` |
-| No-op | Документы канонизированный документ не изменился → нет события/history | `HasContentChanged` |
+| No-op | Документы дизайнаизированный документ не изменился → нет события/history | `HasContentChanged` |
 
 ## 5. Corrective Policies
 
@@ -106,8 +106,8 @@ Legacy аннотированные `fields` не превращаются в п
 
 | Authoring-событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `QueryApiStarted` | После StartQueryApi | Полный документы канонический документ |
-| `QueryApiDraftSaved` | После SaveQueryApiDraft при изменённом ContentHash | Полный документы канонический документ |
+| `QueryApiStarted` | После StartQueryApi | Полный канонический документ |
+| `QueryApiDraftSaved` | После SaveQueryApiDraft при изменённом ContentHash | Полный канонический документ |
 | `QueryApiPublished` | После PublishQueryApi | Полный документ + Publication |
 | `QueryApiRevised` | После ReviseQueryApi | Полный документ |
 | `QueryApiDeprecated` | После DeprecateQueryApi | Полный документ + Reason |

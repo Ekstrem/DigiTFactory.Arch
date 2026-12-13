@@ -145,15 +145,15 @@ def migrate(dry=False, only=None):
             aid = existing.get('commandApiId') or existing.get('id')
             save = {k: v for k, v in body.items() if k != 'designId'}
             if existing.get('status') == 'Published':
-                s0, r0 = call('POST', f'/command-apis/{aid}/revise', {'expectedVersion': existing['version']})
+                s0, r0 = call('POST', f'/command-apis/{aid}/revise', {'expectedRevision': existing.get('revision')})
                 line += f' | Revise {s0}'
                 if s0 != 200: print(line, flush=True); continue
-                existing['version'] = r0['version']
-            save['expectedVersion'] = existing['version']
+                existing.get('revision') = r0.get('revision')
+            save['expectedRevision'] = existing.get('revision')
             s1, r1 = call('POST', f'/command-apis/{aid}/draft', save)
             line += f' | Save {s1}'
             if s1 != 200: print(line, f'| {str((r1 or {}).get("reasons"))[:160]}', flush=True); continue
-            s2, r2 = call('POST', f'/command-apis/{aid}/publish', {'expectedVersion': r1['version']})
+            s2, r2 = call('POST', f'/command-apis/{aid}/publish', {'expectedRevision': r1.get('revision')})
             line += f' | Publish {s2} → {(r2 or {}).get("status")}'
             if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:160]}'
             print(line, flush=True); continue
@@ -162,7 +162,7 @@ def migrate(dry=False, only=None):
         if s1 != 200:
             print(line, f'| {str((r1 or {}).get("reasons"))[:160]}', flush=True); continue
         aid = (r1 or {}).get('commandApiId')
-        s2, r2 = call('POST', f'/command-apis/{aid}/publish', {'expectedVersion': r1['version']})
+        s2, r2 = call('POST', f'/command-apis/{aid}/publish', {'expectedRevision': r1.get('revision')})
         line += f' | Publish {s2} → {(r2 or {}).get("status")}'
         if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:160]}'
         print(line, flush=True)

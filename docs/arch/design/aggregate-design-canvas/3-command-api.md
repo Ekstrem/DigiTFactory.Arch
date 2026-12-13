@@ -140,8 +140,8 @@
 
 | Операция | Событие | Payload |
 |---|---|---|
-| Start | `AggregateDesignStarted` | Полный документы канонический документ |
-| Save changed | `AggregateDesignDraftSaved` | Полный документы канонический документ |
+| Start | `AggregateDesignStarted` | Полный канонический документ |
+| Save changed | `AggregateDesignDraftSaved` | Полный канонический документ |
 | Publish | `AggregateDesignPublished` | Полный документ + Publication |
 | Revise | `AggregateDesignRevised` | Полный документ |
 | Deprecate | `AggregateDesignDeprecated` | Полный документ + Reason |

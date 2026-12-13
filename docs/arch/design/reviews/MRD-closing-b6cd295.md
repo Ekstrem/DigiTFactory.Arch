@@ -33,14 +33,14 @@
 
 ## 2. Что не выполнено
 
-### MRD-004 Command: Draft без документы канонического `responseDto` отклоняется
+### MRD-004 Command: Draft без канонического `responseDto` отклоняется
 
 Вердикт 91e601a: Draft только с `sourceResponseDto` проходит Start/SaveDraft; Publish без разрешённого
 `responseDto` → 400. В `b6cd295` `source_response_dto` в домене есть и вне `ContentHash`
 (`source_response_dto_is_preserved_but_excluded_from_content_hash`), но `validate_response` вызывается
 безусловно, без флага `publishable`, и требует `aggregateId == "Guid"`, `version == "long"`,
-`reasons == "string[]"`, `is_success`. Документ без документы канонического `responseDto` получает 400 уже на Start.
-Тест использует `sample_draft()` с готовым документы каноническим `responseDto` — случай «только исходная строка» не покрыт.
+`reasons == "string[]"`, `is_success`. Документ без канонического `responseDto` получает 400 уже на Start.
+Тест использует `sample_draft()` с готовым каноническим `responseDto` — случай «только исходная строка» не покрыт.
 
 Последствие: клиент FE-003 (этап 2) шлёт только `sourceResponseDto` и получит 400; массовый импорт
 MRD-008 упрётся в то же.

@@ -156,23 +156,23 @@ def migrate(dry=False, only=None):
         if ex:
             aid = ex.get('queryApiId') or ex.get('id')
             if ex.get('status') == 'Published':
-                s0, r0 = call('POST', f'/query-apis/{aid}/revise', {'expectedVersion': ex['version']})
+                s0, r0 = call('POST', f'/query-apis/{aid}/revise', {'expectedRevision': ex['version']})
                 line += f' | Revise {s0}'
                 if s0 != 200: print(line, flush=True); continue
-                ex['version'] = r0['version']
+                ex['version'] = r0.get('revision')
             save = {k: v for k, v in body.items() if k != 'designId'}
-            save['expectedVersion'] = ex['version']
+            save['expectedRevision'] = ex['version']
             s1, r1 = call('POST', f'/query-apis/{aid}/draft', save)
             line += f' | Save {s1}'
             if s1 != 200: print(line, f'| {str((r1 or {}).get("reasons"))[:170]}', flush=True); continue
-            s2, r2 = call('POST', f'/query-apis/{aid}/publish', {'expectedVersion': r1['version']})
+            s2, r2 = call('POST', f'/query-apis/{aid}/publish', {'expectedRevision': r1.get('revision')})
             line += f' | Publish {s2} → {(r2 or {}).get("status")}'
             if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:170]}'
             print(line, flush=True); continue
         s1, r1 = call('POST', '/query-apis', body)
         line += f' | Start {s1}'
         if s1 != 200: print(line, f'| {str((r1 or {}).get("reasons"))[:170]}', flush=True); continue
-        s2, r2 = call('POST', f'/query-apis/{r1["queryApiId"]}/publish', {'expectedVersion': r1['version']})
+        s2, r2 = call('POST', f'/query-apis/{r1["queryApiId"]}/publish', {'expectedRevision': r1.get('revision')})
         line += f' | Publish {s2} → {(r2 or {}).get("status")}'
         if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:170]}'
         print(line, flush=True)

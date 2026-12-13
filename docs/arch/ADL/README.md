@@ -54,11 +54,11 @@
 Это **не ADR и не решения**, а очередь категорий из [factory-brief §8](../factory-brief.md)
 и [inventory §6](../inventory.md):
 
-1. документы канонические JSON-схемы пяти артефактов и нумерация Query API/MV;
+1. канонические JSON-схемы пяти артефактов и нумерация Query API/MV;
 2. идентичность общего дизайна, версии и lifecycle;
 3. BCC event/full-document/change-set и физическая Event Store схема;
 4. `ExpectedVersion`, HTTP 409, `ContentHash` и no-op;
-5. документы канонический Markdown и compatibility policy;
+5. канонический Markdown и compatibility policy;
 6. frontend API и MCP tools/resources/auth;
 7. источники миграции, авторитетность Journal и правила незавершённых входов;
 8. сквозные проекции между артефактами и владельцы изменений;

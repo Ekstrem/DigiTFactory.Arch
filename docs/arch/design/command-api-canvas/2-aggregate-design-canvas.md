@@ -82,7 +82,7 @@ Deprecated терминален; новая версия API создаётся 
 | Коды | 200/400/404/409/5xx различаются; ExpectedVersion → 409 | `AreStatusCodesConsistent` |
 | Версия | ApiVersion соответствует SemVer и deprecation-окну предыдущей major | `IsVersioningValid` |
 | Публикация | Команды, DTO, события, коды и correlations полны и согласованы | `IsPublishable` |
-| No-op | Документы канонизированный документ не изменился → нет события/history | `HasContentChanged` |
+| No-op | Документы дизайнаизированный документ не изменился → нет события/history | `HasContentChanged` |
 
 ## 5. Corrective Policies
 
@@ -108,8 +108,8 @@ Deprecated терминален; новая версия API создаётся 
 
 | Authoring-событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `CommandApiStarted` | После StartCommandApi | Полный документы канонический документ |
-| `CommandApiDraftSaved` | После SaveCommandApiDraft при изменённом ContentHash | Полный документы канонический документ |
+| `CommandApiStarted` | После StartCommandApi | Полный канонический документ |
+| `CommandApiDraftSaved` | После SaveCommandApiDraft при изменённом ContentHash | Полный канонический документ |
 | `CommandApiPublished` | После PublishCommandApi | Полный документ + Publication |
 | `CommandApiRevised` | После ReviseCommandApi | Полный документ |
 | `CommandApiDeprecated` | После DeprecateCommandApi | Полный документ + Reason |

@@ -13,7 +13,7 @@
 
 | Уровень | Что находится здесь | Кто синхронизируется |
 |---|---|---|
-| **Платформа DTF** | Документы канонические ADR/контракты, reference implementation, conformance tests, migration guides, versioned artifacts | Развивается по RoadMap без ожидания downstream |
+| **Платформа DTF** | Канонические ADR/контракты, reference implementation, conformance tests, migration guides, versioned artifacts | Развивается по RoadMap без ожидания downstream |
 | **Chat / XDiary** | Продуктовые домены и их реализация на платформенном базисе | Принимают платформенные решения отдельными gap-задачами, не задерживая DTF |
 
 Каждый пакет ниже должен дать: нормативный текст, ссылки на первоисточники, проверку

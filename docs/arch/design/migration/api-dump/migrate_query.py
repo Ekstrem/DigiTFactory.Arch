@@ -77,12 +77,12 @@ def migrate():
             aid = existing.get('queryApiId') or existing.get('id')
             if existing.get('status') == 'Draft' and aid and endpoints:
                 save = {k: v for k, v in body.items() if k != 'designId'}
-                save['expectedVersion'] = existing['version']
+                save['expectedRevision'] = existing.get('revision')
                 sd, rd = call('POST', f'/query-apis/{aid}/draft', save)
                 line += f' | SaveDraft {sd} → v{(rd or {}).get("version")}'
                 if sd != 200: line += f' | {(rd or {}).get("reasons")}'
                 if target == 'Published' and sd == 200:
-                    s2, r2 = call('POST', f'/query-apis/{aid}/publish', {'expectedVersion': rd['version']})
+                    s2, r2 = call('POST', f'/query-apis/{aid}/publish', {'expectedRevision': rd.get('revision')})
                     line += f' | Publish {s2} → {(r2 or {}).get("status")}'
                     if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:150]}'
             print(line, flush=True); results.append((ctx_name, 200)); continue
@@ -92,7 +92,7 @@ def migrate():
         line = f'{ctx_name[:34]:34} Start {s1} → {(r1 or {}).get("status")} v{(r1 or {}).get("version")}'
         if s1 != 200: line += f' | {str((r1 or {}).get("reasons"))[:150]}'
         else:
-            s2, r2 = call('POST', f'/query-apis/{qid}/publish', {'expectedVersion': r1['version']})
+            s2, r2 = call('POST', f'/query-apis/{qid}/publish', {'expectedRevision': r1.get('revision')})
             line += f' | Publish {s2} → {(r2 or {}).get("status")}'
             if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:150]}'
         print(line, flush=True); results.append((ctx_name, s1))
