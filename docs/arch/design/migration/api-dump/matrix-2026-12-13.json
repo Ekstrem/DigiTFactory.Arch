@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T02:05:16+00:00",
+  "generatedAt": "2026-12-13T11:25:25+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -38,21 +38,21 @@
       "activeFixtures": 0
     },
     "cmd": {
-      "total": 162,
-      "active": 18,
-      "activeProducts": 14,
+      "total": 180,
+      "active": 32,
+      "activeProducts": 28,
       "activeFixtures": 4
     },
     "qry": {
-      "total": 29,
-      "active": 14,
-      "activeProducts": 14,
+      "total": 102,
+      "active": 25,
+      "activeProducts": 25,
       "activeFixtures": 0
     },
     "mv": {
-      "total": 17,
-      "active": 10,
-      "activeProducts": 10,
+      "total": 32,
+      "active": 25,
+      "activeProducts": 25,
       "activeFixtures": 0
     }
   },
