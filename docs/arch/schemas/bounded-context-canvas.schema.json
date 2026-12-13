@@ -82,8 +82,9 @@
       }
     },
     "version": {
-      "type": "integer",
-      "minimum": 1
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "Семантическая версия документа MAJOR.MINOR (ADR-005); аннотации её не меняют"
     },
     "inbound": {
       "type": "array",
@@ -146,6 +147,11 @@
       ],
       "pattern": "^[a-f0-9]{64}$",
       "description": "SHA-256 канонизированных sourceFields (аннотации/провенанс). Меняется при записи аннотаций и НЕ влияет на version и contentHash (ADR-004, решение владельца 2026-12-13 «Version — инвариант»); отсутствует = аннотаций нет"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Технический монотонный счётчик записей для optimistic concurrency (ADR-005): +1 на каждое сохранение канонического содержания, аннотации не меняют"
     }
   },
   "$defs": {
