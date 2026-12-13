@@ -34,19 +34,46 @@ def active_doc(artifact, design_id):
     if not live: return None, 'deprecated-only' if docs else 'empty'
     return max(live, key=lambda d: d.get('version') or 0), None
 
+def list_all(artifact):
+    """Все документы реестра с пагинацией до total (pageSize<=100 — лимит сервиса)."""
+    items, page, total = [], 1, None
+    while True:
+        data = get(f'/{artifact}?page={page}&pageSize=100')
+        chunk = data.get('items') or []
+        total = data.get('total') or total
+        items.extend(chunk)
+        if not chunk or (total is not None and len(items) >= total): break
+        page += 1
+    return items, total
+
 def registry_totals():
     """total (все версии, включая Deprecated) и active по каждому реестру — чтобы «97» не читалось как «97 API»."""
     out = {}
     for artifact, _k, short in ARTIFACTS:
         try:
-            page = get(f'/{artifact}?page=1&pageSize=100')
-            items = page.get('items') or []
-            total = page.get('total')
+            items, total = list_all(artifact)
             active = sum(1 for i in items if i.get('status') != 'Deprecated')
             out[short] = {'total': total, 'active': active}
         except Exception as e:
             out[short] = {'total': None, 'active': None, 'error': type(e).__name__}
     return out
+
+def showcase_groups():
+    """Эталонная подпись витрины: группы по project из реестра BCC — {project: {total, active}}.
+    Браузерный прибор (@FE/@TE) сверяет data-group-count/data-registry-total с этим срезом."""
+    try:
+        items, total = list_all('bounded-contexts')
+    except Exception as e:
+        return {'error': type(e).__name__}
+    groups = {}
+    for i in items:
+        proj = i.get('project') or '—'
+        g = groups.setdefault(proj, {'total': 0, 'active': 0})
+        g['total'] += 1
+        if i.get('status') != 'Deprecated': g['active'] += 1
+    return {'groups': groups,
+            'totals': {'total': total, 'active': sum(g['active'] for g in groups.values())},
+            'note': 'подпись витрины = «N (активных M)»; группы считают ВСЕ документы, active — не-Deprecated'}
 
 def main():
     idm = json.loads(IDM.read_text(encoding='utf-8-sig'))
@@ -77,15 +104,18 @@ def main():
         return sum(1 for r in rows if r[short]['status'] == status)
     summary = {s: {'Published': count(s, 'Published'), 'Draft': count(s, 'Draft')} for _a, _k, s in ARTIFACTS}
     totals = registry_totals()
+    showcase = showcase_groups()
     print('\nИТОГ по 14 контекстам:', json.dumps(summary, ensure_ascii=False))
     print('РЕЕСТРЫ (total=все версии включая Deprecated; active=не-Deprecated):', json.dumps(totals, ensure_ascii=False))
+    if 'groups' in showcase:
+        print('ВИТРИНА (подпись групп):', ' | '.join(f"{k} {v['total']} ({v['active']})" for k, v in sorted(showcase['groups'].items())))
     if errors:
         print('\nНЕ СМОГ ПОСМОТРЕТЬ (exit 2):')
         for e in errors: print('  ', e)
 
     out = {'generatedAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(timespec='seconds'),
            'method': 'GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated',
-           'contexts': len(rows), 'summary': summary, 'registryTotals': totals, 'rows': rows, 'errors': errors,
+           'contexts': len(rows), 'summary': summary, 'registryTotals': totals, 'showcase': showcase, 'rows': rows, 'errors': errors,
            'note': 'total — все документы реестра, ВКЛЮЧАЯ Deprecated-версии: каждый revise/deprecate создаёт версию; active — только не-Deprecated. «total» не равно количеству контекстов.'}
     json_path = None
     if '--json' in sys.argv:

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:56:27+00:00",
+  "generatedAt": "2026-12-13T01:21:16+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -26,7 +26,7 @@
   },
   "registryTotals": {
     "bcc": {
-      "total": 86,
+      "total": 89,
       "active": 52
     },
     "adc": {
@@ -34,7 +34,7 @@
       "active": 45
     },
     "cmd": {
-      "total": 97,
+      "total": 113,
       "active": 14
     },
     "qry": {
@@ -45,6 +45,39 @@
       "total": 17,
       "active": 10
     }
+  },
+  "showcase": {
+    "groups": {
+      "DTF": {
+        "total": 21,
+        "active": 5
+      },
+      "XDiary": {
+        "total": 11,
+        "active": 11
+      },
+      "Chat": {
+        "total": 21,
+        "active": 5
+      },
+      "CreditBank": {
+        "total": 14,
+        "active": 14
+      },
+      "EShop": {
+        "total": 17,
+        "active": 17
+      },
+      "—": {
+        "total": 5,
+        "active": 0
+      }
+    },
+    "totals": {
+      "total": 89,
+      "active": 52
+    },
+    "note": "подпись витрины = «N (активных M)»; группы считают ВСЕ документы, active — не-Deprecated"
   },
   "rows": [
     {
