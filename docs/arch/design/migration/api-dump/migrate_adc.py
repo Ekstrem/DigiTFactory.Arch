@@ -2,7 +2,7 @@
 
 Владелец 17:44: миграция данных — работа архитектора через API.
 Правила: designId по identity-map; targetStatus из манифеста; verification не подставляется;
-sourceText секций сохраняется в sourceFields (канон «свободный текст → source*»).
+sourceText секций сохраняется в sourceFields (правило «свободный текст → source*», решение @EX 12-09).
 """
 import json, re, sys, urllib.request, urllib.error, uuid
 from pathlib import Path
@@ -194,7 +194,7 @@ def migrate(only=None):
         if not vos:
             vos = [{'name': agg, 'isRoot': True, 'attributes': []}]
         vo_names = {v['name'].lower() for v in vos}
-        # inputVo: ТОЛЬКО объявленные VO; свободный текст остаётся в sourceText (канон «как есть»)
+        # inputVo: ТОЛЬКО объявленные VO; свободный текст остаётся в sourceText (правило «как есть», решение владельца 12-10)
         for c in cmds:
             c['inputVo'] = [v for v in c['inputVo'] if v.lower() in vo_names]
         # «(нет)» — не имя state: заменяем на 'New' (канонический initial), текст сохранён в sourceText

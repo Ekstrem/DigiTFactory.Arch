@@ -1,7 +1,7 @@
 """Загрузка доменов CreditBank и EShop в живой реестр BCC (поручение владельца 2026-12-12).
 
 designId = uuid5(NS, '<Project>/<path>'); project = CreditBank / EShop; verification не подставляется;
-исходные секции — в sourceFields.sourceText (канон «как есть»).
+исходные секции — в sourceFields.sourceText (правило «как есть», решение владельца 12-10).
 """
 import json, re, sys, urllib.request, urllib.error, uuid
 from pathlib import Path

@@ -37,7 +37,7 @@ def parse_get_table(text):
     return endpoints
 
 def dtos_for(endpoints):
-    """Каждому эндпоинту — list-DTO с пагинацией (канон: list = items+pagination, поле с sourceColumn)."""
+    """Каждому эндпоинту — list-DTO с пагинацией (правило: list = items+pagination, поле с sourceColumn — 4-query-api)."""
     dtos = []
     for ep in endpoints:
         name = ep['responseDto']

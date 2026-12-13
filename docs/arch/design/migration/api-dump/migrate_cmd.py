@@ -2,7 +2,7 @@
 
 Владелец 17:44/17:12: миграция данных — работа архитектора через API.
 Правила: designId (commandApiId) по identity-map; targetStatus из манифеста;
-verification не подставляется; исходный markdown секций — в sourceFields (канон «как есть»).
+verification не подставляется; исходный markdown секций — в sourceFields (правило «как есть», решение владельца 12-10).
 """
 import json, re, sys, urllib.request, urllib.error, uuid
 from pathlib import Path
