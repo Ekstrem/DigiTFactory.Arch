@@ -168,10 +168,10 @@
       },
       "additionalProperties": false
     },
-    "modelVersion": {
+    "modelEdition": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
-      "description": "Семантическая версия МОДЕЛИ контекста/агрегата, MAJOR.MINOR (ADR-005). Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации её не меняют"
+      "description": "Издание МОДЕЛИ контекста/агрегата, MAJOR.MINOR. Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации его не меняют (ADR-005)"
     }
   },
   "$defs": {

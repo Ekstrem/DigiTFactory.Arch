@@ -1,4 +1,4 @@
-# ADR-005: Версионирование документа — `modelVersion` MAJOR.MINOR (2026-12-13)
+# ADR-005: Версионирование документа — `modelEdition` MAJOR.MINOR (2026-12-13)
 
 Статус: принято @AR по решению владельца. Заменяет часть ADR-004 («version — счётчик канонического содержания»).
 
@@ -20,18 +20,18 @@
 фреймворка, **она не пересматривается и не переименовывается**. Мы же ввели поле `version` **для другой
 сущности** — документа дизайна контекста/агрегата — и получили два разных `version` в одном словаре.
 
-Исправление: у документа поле называется **`modelVersion`**. Слово `version` остаётся за EDM-агрегатом.
+Исправление: у документа поле называется **`modelEdition`**. Слово `version` остаётся за EDM-агрегатом.
 
 | Сущность | Поле | Смысл |
 |---|---|---|
 | Агрегат (EDM) | `Version` (long) | как в EDM: Unix ms timestamp, ставит фреймворк. **Не трогаем** |
-| Документ дизайна | **`modelVersion`** (string `MAJOR.MINOR`) | семантическая версия модели контекста/агрегата |
+| Документ дизайна | **`modelEdition`** (string `MAJOR.MINOR`) | семантическая версия модели контекста/агрегата |
 | Контракт сервиса | `apiVersion` (string) | версия HTTP/MCP-контракта (как было) |
 | Документ, технический счётчик | `revision` (long) | монотонный счётчик записей для optimistic concurrency |
 
-## 2. `modelVersion`: MAJOR.MINOR
+## 2. `modelEdition`: MAJOR.MINOR
 
-`modelVersion` — семантическая версия **модели**, которую описывает документ.
+`modelEdition` — семантическая версия **модели**, которую описывает документ.
 
 | Изменение | MAJOR | MINOR |
 |---|---|---|
@@ -52,18 +52,18 @@
 
 ## 3. Конкурентность
 
-`modelVersion` семантическая и может не меняться при нескольких сохранениях, поэтому защита от
+`modelEdition` семантическая и может не меняться при нескольких сохранениях, поэтому защита от
 одновременной правки — на отдельном техническом поле:
 
 - `revision` (long) — **монотонный счётчик записей**: +1 на каждое сохранение канонического содержания;
   аннотации (`sourceFields`) увеличивают **только** `sourceFieldsHash`, `revision` — нет.
 - `SaveDraft` принимает `expectedRevision` (обязательно для правки существующего черновика); `409` при
-  несовпадении. `modelVersion` в запросе — объявляемая, проверяется семантически.
+  несовпадении. `modelEdition` в запросе — объявляемая, проверяется семантически.
 - `contentHash` — хеш канонизированного документа; `sourceFieldsHash` — хеш аннотаций (ADR-004 §3).
 
 ## 4. Критерий приёмки (измеримый)
 
-`SaveDraft` с diff `sourceFields` → 200; readback: поле применилось, `modelVersion` **та же**, `revision`
+`SaveDraft` с diff `sourceFields` → 200; readback: поле применилось, `modelEdition` **та же**, `revision`
 **тот же**, `sourceFieldsHash` **изменился**, `total` не вырос. Негативный: save с идентичными
 `sourceFields` → `sourceFieldsHash` не меняется (no-op).
 
@@ -72,19 +72,19 @@
 ## 5. Связь версии микросервиса и документа (эволюционно)
 
 Владелец: «должна быть связь в версионировании микросервиса и наших документов… эволюционно потом
-обработаем». Заготовка, без реализации: микросервис наследует `modelVersion` документа на момент выкатки;
+обработаем». Заготовка, без реализации: микросервис наследует `modelEdition` документа на момент выкатки;
 MAJOR документа → MAJOR сервиса, MINOR документа → MINOR сервиса; расхождение фиксируется
-`verification.serviceSha` + `verification.documentVersion` (ADR-002).
+`verification.serviceSha` + `verification.modelEdition` (ADR-002).
 
 ## 6. Что меняется в реализации (для @MRD)
 
-- Все пять сервисов: `version` в DTO документа → **`modelVersion`** (string `^\d+\.\d+$`); добавляется
+- Все пять сервисов: `version` в DTO документа → **`modelEdition`** (string `^\d+\.\d+$`); добавляется
   `revision` (long); `expectedVersion` → `expectedRevision`; `sourceFieldsHash`.
 - EDM-агрегаты и `Version` (timestamp) **не меняются** — это разные сущности и разные имена.
-- Схемы (`docs/arch/schemas/*.schema.json`): `modelVersion`, `revision`, `contentHash` (в detail всегда,
+- Схемы (`docs/arch/schemas/*.schema.json`): `modelEdition`, `revision`, `contentHash` (в detail всегда,
   у Draft `null`), `publication` (read-only), `sourceFieldsHash`.
 - Легаси-чтение: существующие числовые значения читаются как `MAJOR=1`, `MINOR=N-1` (`v1 → 1.0`,
   `v7 → 1.6`) — это правило отображения при чтении, не миграция данных; `revision` = прежний числовой.
-- Named-тесты: `canonical_change_bumps_minor`, `annotation_change_does_not_change_model_version`,
+- Named-тесты: `canonical_change_bumps_minor`, `annotation_change_does_not_change_model_edition`,
   `annotation_change_does_not_change_revision`, `stale_expected_revision_returns_409`;
   MAJOR-тест отложен до первого реализованного сервиса.
