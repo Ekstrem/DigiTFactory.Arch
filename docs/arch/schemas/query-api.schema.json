@@ -159,6 +159,11 @@
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
       "description": "Издание МОДЕЛИ контекста/агрегата, MAJOR.MINOR. Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации его не меняют (ADR-005)"
+    },
+    "noEndpointsReason": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "Причина пустого списка GET endpoints (контекст без чтения / endpoints только в MCP). Publish: ≥1 GET endpoint ИЛИ непустая причина (правило «пустота — объявление, не молчание»). В detail присутствует ВСЕГДА, null допустим (ADR-005: ключ всегда, null вместо отсутствия)."
     }
   },
   "$defs": {
