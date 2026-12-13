@@ -1,0 +1,480 @@
+{
+  "generatedAt": "2026-12-13T00:54:45+00:00",
+  "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
+  "contexts": 17,
+  "summary": {
+    "bcc": {
+      "Published": 13,
+      "Draft": 3
+    },
+    "adc": {
+      "Published": 4,
+      "Draft": 10
+    },
+    "cmd": {
+      "Published": 0,
+      "Draft": 14
+    },
+    "qry": {
+      "Published": 8,
+      "Draft": 6
+    },
+    "mv": {
+      "Published": 8,
+      "Draft": 2
+    }
+  },
+  "rows": [
+    {
+      "context": "BC-Messages",
+      "designId": "55bfdaf2-f40d-533b-85f6-610c07d60648",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 4,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": 1
+      },
+      "mv": {
+        "status": "Published",
+        "version": 10
+      }
+    },
+    {
+      "context": "BC-Agents",
+      "designId": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
+      "bcc": {
+        "status": "Draft",
+        "version": 2
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": 1
+      },
+      "mv": {
+        "status": "Draft",
+        "version": 7
+      }
+    },
+    {
+      "context": "BC-Access-Control",
+      "designId": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
+      "bcc": {
+        "status": "Draft",
+        "version": 2
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": 1
+      },
+      "mv": {
+        "status": "Draft",
+        "version": 7
+      }
+    },
+    {
+      "context": "BC-Communication",
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": null,
+        "version": null
+      },
+      "cmd": {
+        "status": null,
+        "version": null
+      },
+      "qry": {
+        "status": null,
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Board",
+      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "bcc": {
+        "status": "Draft",
+        "version": 4
+      },
+      "adc": {
+        "status": null,
+        "version": null
+      },
+      "cmd": {
+        "status": null,
+        "version": null
+      },
+      "qry": {
+        "status": null,
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Analytics",
+      "designId": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 4,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": 2
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-AppleHealthGateway",
+      "designId": "7cd653db-7b88-515d-852f-90f9ced772c9",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Published",
+        "version": 7
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 2
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Catalog",
+      "designId": "c21c7570-f33e-5116-b876-67580d4ec4fd",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Published",
+        "version": 14
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 6
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": "Published",
+        "version": 11
+      }
+    },
+    {
+      "context": "BC-Client",
+      "designId": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Published",
+        "version": 7
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 4,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": 1
+      },
+      "mv": {
+        "status": "Published",
+        "version": 10
+      }
+    },
+    {
+      "context": "BC-DailyMetrics",
+      "designId": "25f98486-93ce-5f7f-8dce-689d21b32415",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 4
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": "Published",
+        "version": 11
+      }
+    },
+    {
+      "context": "BC-GarminGateway",
+      "designId": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 6
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 3
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Journal",
+      "designId": "5906bb03-fbef-5c38-a46b-44405d61b637",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 13
+      },
+      "qry": {
+        "status": "Draft",
+        "version": 1
+      },
+      "mv": {
+        "status": "Published",
+        "version": 11
+      }
+    },
+    {
+      "context": "BC-Partners",
+      "designId": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Published",
+        "version": 14
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 4,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": "Published",
+        "version": 11
+      }
+    },
+    {
+      "context": "BC-Portability",
+      "designId": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 5
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 3
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Privacy",
+      "designId": "39cf3b25-f630-582f-9499-c3129cc18781",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 6
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 5
+      },
+      "qry": {
+        "status": "Published",
+        "version": 3
+      },
+      "mv": {
+        "status": "Published",
+        "version": 11
+      }
+    },
+    {
+      "context": "BC-SomaticSeries",
+      "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
+      "bcc": {
+        "status": "Published",
+        "version": 7
+      },
+      "adc": {
+        "status": "Draft",
+        "version": 7
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": 2,
+        "uriName": null,
+        "noEndpointsReason": false,
+        "endpoints": 1
+      },
+      "qry": {
+        "status": "Published",
+        "version": 2
+      },
+      "mv": {
+        "status": "Published",
+        "version": 11
+      }
+    },
+    {
+      "context": "Discovery",
+      "designId": "99b30137-d5f0-5358-ab3e-5e60eaeaa509",
+      "bcc": {
+        "status": null,
+        "version": null
+      },
+      "adc": {
+        "status": null,
+        "version": null
+      },
+      "cmd": {
+        "status": null,
+        "version": null
+      },
+      "qry": {
+        "status": null,
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    }
+  ],
+  "errors": []
+}
