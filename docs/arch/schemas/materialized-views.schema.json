@@ -73,11 +73,6 @@
         }
       }
     },
-    "version": {
-      "type": "string",
-      "pattern": "^\\d+\\.\\d+$",
-      "description": "Семантическая версия документа MAJOR.MINOR (ADR-005); аннотации её не меняют"
-    },
     "views": {
       "type": "array",
       "minItems": 1,
@@ -136,6 +131,11 @@
         }
       },
       "additionalProperties": false
+    },
+    "modelVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "Семантическая версия МОДЕЛИ контекста/агрегата, MAJOR.MINOR (ADR-005). Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации её не меняют"
     }
   },
   "$defs": {
