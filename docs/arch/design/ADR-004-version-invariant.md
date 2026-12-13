@@ -37,13 +37,16 @@
 
 Версия больше не защищает аннотации, поэтому вводится отдельная ось:
 
-- `sourceFieldsVersion` (целое, монотонное) — счётчик изменений **только** `sourceFields`;
-  увеличивается на каждой записи аннотаций, не влияет на `version`/`contentHash`.
-- `SaveDraft` принимает `expectedSourceFieldsVersion` (опционально): если передан и не совпал —
+- `sourceFieldsHash` (string, SHA-256 канонизированных `sourceFields`) — **хеш аннотаций, не счётчик**:
+  меняется при любой записи аннотаций и не влияет на `version`/`contentHash`. Выбран хеш, а не счётчик,
+  именно чтобы не вводить «Version+1» под другим именем: версии у аннотаций нет вовсе.
+- `SaveDraft` принимает `expectedSourceFieldsHash` (опционально): если передан и не совпал —
   `409` (тот же класс конфликта, что и по `version`, но по своей оси).
-- Если `expectedSourceFieldsVersion` не передан — запись применяется (last-write-wins) **и это
-  объявлено**: ответ содержит `sourceFieldsVersion`, клиент обязан его сохранить для следующей записи.
-- DTO ответа (`CanvasDetailResponse`) отдаёт `sourceFieldsVersion` рядом с `version`.
+- Если `expectedSourceFieldsHash` не передан — запись применяется (last-write-wins) **и это
+  объявлено**: ответ содержит `sourceFieldsHash`, клиент обязан его сохранить для следующей записи.
+- `sourceFieldsHash` = SHA-256 канонизированного JSON `sourceFields` (ключи отсортированы, пробелы
+  нормализованы) — тот же приём канонизации, что у `ContentHash`.
+- DTO ответа (`CanvasDetailResponse`) отдаёт `sourceFieldsHash` рядом с `version`.
 
 ## 4. Как проверять применение (замена «v2+»)
 
@@ -51,23 +54,24 @@
 
 1. `SaveDraft` с изменённым `sourceFields` при неизменном каноническом содержимом → `200`.
 2. `GET` → `sourceFields` содержит новое значение; `version` **тот же**; `contentHash` **тот же**;
-   `sourceFieldsVersion` **+1**.
-3. Негативный контроль: `SaveDraft` с прежним `sourceFields` → `sourceFieldsVersion` не меняется.
+   `sourceFieldsHash` **изменился**.
+3. Негативный контроль: `SaveDraft` с прежним `sourceFields` → `sourceFieldsHash` не меняется (no-op).
 
 ## 5. Что меняется в реализации (для @MRD)
 
 - Сравнение no-op: каноническое содержимое сравнивается по `contentHash`; `sourceFields`
-  сравниваются отдельно и **не** создают новую версию, но применяются и увеличивают
-  `sourceFieldsVersion`. (Пункт «в» шестого SHA переформулирован: diff применяется, версия нет.)
+  сравниваются отдельно и **не** создают новую версию, но применяются и меняют
+  `sourceFieldsHash`. (Пункт «в» шестого SHA переформулирован: diff применяется, версия нет.)
 - `verification` (ADR-002) ведёт себя так же — отдельная ось, не версия.
-- Named-тесты: `save_changes_source_fields_without_version_bump` (+ `…_bumps_sourceFieldsVersion`),
+- Named-тесты: `save_changes_source_fields_without_version_bump` (+ `…_changes_source_fields_hash`),
   `save_changes_canonical_content_bumps_version`,
-  `save_rejects_stale_expected_source_fields_version`.
-- Все пять сервисов — одинаково; `sourceFieldsVersion` в схемах и `CanvasDetailResponse`.
+  `save_rejects_stale_expected_source_fields_hash`.
+- Все пять сервисов — одинаково; `sourceFieldsHash` в схемах и `CanvasDetailResponse`.
 
 ## 6. Совместимость
 
-- Документы, у которых `sourceFieldsVersion` отсутствует, читаются как `0`; первая запись аннотаций
-  даёт `1`.
-- Клиент DMA (@FE) показывает аннотации из detail и отправляет `expectedSourceFieldsVersion`
+- Документы, у которых `sourceFieldsHash` отсутствует (`null`), читаются как «аннотаций нет»;
+  первая запись аннотаций его заполняет. Пустой `sourceFields {}` и `null` различаются: `{}` — аннотации
+  стёрты намеренно, `null` — их не было.
+- Клиент DMA (@FE) показывает аннотации из detail и отправляет `expectedSourceFieldsHash`
   при правке из формы; приборы (@FE/@TE/@DO) отказываются от критерия «v2+».

@@ -120,11 +120,13 @@
       "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
       "description": "Slug-сегмент URI: сегмент после /api/v<major>/ сравнивается с uriName, если задан, иначе с contextName (решение @AR 2026-12-11)"
     },
-    "sourceFieldsVersion": {
-      "type": "integer",
-      "minimum": 0,
-      "description": "Счётчик изменений ТОЛЬКО sourceFields (аннотации/провенанс), не влияет на version и contentHash (ADR-004, решение владельца 2026-12-13 «Version — инвариант»); отсутствует = 0",
-      "default": 0
+    "sourceFieldsHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 канонизированных sourceFields (аннотации/провенанс). Меняется при записи аннотаций и НЕ влияет на version и contentHash (ADR-004, решение владельца 2026-12-13 «Version — инвариант»); отсутствует = аннотаций нет"
     }
   },
   "$defs": {
