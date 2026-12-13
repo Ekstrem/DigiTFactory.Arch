@@ -122,14 +122,14 @@ frontend и MCP сохраняют канвас атомарно, а не нез
 | Логическое событие | Когда порождается | Требование к данным |
 |--------------------|-------------------|---------------------|
 | `BoundedContextCanvasStarted` | После StartCanvas | Root + Identity + исходный документ |
-| `BoundedContextCanvasDraftSaved` | После SaveCanvasDraft при изменённом ContentHash | Достаточно данных для восстановления документы дизайнаического документа и истории |
+| `BoundedContextCanvasDraftSaved` | После SaveCanvasDraft при изменённом ContentHash | Достаточно данных для восстановления канонического документа и истории |
 | `BoundedContextCanvasPublished` | После PublishCanvas | Draft + Publication |
 | `BoundedContextCanvasRevised` | После ReviseCanvas | Root, версия и метаданные команды |
 | `BoundedContextCanvasDeprecated` | После DeprecateCanvas | Root, версия, Reason и метаданные команды |
 
 **Открытый контрактный вопрос:** событие содержит полный `Root+Identity+Document`
 или diff VO. Этот выбор не делается неявно. В любом случае replay обязан восстанавливать
-тот же документы дизайнаический документ, а incremental projection и clean Rebuild — совпадать.
+тот же канонический документ, а incremental projection и clean Rebuild — совпадать.
 
 Пять логических имён не обязаны быть пятью Rust-типами события; wire-имя, envelope и
 `CommandName` фиксируются отдельным контрактом сериализации.

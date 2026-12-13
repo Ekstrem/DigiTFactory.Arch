@@ -5,7 +5,7 @@
 Канон: viewDefinition требует viewKey/tableName/type/queryApi/readModelClass/columns/projections/indexes;
 индекс PK обязателен для Publish; queryContract.pagination 1..100; source = `Event.field` или `Formula: …`.
 """
-import json, re, sys, urllib.request, urllib.error, uuid
+import json, re, sys, time, urllib.request, urllib.error, uuid
 from pathlib import Path
 
 KEY = Path(r'C:\Users\About\Documents\DTF\secrets\bcc-preview-apikey.txt').read_text(encoding='utf-8').strip()
@@ -18,14 +18,20 @@ TYPES = {'основная': 'Основная', 'специализирован
 ACTIONS = {'insert': 'INSERT', 'update': 'UPDATE', 'delete': 'DELETE', 'upsert': 'UPSERT'}
 
 def call(method, path, body=None):
-    req = urllib.request.Request(HOST + path, data=json.dumps(body).encode() if body is not None else None, headers=HDR, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=25) as r:
-            return r.status, json.loads(r.read().decode('utf-8'))
-    except urllib.error.HTTPError as e:
-        raw = e.read().decode('utf-8', errors='replace')
-        try: return e.code, json.loads(raw)
-        except Exception: return e.code, {'raw': raw[:300]}
+    last = None
+    for attempt in range(4):
+        req = urllib.request.Request(HOST + path, data=json.dumps(body).encode() if body is not None else None, headers=HDR, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status, json.loads(r.read().decode('utf-8'))
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode('utf-8', errors='replace')
+            try: return e.code, json.loads(raw)
+            except Exception: return e.code, {'raw': raw[:300]}
+        except Exception as e:
+            last = e
+            time.sleep(2 + attempt * 2)
+    raise last
 
 def section(text, start, ends):
     i = text.find(start)
@@ -181,7 +187,9 @@ def migrate(dry=False, only=None):
         if not f: continue
         p = parse_mv(f.read_text(encoding='utf-8-sig', errors='replace'))
         did = str(uuid.uuid5(uuid.UUID(NS), f'CreditBank/ContextMap/{d.name}'))
-        body = {'designId': did, 'contextName': p['contextName'], 'views': p['views']}
+        body = {'designId': did, 'contextName': p['contextName'], 'views': p['views'],
+                'sourceFields': {'project': 'CreditBank',
+                                 'migration.sourceRef': {'repository': 'CreditBank', 'path': d.name, 'sourceKind': 'example'}}}
         line = f"{d.name[:30]:30} views={len(p['views']):2} cols={sum(len(v['columns']) for v in p['views']):3} proj={sum(len(v['projections']) for v in p['views']):2}"
         if dry: print(line, flush=True); continue
         s, docs = call('GET', f'/materialized-views/by-design/{did}')
@@ -190,23 +198,23 @@ def migrate(dry=False, only=None):
         if ex:
             aid = ex.get('materializedViewId') or ex.get('id')
             if ex.get('status') == 'Published':
-                s0, r0 = call('POST', f'/materialized-views/{aid}/revise', {'expectedVersion': ex['version']})
+                s0, r0 = call('POST', f'/materialized-views/{aid}/revise', {'expectedRevision': ex.get('revision')})
                 line += f' | Revise {s0}'
                 if s0 != 200: print(line, flush=True); continue
-                ex['version'] = r0['version']
+                ex['revision'] = r0.get('revision')
             save = {k: v for k, v in body.items() if k != 'designId'}
-            save['expectedVersion'] = ex['version']
+            save['expectedRevision'] = ex.get('revision')
             s1, r1 = call('POST', f'/materialized-views/{aid}/draft', save)
             line += f' | Save {s1}'
             if s1 != 200: print(line, f'| {str((r1 or {}).get("reasons"))[:180]}', flush=True); continue
-            s2, r2 = call('POST', f'/materialized-views/{aid}/publish', {'expectedVersion': r1['version']})
+            s2, r2 = call('POST', f'/materialized-views/{aid}/publish', {'expectedRevision': r1.get('revision')})
             line += f' | Publish {s2} → {(r2 or {}).get("status")}'
             if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:180]}'
             print(line, flush=True); continue
         s1, r1 = call('POST', '/materialized-views', body)
         line += f' | Start {s1}'
         if s1 != 200: print(line, f'| {str((r1 or {}).get("reasons"))[:180]}', flush=True); continue
-        s2, r2 = call('POST', f'/materialized-views/{r1["materializedViewId"]}/publish', {'expectedVersion': r1['version']})
+        s2, r2 = call('POST', f'/materialized-views/{r1["materializedViewId"]}/publish', {'expectedRevision': r1.get('revision')})
         line += f' | Publish {s2} → {(r2 or {}).get("status")}'
         if s2 != 200: line += f' | {str((r2 or {}).get("reasons"))[:180]}'
         print(line, flush=True)

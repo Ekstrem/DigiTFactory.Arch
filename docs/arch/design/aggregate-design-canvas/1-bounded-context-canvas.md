@@ -3,7 +3,7 @@
 > **Ревизия:** 0.1, в проектировании  
 > **Вкладка DMA:** 2. Aggregate Design  
 > **Источники:** [DMA Aggregate Canvas](../../../../../DMA/src/canvases/AggregateCanvas.jsx), [EDM template](../../../../../edm-skills/common/aggregate-design-canvas.md), [BCC 0.2](../bounded-context-canvas/1-bounded-context-canvas.md)  
-> **Документы дизайнаическая JSON Schema:** [aggregate-design-canvas.schema.json](../../schemas/aggregate-design-canvas.schema.json)
+> **Каноническая JSON Schema:** [aggregate-design-canvas.schema.json](../../schemas/aggregate-design-canvas.schema.json)
 
 ## 1. Имя
 
@@ -17,7 +17,7 @@
 нагрузку и размер.
 
 Сохранять описание как версионируемый документ с черновиком и публикацией, проверять
-полноту и согласованность и поставлять документы дизайнаические определения для Command API,
+полноту и согласованность и поставлять канонические определения для Command API,
 Materialized Views и последующей реализации.
 
 Контекст описывает агрегаты, но **не исполняет их предметное поведение** и не определяет
@@ -53,7 +53,7 @@ Materialized Views и последующей реализации.
 | CommandApiCanvas | Handled Commands, входные VO, lifecycle и Created Events | Опубликованный Aggregate Design Document |
 | MaterializedViews | Created Events и изменённые VO | Опубликованный каталог событий |
 | QueryApiCanvas | Throughput/Size и сведения о lifecycle для согласования чтения | Published Language |
-| DMA / MCP-клиент | Документы дизайнаический документ, статус, версия и ошибки согласованности | JSON / Markdown; контракт проектируется |
+| DMA / MCP-клиент | Канонический документ, статус, версия и ошибки согласованности | JSON / Markdown; контракт проектируется |
 | Реализация производимого сервиса | Проверенные VO, команды, инварианты, события и storage requirements | Published Aggregate Design |
 | Анализ дизайна | Опубликованные документы и связи для проверки межагрегатных правил | События публикации; wire-format проектируется |
 
@@ -114,7 +114,7 @@ Materialized Views и последующей реализации.
 ### Открытые вопросы следующих канвасов
 
 - Точная схема `aggregateDesignId`, `aggregateKey`, версий и ссылки на BCC.
-- Типы, обязательность и кардинальность атрибутов VO в документы дизайнаической JSON Schema.
+- Типы, обязательность и кардинальность атрибутов VO в канонической JSON Schema.
 - Является ли отсутствие Created Events допустимым read-only агрегатом и как это обозначать.
 - Правила no-op, ContentHash и full-document/diff событий самого AggregateDesignCanvas.
 - Какие проверки state machine обязательны: unreachable states, cycles, duplicate terminal,

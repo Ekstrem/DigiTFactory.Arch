@@ -25,7 +25,7 @@
 | Resource | Содержимое | Источник |
 |---|---|---|
 | `dtf://bounded-contexts` | Реестр с `designId/name/status/version/updatedAt` и полным filtered total | Query API реестра |
-| `dtf://bounded-context-canvas/{id}` | Полный документы дизайнаический документ | `bc_canvases` |
+| `dtf://bounded-context-canvas/{id}` | Полный канонический документ | `bc_canvases` |
 | `dtf://bounded-context-canvas/{id}/history` | Версии с `eventName/contentHash/changedAt` | `bc_canvas_history` |
 | `dtf://bounded-context-canvas/{id}/markdown` | Детерминированный Markdown | Сохранённый документ |
 

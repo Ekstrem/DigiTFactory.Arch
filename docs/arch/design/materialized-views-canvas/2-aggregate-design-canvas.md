@@ -116,8 +116,8 @@ Projection failure после durable success не скрывается: тре�
 
 | Authoring-событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `MaterializedViewStarted` | После StartMaterializedView | Полный документы дизайнаический документ |
-| `MaterializedViewDraftSaved` | После SaveMaterializedViewDraft при изменённом ContentHash | Полный документы дизайнаический документ |
+| `MaterializedViewStarted` | После StartMaterializedView | Полный канонический документ |
+| `MaterializedViewDraftSaved` | После SaveMaterializedViewDraft при изменённом ContentHash | Полный канонический документ |
 | `MaterializedViewPublished` | После PublishMaterializedView | Полный документ + Publication |
 | `MaterializedViewRevised` | После ReviseMaterializedView | Полный документ |
 | `MaterializedViewDeprecated` | После DeprecateMaterializedView | Полный документ + Reason |

@@ -108,8 +108,8 @@ Deprecated терминален; новая версия API создаётся 
 
 | Authoring-событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `CommandApiStarted` | После StartCommandApi | Полный документы дизайнаический документ |
-| `CommandApiDraftSaved` | После SaveCommandApiDraft при изменённом ContentHash | Полный документы дизайнаический документ |
+| `CommandApiStarted` | После StartCommandApi | Полный канонический документ |
+| `CommandApiDraftSaved` | После SaveCommandApiDraft при изменённом ContentHash | Полный канонический документ |
 | `CommandApiPublished` | После PublishCommandApi | Полный документ + Publication |
 | `CommandApiRevised` | После ReviseCommandApi | Полный документ |
 | `CommandApiDeprecated` | После DeprecateCommandApi | Полный документ + Reason |

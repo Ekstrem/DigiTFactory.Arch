@@ -126,8 +126,8 @@ Legacy аннотированные `fields` сохраняются в `sourceFi
 
 | Операция | Authoring event | Payload |
 |---|---|---|
-| Start | `QueryApiStarted` | Полный документы дизайнаический документ |
-| Save changed | `QueryApiDraftSaved` | Полный документы дизайнаический документ |
+| Start | `QueryApiStarted` | Полный канонический документ |
+| Save changed | `QueryApiDraftSaved` | Полный канонический документ |
 | Publish | `QueryApiPublished` | Полный документ + Publication |
 | Revise | `QueryApiRevised` | Полный документ |
 | Deprecate | `QueryApiDeprecated` | Полный документ + Reason |

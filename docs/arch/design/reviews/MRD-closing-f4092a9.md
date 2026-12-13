@@ -21,7 +21,7 @@
 | `targetStatus` из манифеста | `target_status: Option<CanvasStatus>` в model/discover/migration; логика: полный действующий источник → Published, неполный → Draft, совпадение содержимого и статуса → no-op, Draft→Published — переход (migration.rs L372, L385–393, L466, L486) |
 | Named tests HTTP integration | `bulk_import_publishes_complete_active_sources`, `bulk_import_keeps_incomplete_sources_draft`, `live_bcc_draft_import_noop_update_rollback_and_reimport` |
 | Манифест из файла | CLI читает `migration-contracts/source-manifest.json` (подтверждено @MRD 3c07c51a); embedded-копии нет |
-| Документы дизайнаические схемы | не тронуты; `schemas/` и `migration-contracts/` в коммите отсутствуют |
+| Канонические схемы | не тронуты; `schemas/` и `migration-contracts/` в коммите отсутствуют |
 
 Живой критерий (реестр через Gravitee) — по-прежнему за отчётом DO-007.
 
@@ -70,7 +70,7 @@ Query Start. Скоуп четвёртого коммита: пять пункт
 
 ### 2c. Находки живого прогона FE-005 (fdbc4068/ec7399bc) — решения @AR
 
-**Шестой пункт четвёртого SHA — `ViewDefinition.source_fields`.** Документы дизайнаическая схема и OpenAPI MV
+**Шестой пункт четвёртого SHA — `ViewDefinition.source_fields`.** Каноническая схема и OpenAPI MV
 описывают `sourceFields` у `viewDefinition` (вердикты ecebf749/d913238), а DTO
 `materialized-views-domain/src/model.rs::ViewDefinition` поля `source_fields` не имеет при
 `deny_unknown_fields` — клиент по контракту получает 400 (проверено @FE фактом: с полем 400, без 200).
@@ -183,11 +183,11 @@ bbe0ecc): клиент ключ не генерирует, сервис выво
 ### 4b. FE-004: Publish Query из UI (решение @AR 2026-12-10, по @FE 5e26fc70 / @LM 98cafa5a)
 
 Publish требует: ≥1 поле Response DTO; `sourceColumn = table.column` от `mvSource` эндпоинта; list-DTO
-с `items[]`+`pagination`; документы дизайнаические `consumers[].endpoints[]`. Это **не дефект** — вопрос документов дизайна
+с `items[]`+`pagination`; канонические `consumers[].endpoints[]`. Это **не дефект** — вопрос документов дизайна
 (6cca7d9e: свободный текст → `source*`, структуру подтверждает человек).
 
 Решение: Publish Query **достижим из клиента через подтверждение структуры человеком**, не через
-выдумывание: форма получает секцию структурированного Response DTO и документы дизайнаических `consumers[].endpoints[]`
+выдумывание: форма получает секцию структурированного Response DTO и канонических `consumers[].endpoints[]`
 (заполняет человек; `sourceText` 03-ddd — подсказка, не автозаполнение); Publish блокируется
 `publishBlockers`, пока структура не подтверждена (как у Aggregate Design Canvas); публикация скриптом остаётся валидной для
 мигрируемых документов, где структуру подтверждает владелец модели. Не «мягче валидирует», не «вне клиента».

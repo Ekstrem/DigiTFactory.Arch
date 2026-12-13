@@ -263,18 +263,18 @@ def migrate(only=None):
             aid = (existing or {}).get('aggregateDesignId')
             target = 'Draft' if any(d in ref for d in draft_ctx) else 'Published'
             if existing.get('status') == 'Published' and aid:
-                s0, r0 = call('POST', f'/aggregate-designs/{aid}/revise', {'expectedVersion': existing['version']})
+                s0, r0 = call('POST', f'/aggregate-designs/{aid}/revise', {'expectedRevision': existing.get('revision')})
                 line += f' | Revise {s0}'
-                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing['version'])}
+                if s0 == 200: existing = {'status': 'Draft', 'version': r0.get('version', existing.get('revision'))}
             if existing.get('status') == 'Draft' and aid:
                 # обновляем контент свежим парсом (SaveDraft), затем Publish
                 save = {k: v for k, v in body.items() if k not in ('designId', 'aggregateKey')}
-                save['expectedVersion'] = existing['version']
+                save['expectedRevision'] = existing.get('revision')
                 sd, rd = call('POST', f'/aggregate-designs/{aid}/draft', save)
                 line += f' | SaveDraft {sd} → v{(rd or {}).get("version")}'
                 if sd != 200: line += f' | {(rd or {}).get("reasons")}'
                 if target == 'Published' and sd == 200:
-                    s2, r2 = call('POST', f'/aggregate-designs/{aid}/publish', {'expectedVersion': rd['version']})
+                    s2, r2 = call('POST', f'/aggregate-designs/{aid}/publish', {'expectedRevision': rd.get('revision')})
                     line += f' | Publish {s2} → {(r2 or {}).get("status")}'
                     if s2 != 200: line += f' | {(r2 or {}).get("reasons")}'
             print(line, flush=True); results.append((agg, 200, None)); continue
@@ -292,7 +292,7 @@ def migrate(only=None):
             if not aid:
                 line += ' | Publish SKIP: by-design пуст'
                 print(line, flush=True); results.append((agg, s1, None)); continue
-            s2, r2 = call('POST', f'/aggregate-designs/{aid}/publish', {'expectedVersion': r1['version']})
+            s2, r2 = call('POST', f'/aggregate-designs/{aid}/publish', {'expectedRevision': r1.get('revision')})
             line += f' | Publish {s2} → {(r2 or {}).get("status")} v{(r2 or {}).get("version")}'
             if s2 != 200: line += f' | {(r2 or {}).get("reasons")}'
             print(line, flush=True); results.append((agg, s1, s2))

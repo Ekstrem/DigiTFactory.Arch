@@ -106,8 +106,8 @@ Legacy аннотированные `fields` не превращаются в п
 
 | Authoring-событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `QueryApiStarted` | После StartQueryApi | Полный документы дизайнаический документ |
-| `QueryApiDraftSaved` | После SaveQueryApiDraft при изменённом ContentHash | Полный документы дизайнаический документ |
+| `QueryApiStarted` | После StartQueryApi | Полный канонический документ |
+| `QueryApiDraftSaved` | После SaveQueryApiDraft при изменённом ContentHash | Полный канонический документ |
 | `QueryApiPublished` | После PublishQueryApi | Полный документ + Publication |
 | `QueryApiRevised` | После ReviseQueryApi | Полный документ |
 | `QueryApiDeprecated` | После DeprecateQueryApi | Полный документ + Reason |

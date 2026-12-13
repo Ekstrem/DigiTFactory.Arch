@@ -31,7 +31,7 @@
 | `role` | varchar(20) | Document.Identity.Role | `role` |
 | `status` | varchar(20) | Draft/Published/Deprecated из переходов | `status` |
 | `version` | bigint | resulting `event.command.version` | `version` |
-| `document` | jsonb | Полный документы дизайнаический `Root+Identity+Document` | Все section DTO |
+| `document` | jsonb | Полный канонический `Root+Identity+Document` | Все section DTO |
 | `content_hash` | char(64) | `bcc-document-v1-sha256` | Служебное/no-op |
 | `updated_at` | timestamptz | Persisted event timestamp | `updatedAt` |
 
@@ -74,7 +74,7 @@ No-op не создаёт UPDATE. Duplicate/stale не меняет запись
 | `canvas_id` | uuid | AggregateId/designId | — |
 | `version` | bigint | resulting `event.command.version` | `version` |
 | `status` | varchar(20) | Состояние после события | `status` |
-| `content_hash` | char(64) | Hash документы дизайнаического документа | `contentHash` |
+| `content_hash` | char(64) | Hash канонического документа | `contentHash` |
 | `event_name` | varchar(80) | Логическое имя события | `eventName` |
 | `reason` | text NULL | Deprecate.Reason, иначе NULL/result reason по контракту | `reason`, если публикуется |
 | `changed_at` | timestamptz | Persisted event timestamp | `changedAt` |

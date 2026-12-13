@@ -30,7 +30,7 @@
 | `status` | varchar(20) | Draft/Published/Deprecated | `status` |
 | `version` | bigint | resulting authoring event version | `version` |
 | `document` | jsonb | Полный AggregateDesignDocument | Все поля `initAgg()` |
-| `content_hash` | char(64) | Документы дизайнаический документ | Служебное/no-op |
+| `content_hash` | char(64) | Канонический документ | Служебное/no-op |
 | `updated_at` | timestamptz | Persisted event timestamp | `updatedAt` |
 
 `document` — единственный JSONB-документ, включая VO, transitions, invariants, policies,

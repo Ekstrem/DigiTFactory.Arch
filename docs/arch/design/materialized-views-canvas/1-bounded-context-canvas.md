@@ -1,9 +1,9 @@
 # Bounded Context Canvas: MaterializedViewsCanvas
 
 > **Ревизия:** 0.1, в проектировании  
-> **Вкладка DMA:** 5. Materialized Views (документы дизайнаический порядок)  
+> **Вкладка DMA:** 5. Materialized Views (канонический порядок)  
 > **Источники:** [DMA Materialized Views](../../../../../DMA/src/canvases/MaterializedViewsCanvas.jsx), [EDM template](../../../../../edm-skills/common/materialized-views.md)  
-> **Документы дизайнаическая JSON Schema:** [materialized-views.schema.json](../../schemas/materialized-views.schema.json)
+> **Каноническая JSON Schema:** [materialized-views.schema.json](../../schemas/materialized-views.schema.json)
 
 ## 1. Имя
 
@@ -51,7 +51,7 @@
 | Реализация проекций | Таблицы, колонки, INSERT/UPDATE/DELETE/UPSERT-правила и идемпотентность | Опубликованный MV Document |
 | QueryApiCanvas | MV Sources, колонки и индексы для Response DTO | Published Language |
 | Реализация Rebuild | Reset/replay-правила и mapping functions | Опубликованная Rebuild-спецификация |
-| DMA / MCP-клиент | Документы дизайнаический документ, статус, версия и ошибки согласованности | JSON / Markdown |
+| DMA / MCP-клиент | Канонический документ, статус, версия и ошибки согласованности | JSON / Markdown |
 | Анализ дизайна | Опубликованные проекции для проверки полноты событий и покрытия чтения | События публикации; wire-format проектируется |
 
 ## 7. Ubiquitous Language

@@ -126,8 +126,8 @@ Legacy `props/inputVo/changedVo` не разбирается эвристико�
 
 | Логическое событие | Когда порождается | Данные |
 |--------------------|-------------------|--------|
-| `AggregateDesignStarted` | После StartAggregateDesign | Полный документы дизайнаический документ |
-| `AggregateDesignDraftSaved` | После SaveAggregateDesignDraft при изменённом ContentHash | Полный документы дизайнаический документ |
+| `AggregateDesignStarted` | После StartAggregateDesign | Полный канонический документ |
+| `AggregateDesignDraftSaved` | После SaveAggregateDesignDraft при изменённом ContentHash | Полный канонический документ |
 | `AggregateDesignPublished` | После PublishAggregateDesign | Полный документ + Publication |
 | `AggregateDesignRevised` | После ReviseAggregateDesign | Полный документ |
 | `AggregateDesignDeprecated` | После DeprecateAggregateDesign | Полный документ + Reason |
