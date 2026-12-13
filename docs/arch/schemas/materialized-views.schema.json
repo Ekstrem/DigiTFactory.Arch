@@ -95,6 +95,12 @@
       "type": "object",
       "description": "Исходные неразобранные поля legacy, не влияющие на каноническую проекцию до подтверждения",
       "additionalProperties": true
+    },
+    "sourceFieldsVersion": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Счётчик изменений ТОЛЬКО sourceFields (аннотации/провенанс), не влияет на version и contentHash (ADR-004, решение владельца 2026-12-13 «Version — инвариант»); отсутствует = 0",
+      "default": 0
     }
   },
   "$defs": {
