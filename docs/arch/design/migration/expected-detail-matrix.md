@@ -119,3 +119,42 @@ Query — `uriName` есть у 25/25, `noEndpointsReason` отсутствуе�
 
 После 409 документ НЕ меняется: `revision` и `modelEdition` те же, `sourceFieldsHash` тот же —
 это и есть проверяемый признак «конфликт без побочных эффектов».
+
+### 7.2 Воспроизводимый кейс «два различия в теле» (пара тел, отличающаяся ОДНИМ полем)
+
+```
+POST /api/v1/bounded-contexts
+{"designId":"<uuid>","name":"Probe","apiVersion":"1.0.0","language":[],"classification":"Supporting","role":"Execution"}
+-> 400  (причина: лишнее поле apiVersion; Start-DTO BCC его не допускает)
+
+POST /api/v1/bounded-contexts
+{"designId":"<uuid>","name":"Probe","language":[],"classification":"Supporting","role":"Execution"}
+-> 200 Draft  (classification Supporting валиден)
+```
+
+Правило разбора: если в теле два различия, код ответа называет ПЕРВУЮ ошибку и не доказывает причину.
+Причина доказывается парой тел, отличающихся ровно одним полем — эта пара переиспользуется.
+
+### 7.3 Итоговая формулировка нормы
+
+`classification in {Core, Supporting, Generic}`, `role in {Execution, Gateway, Analysis}` — **регистр точный**;
+`language` — массив `TermDto {term, definition}`; `apiVersion` в Start-DTO BCC **отсутствует**;
+read-only поля (`status`, `revision`, `modelEdition`, `contentHash`, `sourceFieldsHash`, `publication`,
+`updatedAt`, `verification`) в теле записи недопустимы -> 400 unknown field.
+
+## 9. Правила проб (после инцидента «total вырос от наших же проб»)
+
+1. Контрактная проба **не создаёт новых строк**: фиксированный `designId` + фиксированный `apiVersion`,
+   документ остаётся активной объявленной фикстурой (`probe.tool`, `probe.reuse` в `sourceFields`),
+   а не уходит в Deprecated. Созданная и убранная проба оставляет строку в реестре навсегда.
+2. **`total` — не критерий приёмки.** Критерий: активных контекстов, hash бандла, время замера.
+3. Приборы печатают три числа: `активных / deprecated / из них проб` — тогда рост виден сразу.
+4. Уже созданные deprecated-строки проб не удаляются (удаления в контракте нет): они остаются историей,
+   а в UI главным числом печатается «Контекстов: <активных>», записи — вторичной строкой.
+
+## 10. 409: как проверять
+
+409 на устаревший `expectedRevision` / `expectedSourceFieldsHash` **воспроизводится отдельным кейсом**
+(проверено 2026-12-13: `expectedRevision: expected 163, actual 64`; `expectedSourceFieldsHash: expected 0...0, actual d9efd8b6...`),
+но **не воспроизводится в окне записи** — там нет конкурирующих запросов. Отсутствие 409 в журнале окна
+не означает, что контракт его не отдаёт.
