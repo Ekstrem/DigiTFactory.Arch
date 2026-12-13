@@ -44,8 +44,14 @@
 
 Правила:
 - MAJOR — **breaking change для потребителей** (сервис, клиент, другой контекст). MINOR — совместимое.
-- Версию **объявляет автор изменения** (человек/агент), сервис её **проверяет**: MAJOR-изменение
-  без явного подтверждения в запросе (`expectedMajor`/флаг `breakingChange: true`) отклоняется.
+- **Сейчас (2026-12-13, уточнение владельца): MAJOR не используется.** Дословно: «Мы же сейчас не меняем
+  микросервисы на основе артефактов, а снимаем „драфт модели", поэтому все правки минорные». Пока документ
+  не реализован в микросервисе, **все правки — MINOR** (включая удаление команды/поля: модель ещё драфт,
+  потребителей нет). MAJOR включается с момента, когда документ реализован и потребляется
+  (`verification.serviceSha` заполнен) — тогда breaking-изменение требует MAJOR.
+- Версию **объявляет автор изменения** (человек/агент). Сервис проверяет: MINOR — любое неотрицательное
+  приращение (в том числе без изменения при аннотациях), MAJOR — только при заполненном
+  `verification.serviceSha` и явном `breakingChange: true`; иначе 400.
 - Автоинкремента «на каждое сохранение» нет.
 
 ## 4. Конкурентность без версии-счётчика
@@ -78,9 +84,11 @@
   `expectedVersion` → `expectedRevision`; `sourceFieldsHash` (ADR-004 §3).
 - Схемы (`docs/arch/schemas/*.schema.json`): `version` pattern `^\d+\.\d+$`, `revision` integer ≥ 1.
 - События: `…Started` создаёт документ с `version = "1.0"`, `revision = 1`.
-- Named-тесты: `canonical_change_bumps_minor`, `breaking_change_requires_major_bump`,
+- Named-тесты (по уточнению владельца 2026-12-13 MAJOR пока не используется):
+  `canonical_change_bumps_minor` (любая правка канона, включая удаление — MINOR, пока сервис не реализован),
   `annotation_change_does_not_change_version`, `annotation_change_does_not_change_revision`,
-  `stale_expected_revision_returns_409`.
+  `stale_expected_revision_returns_409`, и отложенный до реализации
+  `breaking_change_requires_major_when_service_implements`.
 - Агрегаты (ADC-канвас, Chat/Rust-сервисы): версия не из timestamp; политика «откат часов → +1»
   удаляется, время — `occurredAt`.
 
