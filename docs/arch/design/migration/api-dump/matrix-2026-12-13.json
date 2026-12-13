@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:15:41+00:00",
+  "generatedAt": "2026-12-13T14:34:31+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -8,8 +8,8 @@
       "Draft": 3
     },
     "adc": {
-      "Published": 4,
-      "Draft": 10
+      "Published": 0,
+      "Draft": 14
     },
     "cmd": {
       "Published": 12,
@@ -51,8 +51,8 @@
     },
     "mv": {
       "total": 32,
-      "active": 25,
-      "activeProducts": 25,
+      "active": 24,
+      "activeProducts": 24,
       "activeFixtures": 0
     }
   },
@@ -64,16 +64,10 @@
         "products": 5,
         "fixtures": 1
       },
-      "Chat": {
-        "total": 24,
-        "active": 5,
-        "products": 5,
-        "fixtures": 0
-      },
-      "XDiary": {
-        "total": 11,
-        "active": 11,
-        "products": 11,
+      "EShop": {
+        "total": 17,
+        "active": 17,
+        "products": 17,
         "fixtures": 0
       },
       "CreditBank": {
@@ -82,10 +76,16 @@
         "products": 14,
         "fixtures": 0
       },
-      "EShop": {
-        "total": 17,
-        "active": 17,
-        "products": 17,
+      "XDiary": {
+        "total": 11,
+        "active": 11,
+        "products": 11,
+        "fixtures": 0
+      },
+      "Chat": {
+        "total": 24,
+        "active": 5,
+        "products": 5,
         "fixtures": 0
       },
       "—": {
@@ -266,7 +266,7 @@
         "version": null
       },
       "adc": {
-        "status": "Published",
+        "status": "Draft",
         "version": null
       },
       "cmd": {
@@ -293,7 +293,7 @@
         "version": null
       },
       "adc": {
-        "status": "Published",
+        "status": "Draft",
         "version": null
       },
       "cmd": {
@@ -320,7 +320,7 @@
         "version": null
       },
       "adc": {
-        "status": "Published",
+        "status": "Draft",
         "version": null
       },
       "cmd": {
@@ -428,7 +428,7 @@
         "version": null
       },
       "adc": {
-        "status": "Published",
+        "status": "Draft",
         "version": null
       },
       "cmd": {
