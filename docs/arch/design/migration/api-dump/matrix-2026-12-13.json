@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:34:31+00:00",
+  "generatedAt": "2026-12-13T14:40:10+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -8,8 +8,8 @@
       "Draft": 3
     },
     "adc": {
-      "Published": 0,
-      "Draft": 14
+      "Published": 4,
+      "Draft": 10
     },
     "cmd": {
       "Published": 12,
@@ -266,7 +266,7 @@
         "version": null
       },
       "adc": {
-        "status": "Draft",
+        "status": "Published",
         "version": null
       },
       "cmd": {
@@ -293,7 +293,7 @@
         "version": null
       },
       "adc": {
-        "status": "Draft",
+        "status": "Published",
         "version": null
       },
       "cmd": {
@@ -320,7 +320,7 @@
         "version": null
       },
       "adc": {
-        "status": "Draft",
+        "status": "Published",
         "version": null
       },
       "cmd": {
@@ -428,7 +428,7 @@
         "version": null
       },
       "adc": {
-        "status": "Draft",
+        "status": "Published",
         "version": null
       },
       "cmd": {
