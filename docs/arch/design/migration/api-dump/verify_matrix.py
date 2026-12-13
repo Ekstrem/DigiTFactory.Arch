@@ -80,9 +80,18 @@ def showcase_groups():
     groups = {}
     for i in items:
         proj = i.get('project') or '—'
-        g = groups.setdefault(proj, {'total': 0, 'active': 0})
+        g = groups.setdefault(proj, {'total': 0, 'active': 0, 'products': 0, 'fixtures': 0})
         g['total'] += 1
-        if i.get('status') != 'Deprecated': g['active'] += 1
+        if i.get('status') != 'Deprecated':
+            g['active'] += 1
+            try:
+                doc = get(f'/bounded-contexts/by-design/{i.get("designId")}')
+                doc = (doc if isinstance(doc, list) else [doc])[0]
+                sf = doc.get('sourceFields') or {}
+                if any(str(k).startswith('probe.') for k in sf): g['fixtures'] += 1
+                else: g['products'] += 1
+            except Exception:
+                g['products'] += 1
     return {'groups': groups,
             'totals': {'total': total, 'active': sum(g['active'] for g in groups.values())},
             'note': 'подпись витрины = «N (активных M)»; группы считают ВСЕ документы, active — не-Deprecated'}
@@ -124,7 +133,9 @@ def main():
     print('\nИТОГ по 14 контекстам:', json.dumps(summary, ensure_ascii=False))
     print('РЕЕСТРЫ (total=все версии включая Deprecated; active=не-Deprecated):', json.dumps(totals, ensure_ascii=False))
     if 'groups' in showcase:
-        print('ВИТРИНА (подпись групп):', ' | '.join(f"{k} {v['total']} ({v['active']})" for k, v in sorted(showcase['groups'].items())))
+        print('ВИТРИНА (формат @LM: total (активных A: P продуктов + K фикстур)):',
+              ' | '.join(f"{k} {v['total']} (активных {v['active']}: {v['products']} продуктов + {v['fixtures']} фикстур)"
+                         for k, v in sorted(showcase['groups'].items())))
     if errors:
         print('\nНЕ СМОГ ПОСМОТРЕТЬ (exit 2):')
         for e in errors: print('  ', e)

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:42:49+00:00",
+  "generatedAt": "2026-12-13T02:05:16+00:00",
   "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
   "contexts": 17,
   "summary": {
@@ -60,27 +60,39 @@
     "groups": {
       "DTF": {
         "total": 33,
-        "active": 6
+        "active": 6,
+        "products": 5,
+        "fixtures": 1
       },
       "Chat": {
         "total": 24,
-        "active": 5
+        "active": 5,
+        "products": 5,
+        "fixtures": 0
       },
       "XDiary": {
         "total": 11,
-        "active": 11
+        "active": 11,
+        "products": 11,
+        "fixtures": 0
       },
       "CreditBank": {
         "total": 14,
-        "active": 14
+        "active": 14,
+        "products": 14,
+        "fixtures": 0
       },
       "EShop": {
         "total": 17,
-        "active": 17
+        "active": 17,
+        "products": 17,
+        "fixtures": 0
       },
       "—": {
         "total": 5,
-        "active": 0
+        "active": 0,
+        "products": 0,
+        "fixtures": 0
       }
     },
     "totals": {
