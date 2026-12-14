@@ -12,7 +12,7 @@
 
 | Поле | Тип | Правило |
 |---|---|---|
-| `designId` | uuid | identity артефакта (общий с остальными пятью) |
+| `designId` | uuid | `designId` контекста BCC; идентификаторы остальных артефактов связываются явно |
 | `profile` | enum | `Single \| BudgetCqrs \| Cqrs \| Ceqrs` — регистр точный |
 | `language` | enum | `Rust \| DotNet \| Go \| Kotlin` |
 | `eventStore` | enum | `PostgreSQL \| MongoDB \| ScyllaDB` |
