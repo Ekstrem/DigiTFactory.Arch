@@ -136,6 +136,13 @@
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
       "description": "Издание МОДЕЛИ контекста/агрегата, MAJOR.MINOR. Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации его не меняют (ADR-005)"
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Проект-владелец документа (XDiary, Chat, CreditBank, EShop, DTF). Read-only: вычисляется из sourceFields.project при записи и отдаётся в list/detail; в write-теле не принимается."
     }
   },
   "$defs": {
