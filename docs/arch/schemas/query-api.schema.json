@@ -164,6 +164,13 @@
       "type": "string",
       "maxLength": 400,
       "description": "Причина пустого списка GET endpoints (контекст без чтения / endpoints только в MCP). Publish: ≥1 GET endpoint ИЛИ непустая причина (правило «пустота — объявление, не молчание»). В detail присутствует ВСЕГДА, null допустим (ADR-005: ключ всегда, null вместо отсутствия)."
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Проект-владелец документа (XDiary, Chat, CreditBank, EShop, DTF). Read-only в ответе: вычисляется из sourceFields.project при записи и отдаётся в list/detail у всех пяти артефактов — иначе витрина не может сгруппировать документы по проекту. В write-теле не принимается."
     }
   },
   "$defs": {
