@@ -1,0 +1,68 @@
+{
+  "releaseId": "a2c43c0ba40205f667fbd38374c5c2239b83edb1d7683eea085d596155aba5f8",
+  "release": {
+    "environment": "dtf-test",
+    "format": 1,
+    "items": [
+      {
+        "contentHash": "9bc2f201c75c189a104083270a8356ed0b9415bc90321d89877b2bc9e263dcde",
+        "modelEdition": "1.2",
+        "ref": {
+          "designId": "0592982b-d859-5b13-9233-41a67cb8d220",
+          "documentId": "b002a833-42cd-5eed-aa3c-dae38f3c69f1",
+          "kind": "adc"
+        },
+        "revision": 3,
+        "sourceFieldsHash": "f99acd39869225f15daf6550c944fc28d4512a7a3acf3b4d100be71ce03a232b"
+      },
+      {
+        "contentHash": "7311c43a1243316ffc2bd33f8b3d1e3cb4f7f559aff003f8611e2f12cf498087",
+        "modelEdition": "1.1",
+        "ref": {
+          "designId": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+          "documentId": "a14b7dca-ac23-551c-8287-bb43ca71ef28",
+          "kind": "bcc"
+        },
+        "revision": 2,
+        "sourceFieldsHash": "c8aba181fd7dd0ea53f50e72110a15e30c410f975d496ea1c465b249094658bf"
+      },
+      {
+        "contentHash": "1d8dd83d19ed92750750fea30a81e24da07c9effeb79c2fcee683ba643e42315",
+        "modelEdition": "1.0",
+        "ref": {
+          "apiVersion": "1.0.0",
+          "designId": "633d1af2-7656-522d-9ece-cca66a6a34e7",
+          "documentId": "b60f7af5-bbf7-55d8-be8a-618ba440b65e",
+          "kind": "cmd"
+        },
+        "revision": 1,
+        "sourceFieldsHash": "68d0267419fcc472d71c40f16bdf96654f54a8b37d9f60f79bf99393a9d2473a"
+      },
+      {
+        "contentHash": "278a57bd17e5738f7d609335724b99eceb39c43404baedd2b461d106f8600b35",
+        "modelEdition": "1.0",
+        "ref": {
+          "designId": "2169b1c7-8208-574d-911a-0bd4d75eae07",
+          "documentId": "d384b16f-246c-5215-9f49-940807a577bd",
+          "kind": "mv"
+        },
+        "revision": 1,
+        "sourceFieldsHash": "f7ac7cb33c6830f274346748b070b755dbc10607454f8ed876fa9edaeb61f185"
+      },
+      {
+        "contentHash": "9efb3842925373face0d5624691741db54fccab7cbfb72b2ec8b3af816528339",
+        "modelEdition": "1.0",
+        "ref": {
+          "apiVersion": "1.0.0",
+          "designId": "d94b9092-c336-5aa0-b65b-d330a61a36ca",
+          "documentId": "c9a46ee4-93de-56b2-8c6a-35e137dbd3c4",
+          "kind": "qry"
+        },
+        "revision": 1,
+        "sourceFieldsHash": "68d0267419fcc472d71c40f16bdf96654f54a8b37d9f60f79bf99393a9d2473a"
+      }
+    ],
+    "project": "DTF",
+    "service": "a14b7dca-ac23-551c-8287-bb43ca71ef28"
+  }
+}
