@@ -5,7 +5,7 @@
 - **Основание:** прямая просьба владельца @EX 2026-12-14; описание вьюхи `DMA/docs/6-deployment-profile-canvas.md` §5 (коммит `818430b`)
 - **Связано:** [ADR-005](../ADR-005-semantic-versioning.md) (оси), ADR-004 §3 (аннотации), контракт list/detail `4-query-api.md` §3
 
-Документ `deployment-profile` — шестой артефакт того же `designId`, что BCC/ADC/Command/Query/MV.
+Документ `deployment-profile` — шестой артефакт; его `designId` совпадает с `designId` контекста BCC, а не с ID всех остальных артефактов. Детали реализации — в [спецификации](1-implementation-design.md).
 Профиль развёртывания становится частью дизайна (сохраняемым, публикуемым, версионируемым), а не состоянием браузера.
 
 ## 1. Поля документа
@@ -46,7 +46,7 @@
 
 | № | Инвариант | Нарушение |
 |---|---|---|
-| 1 | `profile ∈ {Single, BudgetCqrs}` → `readStore = SameDb` (для `BudgetCqrs` допустим `SchemaReadModel`), `broker = InMemory` | `400`: `profile: Single requires broker=InMemory` |
+| 1 | `Single` → эффективный `readStore = SameDb`; `BudgetCqrs` → `SchemaReadModel` и `eventStore = PostgreSQL`; в обоих `broker = InMemory`, вычисляемые ключи запрещены в write DTO | `400`: `profile: Single requires broker=InMemory` |
 | 2 | `profile = Cqrs` → `broker = Postgres` (не `InMemory`), `readStore ∈ {SameDb, SchemaReadModel, SeparatePostgres}` | `400`: `profile: Cqrs requires broker=Postgres` |
 | 3 | `profile = Ceqrs` → `broker` обязателен (`Kafka` или `Postgres`), `readStore ∈ {SchemaReadModel, SeparatePostgres, ScyllaDb}` | `400`: `profile: Ceqrs requires broker=Kafka|Postgres` |
 | 4 | Смена `profile` — каноническая правка (см. §2) | фактически: `modelEdition`/`revision` выросли |
@@ -89,7 +89,8 @@ GET  /api/v1/deployment-profiles?page=&pageSize=&project=&status=&q=
 GET  /api/v1/deployment-profiles/{id}
 ```
 
-- `list` элементы: `{designId, contextName, project, profile, language, status, modelEdition, revision, updatedAt}`;
+- `list` элементы: `{designId, contextName, project, profile, language, status, modelEdition, revision, updatedAt, deployments, isCustom}`;
+- `404` при GET по выбранному BCC означает «профиль не задан»; DMA может предложить создать Draft, но не показывает `Single` как сохранённый профиль;
 - `detail`: полный документ + `deployments`, `isCustom`, `defaults`, `sourceFieldsHash`, `contentHash`, `publication`;
 - `409` — устаревший `expectedRevision`/`expectedSourceFieldsHash`; `400` — нарушение инвариантов §3.
 
