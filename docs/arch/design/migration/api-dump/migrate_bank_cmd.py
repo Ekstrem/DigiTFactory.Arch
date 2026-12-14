@@ -47,7 +47,7 @@ def rows(block):
 def strip_ticks(s):
     return s.replace('`', '').strip()
 
-# Канон допускает только: string, Guid, long, int, bool, string[], DateTimeOffset.
+# Правила допускает только: string, Guid, long, int, bool, string[], DateTimeOffset.
 # decimal/json/массивы объектов не представимы — отображаются в string/string[] (потеря точности
 # фиксируется тем, что исходный текст Артефакта 3 сохраняется целиком в sourceFields.sourceText).
 ALLOWED = {'string', 'Guid', 'long', 'int', 'bool', 'string[]', 'DateTimeOffset'}
