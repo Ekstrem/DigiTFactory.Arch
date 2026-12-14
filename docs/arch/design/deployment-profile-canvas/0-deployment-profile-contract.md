@@ -85,7 +85,7 @@ POST /api/v1/deployment-profiles/{id}/draft            SaveCanvasDraft
 POST /api/v1/deployment-profiles/{id}/publish          PublishCanvas
 POST /api/v1/deployment-profiles/{id}/revise           ReviseCanvas
 POST /api/v1/deployment-profiles/{id}/deprecate        DeprecateCanvas
-GET  /api/v1/deployment-profiles?page=&pageSize=&project=&status=&q=
+GET  /api/v1/deployment-profiles?page=&pageSize=&project=&status=&q=&designId=
 GET  /api/v1/deployment-profiles/{id}
 ```
 
