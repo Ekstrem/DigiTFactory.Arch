@@ -117,6 +117,49 @@ def check_type(doc, schema, label, base, nullable, fmt=None):
         require(schema.get('format') == fmt, f'{label}: expected {fmt}')
 
 
+def required_member(doc, obj, key, label):
+    props, required = obj
+    require(key in required, f'{label}.{key}: missing required projection input')
+    return resolved(doc, props[key])
+
+
+def check_vo(doc, name, raw, label, nullable):
+    """A VO may be null; when present it must supply every projected member."""
+    schema = resolved(doc, raw)
+    check_type(doc, schema, label, 'object', nullable)
+    obj = fields(doc, schema, label, allow_null=nullable)
+    if name == 'sourceTrigger':
+        method = required_member(doc, obj, 'businessMethod', label)
+        child = label + '.businessMethod'
+        value = required_member(doc, fields(doc, method, child), 'name', child)
+        check_type(doc, value, child + '.name', 'string', False)
+    elif name == 'integrationEventContract':
+        for key in ('wireType', 'version'):
+            check_type(doc, required_member(doc, obj, key, label), label + '.' + key, 'string', False)
+    elif name == 'deliveryPlan':
+        channels = required_member(doc, obj, 'channels', label)
+        child = label + '.channels'
+        check_type(doc, channels, child, 'array', False)
+        require(type(channels.get('minItems')) is int and channels['minItems'] == 1,
+                f'{child}: DeliveryBinding has cardinality 1..*')
+        item = resolved(doc, channels.get('items'))
+        alternatives = item.get('oneOf', [item])
+        require(isinstance(alternatives, list) and alternatives, f'{child}: missing item schema')
+        kinds = []
+        for variant in alternatives:
+            binding = fields(doc, variant, child + '[]')
+            kind = required_member(doc, binding, 'kind', child + '[]')
+            check_type(doc, kind, child + '[].kind', 'string', False)
+            values = kind.get('enum')
+            if 'const' in kind:
+                require(doc['openapi'].startswith('3.1.') and values is None, f'{child}: unsupported kind const')
+                values = [kind['const']]
+            require(isinstance(values, list) and values and all(isinstance(v, str) for v in values),
+                    f'{child}: expected explicit channel kinds')
+            kinds.extend(values)
+        require(sorted(kinds) == ['REST', 'SSE'], f'{child}: expected exactly REST and SSE')
+
+
 def check_mv(doc, op, props, required, table, needed):
     require(op.get('x-mv-source') == table, f'expected x-mv-source={table}')
     require(props.keys() == needed == required, f'{table}: wrong mapped fields or required list')
@@ -128,8 +171,7 @@ def check_mv(doc, op, props, required, table, needed):
         # A local schema reference must not erase the field's own mapping.
         value=mapped_schema(doc, raw)
         if name in STRUCTURED:
-            fields(doc, value, label, allow_null=True)
-            check_type(doc, value, label, 'object', name in nullable)
+            check_vo(doc, name, value, label, name in nullable)
         elif name in ('reactionId', 'producerDesignId'):
             check_type(doc, value, label, 'string', False, 'uuid')
         elif name in ('version', 'revision', 'publishedRevision'):
@@ -174,7 +216,9 @@ def check_command(doc):
             schema=resolved(doc,props['reactionId'])
             require(schema.get('type')=='string' and schema.get('format')=='uuid' and not schema.get('nullable'),
                     'Start requires body reactionId UUID and producerDesignRef')
-            fields(doc,props['producerDesignRef'],'producerDesignRef')
+            producer=fields(doc,props['producerDesignRef'],'producerDesignRef')
+            design=required_member(doc,producer,'designId','producerDesignRef')
+            check_type(doc,design,'producerDesignRef.designId','string',False,'uuid')
         else:
             check_uuid_param(doc,path,params['path','reactionId'])
             revision=resolved(doc,props['expectedRevision'])
@@ -185,8 +229,7 @@ def check_command(doc):
             require(draft.keys()==keys==STRUCTURED | {'name'}, 'expected all five draft keys, even when null')
             check_type(doc, resolved(doc, draft['name']), 'draft.name', 'string', True)
             for field in STRUCTURED:
-                fields(doc,draft[field],f'draft.{field}',allow_null=True)
-                check_type(doc, resolved(doc, draft[field]), f'draft.{field}', 'object', True)
+                check_vo(doc, field, draft[field], f'draft.{field}', True)
         if suffix.endswith('/deprecate'):
             check_type(doc, resolved(doc, props['reason']), 'DeprecateReaction.reason', 'string', False)
 
@@ -249,8 +292,15 @@ def selftest():
         return {method:{'parameters':params, **({'requestBody':{'required':True,**wrap(s)}} if method=='post'
                        else {'responses':{'200':wrap(s)}})}}
     token={'correlationToken':uid}
-    vo={s:dict(obj({'fixtureValue':string}),type=['object','null']) for s in STRUCTURED}
-    cmd={'openapi':'3.1.0','paths':{CMD+'/start':make_op('post',obj(dict(token,reactionId=uid,producerDesignRef=obj({'fixtureDesignId':uid}))),[])}}
+    binding={'oneOf':[obj({'kind':dict(string,enum=[k])}) for k in ('REST','SSE')]}
+    shapes={
+        'sourceTrigger':obj({'businessMethod':obj({'name':string})}),
+        'selectionSpecification':obj({'predicate':obj({'fixtureValue':string})}),
+        'integrationEventContract':obj({'wireType':string,'version':string}),
+        'deliveryPlan':obj({'channels':{'type':'array','minItems':1,'items':binding}}),
+    }
+    vo={name:dict(deepcopy(shape),type=['object','null']) for name,shape in shapes.items()}
+    cmd={'openapi':'3.1.0','paths':{CMD+'/start':make_op('post',obj(dict(token,reactionId=uid,producerDesignRef=obj({'designId':uid}))),[])}}
     for action in ('draft','publish','revise','deprecate'):
         props=dict(token,expectedRevision=integer)
         if action=='draft': props['draft']=obj(dict(vo,name={'type':['string','null']}))
@@ -271,7 +321,7 @@ def selftest():
         for name in sorted(names):
             if name in STRUCTURED:
                 optional=table=='reaction_current' or name=='selectionSpecification'
-                schema={'$ref':'#/components/schemas/'+('OptionalVO' if optional else 'VO')}
+                schema={'$ref':'#/components/schemas/'+('optional_' if optional else '')+name}
             elif name in ('reactionId','producerDesignId'): schema=uid
             elif name in ('version','revision','publishedRevision'): schema=integer
             elif name=='publishedAt': schema={'type':'string','format':'date-time'}
@@ -285,8 +335,8 @@ def selftest():
         return obj(result)
     page=obj({'items':{'type':'array','items':mapped('reaction_current',SUMMARY)},
               'page':integer,'pageSize':integer,'total':{'type':'integer'}})
-    item=obj({'fixtureValue':string})
-    query={'openapi':'3.1.0','components':{'schemas':{'VO':item,'OptionalVO':dict(item,type=['object','null'])}},
+    schemas={**shapes, **{'optional_'+name:deepcopy(shape) for name,shape in vo.items()}}
+    query={'openapi':'3.1.0','components':{'schemas':schemas},
            'paths':{QRY:make_op('get',page,[param('producerDesignId','query',uid),param('status','query',status,False),
                                            param('page','query',dict(integer,default=1),False),
                                            param('pageSize','query',dict(integer,default=20,maximum=100),False)]),
@@ -359,11 +409,11 @@ def selftest():
     negatives.append((check_query,wrong,'string selection in detail'))
     wrong=deepcopy(query); read_schema(wrong['paths'][current]['get'])['required'].remove('selectionSpecification')
     negatives.append((check_query,wrong,'missing rather than nullable selection'))
-    wrong=deepcopy(query); read_schema(wrong['paths'][published]['get'])['properties']['sourceTrigger']['$ref']='#/components/schemas/OptionalVO'
+    wrong=deepcopy(query); read_schema(wrong['paths'][published]['get'])['properties']['sourceTrigger']['$ref']='#/components/schemas/optional_sourceTrigger'
     negatives.append((check_query,wrong,'nullable published source'))
-    wrong=deepcopy(query); read_schema(wrong['paths'][current]['get'])['properties']['sourceTrigger']['$ref']='#/components/schemas/VO'
+    wrong=deepcopy(query); read_schema(wrong['paths'][current]['get'])['properties']['sourceTrigger']['$ref']='#/components/schemas/sourceTrigger'
     negatives.append((check_query,wrong,'non-nullable draft source'))
-    wrong=deepcopy(query); wrong['components']['schemas']['OptionalVO']=dict(item,nullable=True)
+    wrong=deepcopy(query); wrong['components']['schemas']['optional_sourceTrigger']=dict(shapes['sourceTrigger'],nullable=True)
     negatives.append((check_query,wrong,'ignored nullable keyword in 3.1'))
     wrong=deepcopy(query30); raw=read_schema(wrong['paths'][current]['get'])['properties']['selectionSpecification']
     raw.update(raw.pop('allOf')[0])
@@ -382,6 +432,33 @@ def selftest():
     negatives.append((check_query,wrong,'optional published revision in path'))
     def draft_schema(doc):
         return doc['paths'][draft_path]['post']['requestBody']['content']['application/json']['schema']['properties']['draft']
+    for version in (cmd, cmd30):
+        wrong=deepcopy(version)
+        start=wrong['paths'][CMD+'/start']['post']['requestBody']['content']['application/json']['schema']
+        start['properties']['producerDesignRef']=obj({'fixtureDesignId':uid})
+        negatives.append((check_command,wrong,'wrong producer identity field'))
+        wrong=deepcopy(version)
+        draft_schema(wrong)['properties']['sourceTrigger']['properties']['businessMethod']=obj({'label':string})
+        negatives.append((check_command,wrong,'no method name for sourceMethod'))
+        wrong=deepcopy(version)
+        draft_schema(wrong)['properties']['integrationEventContract']['required'].remove('version')
+        negatives.append((check_command,wrong,'optional contract version'))
+        wrong=deepcopy(version)
+        draft_schema(wrong)['properties']['deliveryPlan']['properties']['channels']['minItems']=0
+        negatives.append((check_command,wrong,'empty channel array'))
+    for version in (query, query30):
+        wrong=deepcopy(version)
+        wrong['components']['schemas']['sourceTrigger']['required'].remove('businessMethod')
+        negatives.append((check_query,wrong,'published source without business method'))
+        wrong=deepcopy(version)
+        wrong['components']['schemas']['optional_integrationEventContract']['properties']['wireType']=integer
+        negatives.append((check_query,wrong,'non-text wireType on current reaction'))
+        wrong=deepcopy(version)
+        wrong['components']['schemas']['deliveryPlan']['properties']['channels']['items']['oneOf'][1]=obj({'channel':string})
+        negatives.append((check_query,wrong,'one published delivery variant missing kind'))
+        wrong=deepcopy(version)
+        wrong['components']['schemas']['optional_deliveryPlan']['properties']['channels']['items']=obj({'kind':dict(string,enum=['REST','other'])})
+        negatives.append((check_query,wrong,'unknown channel kind in current reaction'))
     wrong=deepcopy(cmd); draft_schema(wrong)['required'].remove('selectionSpecification')
     negatives.append((check_command,wrong,'omitted selection versus explicit clear'))
     wrong=deepcopy(cmd30); draft_schema(wrong)['properties']['selectionSpecification'].pop('nullable')
