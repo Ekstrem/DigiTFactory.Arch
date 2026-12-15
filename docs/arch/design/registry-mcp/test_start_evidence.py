@@ -35,7 +35,8 @@ def reconcile(expected, accepted, read, counts):
             or doc.get('designId') != ref['designId']
             or type(doc.get('revision')) is not int
             or any(doc.get(key) != accepted[key] for key in
-                   ('status', 'modelEdition', 'revision', 'sourceFieldsHash', 'project'))
+                   ('status', 'modelEdition', 'revision', 'sourceFieldsHash'))
+            or ('project' in doc and doc['project'] != accepted['project'])
             or doc.get('sourceFields') != {'project': expected['project']}
             or digest(doc['sourceFields']) != doc['sourceFieldsHash']
             or not isinstance(doc.get('contentHash'), str)
@@ -96,6 +97,15 @@ class FirstDraft(unittest.TestCase):
                 read = deepcopy(self.read)
                 read['document'][key] = wrong
                 self.assertEqual(reconcile(self.expected, self.accepted, read, (1, 1)), 'drift')
+
+    def test_nested_project_is_required_even_without_redundant_top_level_project(self):
+        doc = self.read['document']
+        del doc['project']
+        self.assertEqual(reconcile(self.expected, self.accepted, self.read, (1, 1)), 'metadata_match')
+        doc['project'] = None
+        self.assertEqual(reconcile(self.expected, self.accepted, self.read, (1, 1)), 'drift')
+        del doc['project'], doc['sourceFields']['project']
+        self.assertEqual(reconcile(self.expected, self.accepted, self.read, (1, 1)), 'drift')
 
     def test_http_counter_is_not_the_durable_event_counter(self):
         for counts in (None, (1, None), (1, 0), (1, 2), (2, 1), (1, True)):
