@@ -1,6 +1,7 @@
 """Registry MCP v1. Executable tool catalogue and release conformance model; no I/O to services."""
 import hashlib
 import json
+import re
 from collections import Counter
 
 ROUTES = {
@@ -73,9 +74,32 @@ def digest(value):
                                      separators=(',', ':')).encode()).hexdigest()
 
 
+def _matches(value, schema):
+    return isinstance(value, str) and re.fullmatch(schema['pattern'], value) is not None
+
+
+def _check_ref(r):
+    k = r.get('kind') if isinstance(r, dict) else None
+    if not isinstance(k, str) or k not in ROUTES:
+        raise ValueError('incomplete: unknown kind')
+    versioned = k in ('cmd', 'qry')
+    fields = {'kind', 'designId', 'documentId'}
+    if versioned:
+        fields.add('apiVersion')
+    if (r.keys() != fields or not _matches(r['designId'], uuid) or not _matches(r['documentId'], uuid)
+            or (versioned and not (isinstance(r['apiVersion'], str) and r['apiVersion']))):
+        raise ValueError('identity: invalid ref')
+    return k
+
+
 def lock(environment, project, service, rows):
-    """Offline reference for already schema-validated (ref,detail) pairs, not domain validation."""
-    counts = Counter(r['kind'] for r, _ in rows)
+    """Check release metadata only. No replacement for live pull, linkage or DTO validation."""
+    if not all(isinstance(s, str) and s for s in (environment, project)) or not _matches(service, uuid):
+        raise ValueError('invalid_argument')
+    rows = list(rows)
+    if not 5 <= len(rows) <= 100:
+        raise ValueError('incomplete: release size')
+    counts = Counter(_check_ref(r) for r, _ in rows)
     if set(counts) != set(ROUTES) or any(counts[k] != 1 for k in ROUTES if k != 'adc'):
         raise ValueError('incomplete')
     pins, seen = [], set()
@@ -84,20 +108,77 @@ def lock(environment, project, service, rows):
         if key in seen or (k == 'bcc' and r['documentId'] != service):
             raise ValueError('ambiguous')
         seen.add(key)
+        if not isinstance(d, dict):
+            raise ValueError('identity: missing document')
         # BCC detail uses id; the two spellings must agree if both are present.
         id_fields = (ROUTES[k][1], 'id') if k == 'bcc' else (ROUTES[k][1],)
         ids = [d[field] for field in id_fields if field in d]
         if (not ids or any(value != r['documentId'] for value in ids) or d.get('designId') != r['designId'] or
                 (k in ('cmd', 'qry') and d.get('apiVersion') != r.get('apiVersion'))):
             raise ValueError('identity')
-        if d.get('status') != 'Published' or not d.get('contentHash') or not d.get('sourceFieldsHash'):
+        if (d.get('status') != 'Published' or not _matches(d.get('modelEdition'), pin['properties']['modelEdition'])
+                or type(d.get('revision')) is not int or not 0 <= d['revision'] < 2**64
+                or not all(_matches(d.get(f), sha) for f in ('contentHash', 'sourceFieldsHash'))):
             raise ValueError('not_ready')
-        if (d.get('sourceFields') or {}).get('project') != project or d.get('project', project) != project:
+        if (not isinstance(d.get('sourceFields'), dict) or d['sourceFields'].get('project') != project
+                or d.get('project', project) != project):
             raise ValueError('project')
         pins.append(dict(ref=r.copy(), **{a: d[a] for a in ('modelEdition','revision','contentHash','sourceFieldsHash')}))
     pins.sort(key=lambda i: (i['ref']['kind'], i['ref']['documentId']))
     value = dict(format=1, environment=environment, project=project, service=service, items=pins)
     return value, digest(value)
+
+
+def check_pages_sources(*, environment, refs, release_id, pinned, pulls, pages):
+    """Compare provenance in memory, not content or export eligibility. No partial result.
+
+    environment, refs and release_id are independent trusted inputs. pulls contains
+    (select, structuredContent) pairs. pages is already validated against dma-pages-v1.
+    """
+    if environment not in ('dtf-test', 'production') or not _matches(release_id, sha):
+        raise ValueError('scope')
+    if len(refs) != 5 or {_check_ref(r) for r in refs} != set(ROUTES):
+        raise ValueError('incomplete: expected one author ref per tab')
+    by_kind = {r['kind']: r for r in refs}
+    ordered = [by_kind[k] for k in sorted(by_kind)]
+    service = by_kind['bcc']['documentId']
+    if (not isinstance(pinned, dict) or pinned.keys() != {'releaseId', 'release'}
+            or pinned['releaseId'] != release_id or digest(pinned['release']) != release_id):
+        raise ValueError('untrusted release')
+
+    rows = []
+    remaining = set(ROUTES)
+    for select, result in pulls:
+        k = select.get('kind') if isinstance(select, dict) else None
+        if (not isinstance(k, str) or k not in remaining
+                or select != {'kind': k, 'documentId': by_kind[k]['documentId']}):
+            raise ValueError('unexpected selection')
+        if (not isinstance(result, dict) or result.keys() != {'releaseId', 'refs', 'document'}
+                or result['releaseId'] != release_id or result['refs'] != ordered):
+            raise ValueError('wrong pull response: ' + k)
+        rows.append((by_kind[k], result['document']))
+        remaining.remove(k)
+    if remaining:
+        raise ValueError('missing selection')
+    # Rebuild from the selected documents, not from metadata in the projection.
+    actual, actual_id = lock(environment, 'DTF', service, rows)
+    if actual_id != release_id or actual != pinned['release']:
+        raise ValueError('stale release')
+
+    if (not isinstance(pages, dict) or pages.get('format') != 'dma-pages-v1'
+            or pages.get('releaseId') != release_id or pages.get('project') != 'DTF'
+            or pages.get('service') != service or not isinstance(pages.get('tabs'), dict)
+            or pages['tabs'].keys() != ROUTES.keys()):
+        raise ValueError('wrong Pages identity')
+    for item in actual['items']:
+        source = item['ref'].copy()
+        k = source.pop('kind')
+        source.update(revision=item['revision'], modelEdition=item['modelEdition'])
+        tab = pages['tabs'][k]
+        # Python considers True == 1 and 1.0 == 1. Neither is an integer wire revision.
+        if (not isinstance(tab, dict) or tab.get('source') != source
+                or type(tab['source']['revision']) is not int or item['revision'] >= 2**53):
+            raise ValueError('wrong Pages source: ' + k)
 
 
 if __name__ == '__main__':
