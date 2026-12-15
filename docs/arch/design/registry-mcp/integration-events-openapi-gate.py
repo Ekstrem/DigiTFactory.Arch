@@ -12,6 +12,13 @@ from pathlib import Path
 
 CMD = '/api/command/integration-reactions'
 QRY = '/api/query/integration-reactions'
+COMMANDS = {
+    'start': 'StartReaction',
+    '{reactionId}/draft': 'SaveReactionDraft',
+    '{reactionId}/publish': 'PublishReaction',
+    '{reactionId}/revise': 'ReviseReaction',
+    '{reactionId}/deprecate': 'DeprecateReaction',
+}
 STRUCTURED = {'sourceTrigger', 'selectionSpecification', 'integrationEventContract', 'deliveryPlan'}
 PROBES = {'/health', '/ready', '/metrics', '/openapi.json'}
 
@@ -21,16 +28,18 @@ def require(ok, label):
         raise ValueError(label)
 
 
-def resolved(doc, raw):
+def resolved(doc, raw, section='schemas'):
     seen = set()
+    prefix=f'#/components/{section}/'
+    require(isinstance(raw,dict), f'{section}: expected an object')
     while '$ref' in raw:
         ref = raw['$ref']
-        require(isinstance(ref,str) and ref.startswith('#/components/schemas/') and ref not in seen,
-                'schema reference must be local and acyclic at the resolution boundary')
+        require(isinstance(ref,str) and ref.startswith(prefix) and ref not in seen,
+                f'{section}: reference must be local and acyclic at the resolution boundary')
         seen.add(ref)
-        name = ref.removeprefix('#/components/schemas/').replace('~1','/').replace('~0','~')
-        require(name in doc['components']['schemas'], 'unknown schemaRef')
-        raw = doc['components']['schemas'][name]
+        name = ref.removeprefix(prefix).replace('~1','/').replace('~0','~')
+        raw = doc.get('components',{}).get(section,{}).get(name)
+        require(isinstance(raw,dict), f'{section}: missing or invalid component {name}')
     return raw
 
 
@@ -65,17 +74,24 @@ def fields(doc, raw, label, *, closed=True):
 
 def check_command(doc):
     require({p for p,methods in doc['paths'].items() if 'post' in methods} ==
-            {CMD+'/start',*(CMD+'/{reactionId}/'+action for action in ('draft','publish','revise','deprecate'))},
+            {CMD+'/'+suffix for suffix in COMMANDS},
             'wrong Command path set')
-    for suffix in ('start','{reactionId}/draft','{reactionId}/publish','{reactionId}/revise','{reactionId}/deprecate'):
+    for suffix,command in COMMANDS.items():
         path=CMD+'/'+suffix
         op=operation(doc,'post',path)
+        require(op.get('operationId') == command, f'{path}: expected operationId {command}')
+        responses=op.get('responses', {})
+        require(isinstance(responses,dict), f'{path}: expected responses object')
+        for code in ('200','400','403','404','409','500' if '500' in responses else '5XX'):
+            require(code in responses, f'{path}: missing responses.{code}')
+            description=resolved(doc,responses[code],'responses').get('description')
+            require(isinstance(description,str) and description.strip(), f'{path}: invalid {code} response')
         props,required=fields(doc,op['requestBody']['content']['application/json']['schema'],path)
         require(op['requestBody'].get('required') is True and 'correlationToken' in required,
                 f'{path}: body and correlationToken required')
         if suffix=='start':
             schema=resolved(doc,props['reactionId'])
-            require({'reactionId','producerDesignRef'} <= required and schema.get('format')=='uuid',
+            require({'reactionId','producerDesignRef'} <= required and schema.get('type')=='string' and schema.get('format')=='uuid',
                     'Start requires body reactionId UUID and producerDesignRef')
             fields(doc,props['producerDesignRef'],'producerDesignRef')
         else:
@@ -147,6 +163,12 @@ def selftest():
         if action=='draft': props['draft']=obj(vo)
         if action=='deprecate': props['reason']=string
         cmd['paths'][CMD+'/{reactionId}/'+action]=make_op('post',obj(props),[param('reactionId','path',uid)])
+    for suffix,command in COMMANDS.items():
+        op=cmd['paths'][CMD+'/'+suffix]['post']
+        op['operationId']=command
+        op['responses']={code:{'description':'fixture'} for code in ('200','400','403','404','409','500')}
+    cmd['components']={'responses':{'Denied':{'description':'Forbidden'}}}
+    cmd['paths'][CMD+'/start']['post']['responses']['403']={'$ref':'#/components/responses/Denied'}
     page=obj({'items':{'type':'array','items':obj({'deliveryKinds':{'type':'array','items':{'type':'string','enum':['REST','SSE']}}})},
               'page':integer,'pageSize':integer,'total':{'type':'integer'}})
     status={'type':'string','enum':['Draft','Published','Deprecated']}
@@ -164,6 +186,13 @@ def selftest():
     negatives.append((check_command,wrong,'identity also in body'))
     wrong=deepcopy(cmd); wrong['paths'][draft_path]['post']['parameters']=[]
     negatives.append((check_command,wrong,'missing path parameter'))
+    wrong=deepcopy(cmd); wrong['paths'][draft_path]['post']['operationId']='PublishReaction'
+    negatives.append((check_command,wrong,'right route, wrong command'))
+    wrong=deepcopy(cmd); op=wrong['paths'][draft_path]['post']; del op['responses']['403']
+    op['description']='403 Forbidden'
+    negatives.append((check_command,wrong,'403 only mentioned in prose'))
+    wrong=deepcopy(cmd); wrong['components']['responses'].clear()
+    negatives.append((check_command,wrong,'dangling 403 response reference'))
     wrong=deepcopy(query); wrong['paths'][QRY]['get']['parameters'][0]['required']=False
     negatives.append((check_query,wrong,'optional producer filter'))
     wrong=deepcopy(query); wrong['paths'][QRY+'/{reactionId}/revisions/{revision}']['get']['parameters'][1]['schema']=string
@@ -188,9 +217,9 @@ def main():
         cmd,qry=(json.loads(f.read_text(encoding='utf-8-sig')) for f in args.files)
         try:
             check_command(cmd); check_query(qry)
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
             p.exit(1,f'OpenAPI diagnostic FAIL: {error}\n')
-        print('Command/Query OpenAPI shape gate PASS (not an MCP release or live runtime proof)')
+        print('Command/Query OpenAPI local diagnostic PASS (not an MCP release or live runtime proof)')
     else:
         p.error('supply --selftest or the two OpenAPI files')
 
