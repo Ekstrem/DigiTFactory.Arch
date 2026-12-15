@@ -42,16 +42,16 @@
 
 | Суффикс | DTO и источник |
 |---|---|
-| `?producerDesignId=&status=&page=&pageSize=` | `ReactionPage {items:[ReactionSummary],page,pageSize,total}` из `reaction_current`; summary = `reactionId,producerDesignId,name,sourceMethod,wireType,contractVersion,deliveryKinds,status,revision`. Страницы с 1, размер 20/100, порядок `reactionId ASC`, `total` после фильтров. |
-| `/{reactionId}` | `ReactionDetail` из `reaction_current`: поля summary, `sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,publishedRevision` |
-| `/{reactionId}/revisions/{revision}` | `ReactionPublishedRevision` — точный опубликованный снимок из `reaction_publication`: `reactionId,revision,sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,publishedAt`; без подстановки latest |
+| `?producerDesignId=&status=&page=&pageSize=` | `ReactionPage {items:[ReactionSummary],page,pageSize,total}` из `reaction_current`; summary = `reactionId,producerDesignId,name,sourceMethod,wireType,contractVersion,deliveryKinds,status,revision,modelEdition,version`. Страницы с 1, размер 20/100, порядок `reactionId ASC`, `total` после фильтров. |
+| `/{reactionId}` | `ReactionDetail` из `reaction_current`: поля summary, `sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,publishedRevision,sourceFieldsHash` |
+| `/{reactionId}/revisions/{revision}` | Точный `ReactionPublishedRevision`: `reactionId,producerDesignId,name,revision,modelEdition,version,sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,sourceFieldsHash,publishedAt`; без fallback latest. |
 
 Авторская выборка может включать Draft. Для независимого чтения контрактов потребителями — опубликованные ревизии по точной идентичности и scope; Draft/новый черновик не подменяет уже опубликованный снимок. В списке одна строка на реакцию, не на канал или экземпляр события. При отсутствии реакции список пустой; detail неизвестного ref — `404`.
 
 ## 5. Materialized Views / проект v1
 
-- `reaction_current` PK `reaction_id`: `producer_design_id`, `name`, `source_method`, `wire_type`, `contract_version`, `delivery_kinds`, `status`, `revision`, `source_trigger`, `selection_specification` nullable, `integration_event_contract`, `delivery_plan`, `content_hash`, `published_revision` nullable. Индексы `(producer_design_id,status,reaction_id)` и `(producer_design_id,reaction_id)` под фильтры и стабильный порядок постраничного чтения. Summary поля незаполненного Draft nullable. Все 5 событий обновляют current только при rising resulting revision; `ReactionRevised` сохраняет указатель предыдущей публикации; `ReactionDeprecated` не удаляет данных.
-- `reaction_publication` PK `(reaction_id,revision)`: `source_trigger`, `selection_specification`, `integration_event_contract`, `delivery_plan`, `content_hash`, `published_at`. Только `ReactionPublished` добавляет точный снимок; повтор того же события — no-op, коллизия того же ключа с разным содержимым — ошибка. При доставке событий не по порядку публикации заполняются по своим точным ключам, current никогда не регрессирует; обработка упорядочена по агрегату либо использует полный снимок с идентичностью актуальной публикации. Rebuild использует те же mapping functions и даёт ту же current и историю; **не исполняет outbound delivery**.
+- `reaction_current`, PK `reaction_id`: колонки `ReactionDetail` в snake_case. Индексы `(producer_design_id,status,reaction_id)` и `(producer_design_id,reaction_id)` обслуживают фильтры и стабильный порядок. Поля незаполненного Draft nullable. Все пять событий проецируют полный снимок только если resulting `event.command.version` больше сохранённой `version`; `revision` не служит для порядка. Revise сохраняет ссылку на последнюю публикацию, Deprecate не удаляет историю.
+- `reaction_publication`, PK `(reaction_id,revision)` — колонки `ReactionPublishedRevision` в snake_case. Только `ReactionPublished` выполняет INSERT; точный повтор — no-op, другой снимок с тем же ключом — ошибка. Поздняя публикация дополняет историю, не откатывает current. Rebuild использует те же mapping functions, **не исполняет outbound delivery**.
 
 ## Совместимость с текущим Registry MCP — проверено до записи
 
