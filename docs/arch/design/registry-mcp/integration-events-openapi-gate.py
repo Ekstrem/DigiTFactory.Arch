@@ -26,6 +26,9 @@ SUMMARY = {'reactionId','producerDesignId','name','sourceMethod','wireType','con
 SNAPSHOT = STRUCTURED | {'contentHash','sourceFieldsHash'}
 CURRENT = SUMMARY | SNAPSHOT | {'publishedRevision'}
 PUBLICATION = SNAPSHOT | {'reactionId','producerDesignId','name','revision','modelEdition','version','publishedAt'}
+CURRENT_NULLABLE = STRUCTURED | {'name','sourceMethod','wireType','contractVersion','contentHash',
+                                'sourceFieldsHash','publishedRevision'}
+PUBLICATION_NULLABLE = {'selectionSpecification','sourceFieldsHash'}
 PROBES = {'/health', '/ready', '/metrics', '/openapi.json'}
 
 
@@ -101,22 +104,49 @@ def mapped_schema(doc, raw):
     return resolved(doc, raw)
 
 
+def check_type(doc, schema, label, base, nullable, fmt=None):
+    actual = schema.get('type')
+    if doc['openapi'].startswith('3.0.'):
+        require(actual == base and schema.get('nullable', False) is nullable,
+                f'{label}: expected {base}, nullable={nullable} in 3.0')
+    else:
+        require('nullable' not in schema, f'{label}: 3.1 requires a null union, not nullable')
+        matches = actual in ([base, 'null'], ['null', base]) if nullable else actual == base
+        require(matches, f'{label}: expected {base}, nullable={nullable} in 3.1')
+    if fmt:
+        require(schema.get('format') == fmt, f'{label}: expected {fmt}')
+
+
 def check_mv(doc, op, props, required, table, needed):
     require(op.get('x-mv-source') == table, f'expected x-mv-source={table}')
     require(props.keys() == needed == required, f'{table}: wrong mapped fields or required list')
+    nullable = PUBLICATION_NULLABLE if table == 'reaction_publication' else CURRENT_NULLABLE
     for name, raw in props.items():
+        label = f'{table}.{name}'
         column = re.sub(r'([A-Z])', r'_\1', name).lower()
-        require(raw.get('x-mv-column') == f'{table}.{column}', f'{table}.{name}: wrong x-mv-column')
+        require(raw.get('x-mv-column') == f'{table}.{column}', f'{label}: wrong x-mv-column')
         # A local schema reference must not erase the field's own mapping.
         value=mapped_schema(doc, raw)
-        if name=='deliveryKinds':
-            require(value.get('type')=='array' and not value.get('nullable'), 'deliveryKinds must be an array')
+        if name in STRUCTURED:
+            fields(doc, value, label, allow_null=True)
+            check_type(doc, value, label, 'object', name in nullable)
+        elif name in ('reactionId', 'producerDesignId'):
+            check_type(doc, value, label, 'string', False, 'uuid')
+        elif name in ('version', 'revision', 'publishedRevision'):
+            check_type(doc, value, label, 'integer', name in nullable, 'int64')
+        elif name == 'publishedAt':
+            check_type(doc, value, label, 'string', False, 'date-time')
+        elif name == 'deliveryKinds':
+            check_type(doc, value, label, 'array', False)
             element=resolved(doc,value.get('items'))
             require(element.get('type')=='string' and set(element.get('enum',[]))=={'REST','SSE'}
                     and not element.get('nullable'), 'deliveryKinds must have an item enum')
+        else:
+            check_type(doc, value, label, 'string', name in nullable)
 
 
 def check_command(doc):
+    require(doc.get('openapi','').startswith(('3.0.', '3.1.')), 'expected Command OpenAPI 3.0 or 3.1')
     require({p for p,methods in doc['paths'].items() if 'post' in methods} ==
             {CMD+'/'+suffix for suffix in COMMANDS},
             'wrong Command path set')
@@ -151,12 +181,14 @@ def check_command(doc):
             require(revision.get('type')=='integer' and revision.get('format')=='int64'
                     and not revision.get('nullable'), f'{path}: expectedRevision must be int64')
         if suffix.endswith('/draft'):
-            draft,_=fields(doc,props['draft'],'draft')
-            require(draft.keys()==STRUCTURED | {'name'}, 'wrong draft snapshot fields')
+            draft,keys=fields(doc,props['draft'],'draft')
+            require(draft.keys()==keys==STRUCTURED | {'name'}, 'expected all five draft keys, even when null')
+            check_type(doc, resolved(doc, draft['name']), 'draft.name', 'string', True)
             for field in STRUCTURED:
                 fields(doc,draft[field],f'draft.{field}',allow_null=True)
+                check_type(doc, resolved(doc, draft[field]), f'draft.{field}', 'object', True)
         if suffix.endswith('/deprecate'):
-            require(resolved(doc,props['reason']).get('type')=='string','DeprecateReaction requires reason')
+            check_type(doc, resolved(doc, props['reason']), 'DeprecateReaction.reason', 'string', False)
 
 
 def read_schema(op):
@@ -201,16 +233,6 @@ def check_query(doc):
         detail,required=fields(doc,read_schema(op),path,closed=False)
         check_mv(doc,op,detail,required,'reaction_publication' if published else 'reaction_current',
                  PUBLICATION if published else CURRENT)
-        for field in STRUCTURED:
-            schema=mapped_schema(doc,detail[field])
-            fields(doc,schema,f'{path}:{field}',allow_null=True)
-            if doc['openapi'].startswith('3.0.'):
-                require(schema['type']=='object', 'OpenAPI 3.0 requires a single type')
-                nullable = schema.get('nullable') is True
-            else:
-                require('nullable' not in schema, 'OpenAPI 3.1 requires a null union, not nullable')
-                nullable = schema['type'] in (['object','null'], ['null','object'])
-            require(nullable == (not published or field=='selectionSpecification'), f'{path}:{field}: incorrect nullability')
 
 
 def selftest():
@@ -227,11 +249,11 @@ def selftest():
         return {method:{'parameters':params, **({'requestBody':{'required':True,**wrap(s)}} if method=='post'
                        else {'responses':{'200':wrap(s)}})}}
     token={'correlationToken':uid}
-    vo={s:obj({'fixtureValue':string}) for s in STRUCTURED}
-    cmd={'paths':{CMD+'/start':make_op('post',obj(dict(token,reactionId=uid,producerDesignRef=obj({'fixtureDesignId':uid}))),[])}}
+    vo={s:dict(obj({'fixtureValue':string}),type=['object','null']) for s in STRUCTURED}
+    cmd={'openapi':'3.1.0','paths':{CMD+'/start':make_op('post',obj(dict(token,reactionId=uid,producerDesignRef=obj({'fixtureDesignId':uid}))),[])}}
     for action in ('draft','publish','revise','deprecate'):
         props=dict(token,expectedRevision=integer)
-        if action=='draft': props['draft']=obj(dict(vo,name=string))
+        if action=='draft': props['draft']=obj(dict(vo,name={'type':['string','null']}))
         if action=='deprecate': props['reason']=string
         cmd['paths'][CMD+'/{reactionId}/'+action]=make_op('post',obj(props),[param('reactionId','path',uid)])
     for suffix,command in COMMANDS.items():
@@ -252,8 +274,12 @@ def selftest():
                 schema={'$ref':'#/components/schemas/'+('OptionalVO' if optional else 'VO')}
             elif name in ('reactionId','producerDesignId'): schema=uid
             elif name in ('version','revision','publishedRevision'): schema=integer
+            elif name=='publishedAt': schema={'type':'string','format':'date-time'}
             elif name=='deliveryKinds': schema=delivery
             else: schema=string
+            if name=='sourceFieldsHash' or (table=='reaction_current' and name in
+                    ('name','sourceMethod','wireType','contractVersion','publishedRevision','contentHash')):
+                schema=dict(schema,type=[schema['type'],'null'])
             column=''.join('_'+c.lower() if c.isupper() else c for c in name)
             result[name]={**schema,'x-mv-column':f'{table}.{column}'}
         return obj(result)
@@ -270,14 +296,27 @@ def selftest():
     for path in (QRY,current,published):
         query['paths'][path]['get']['x-mv-source']='reaction_publication' if path==published else 'reaction_current'
     check_command(cmd); check_query(query)
-    query30=deepcopy(query)
-    query30['openapi']='3.0.3'
-    query30['components']['schemas']['OptionalVO']=dict(item,nullable=True)
+
+    def as_30(value):
+        if isinstance(value, dict):
+            if isinstance(value.get('type'), list) and 'null' in value['type']:
+                base, = [t for t in value['type'] if t != 'null']
+                value.update(type=base, nullable=True)
+            for child in value.values():
+                as_30(child)
+        elif isinstance(value, list):
+            for child in value:
+                as_30(child)
+
+    cmd30,query30=deepcopy(cmd),deepcopy(query)
+    for doc in (cmd30,query30):
+        doc['openapi']='3.0.3'
+        as_30(doc)
     for path in (current,published):
         for field in STRUCTURED:
             raw=read_schema(query30['paths'][path]['get'])['properties'][field]
             raw['allOf']=[{'$ref':raw.pop('$ref')}]
-    check_query(query30)
+    check_command(cmd30); check_query(query30)
     negatives=[]
     draft_path=CMD+'/{reactionId}/draft'
     wrong=deepcopy(cmd); wrong['paths'][draft_path]['post']['requestBody']['content']['application/json']['schema']['properties']['draft']=string
@@ -326,7 +365,8 @@ def selftest():
     negatives.append((check_query,wrong,'non-nullable draft source'))
     wrong=deepcopy(query); wrong['components']['schemas']['OptionalVO']=dict(item,nullable=True)
     negatives.append((check_query,wrong,'ignored nullable keyword in 3.1'))
-    wrong=deepcopy(query); wrong['openapi']='3.0.3'; wrong['components']['schemas']['OptionalVO']=dict(item,nullable=True)
+    wrong=deepcopy(query30); raw=read_schema(wrong['paths'][current]['get'])['properties']['selectionSpecification']
+    raw.update(raw.pop('allOf')[0])
     negatives.append((check_query,wrong,'ignored mapping next to bare 3.0 reference'))
     wrong=deepcopy(query); row=read_schema(wrong['paths'][published]['get'])
     del row['properties']['publishedAt']; row['required'].remove('publishedAt')
@@ -340,6 +380,27 @@ def selftest():
     negatives.append((check_query,wrong,'loss of enum only on current detail'))
     wrong=deepcopy(query); wrong['paths'][published]['get']['parameters'][1]['required']=False
     negatives.append((check_query,wrong,'optional published revision in path'))
+    def draft_schema(doc):
+        return doc['paths'][draft_path]['post']['requestBody']['content']['application/json']['schema']['properties']['draft']
+    wrong=deepcopy(cmd); draft_schema(wrong)['required'].remove('selectionSpecification')
+    negatives.append((check_command,wrong,'omitted selection versus explicit clear'))
+    wrong=deepcopy(cmd30); draft_schema(wrong)['properties']['selectionSpecification'].pop('nullable')
+    negatives.append((check_command,wrong,'cannot clear selection in 3.0'))
+    wrong=deepcopy(cmd); draft_schema(wrong)['properties']['name']={'type':['integer','null']}
+    negatives.append((check_command,wrong,'numeric draft name'))
+    for path,field,change in (
+            (published,'publishedAt',{'format':'int64','type':'integer'}),
+            (published,'publishedAt',{'format':'date'}),
+            (published,'name',{'type':['string','null']}),
+            (published,'contentHash',{'type':['string','null']}),
+            (published,'version',{'type':['integer','null']}),
+            (current,'version',{'type':'string'}),
+            (current,'reactionId',{'format':'date-time'}),
+            (current,'publishedRevision',{'type':'integer'})):
+        wrong=deepcopy(query); read_schema(wrong['paths'][path]['get'])['properties'][field].update(change)
+        negatives.append((check_query,wrong,f'wrong {path} {field}: {change}'))
+    wrong=deepcopy(query30); read_schema(wrong['paths'][QRY]['get'])['properties']['items']['items']['properties']['name'].pop('nullable')
+    negatives.append((check_query,wrong,'non-nullable name in a list containing new drafts'))
     for check,wrong,label in negatives:
         try: check(wrong)
         except ValueError: continue
