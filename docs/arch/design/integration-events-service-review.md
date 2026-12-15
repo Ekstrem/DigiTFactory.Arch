@@ -1,6 +1,6 @@
 # IntegrationEventsCanvas: проект сервиса и проверка на Chat Board
 
-Проект для ревью и ввода через Registry MCP, не файловый источник для реализации. [Макет и семантика спецификации](integration-events-canvas.md). Целевая среда первого прогона `dtf-test`. Новых документов через MCP пока не записано: прежний author вход недоступен и не разрешает этот набор. Черновики не считаются release; код, GitHub Projects и прод не менялись.
+Проект для ревью и ввода через Registry MCP, не файловый источник для реализации. [Макет и семантика спецификации](integration-events-canvas.md). Первый прогон на `dtf-test` разрешён, но подключение с записью в сессии автора не подтверждено. Новых документов через MCP пока не записано. Для передачи нужен [отдельный рабочий комплект](../../../5-backlog/arch/AR-007.md#план) из production, не тестовый lock. Код, GitHub Projects и прод не менялись.
 
 ## 1. ОК / Bounded Context
 
@@ -47,6 +47,8 @@
 | `?producerDesignId=&status=&page=&pageSize=` | `ReactionPage {items:[ReactionSummary],page,pageSize,total}` из `reaction_current`; summary = `reactionId,producerDesignId,name,sourceMethod,wireType,contractVersion,deliveryKinds,status,revision,modelEdition,version`. Страницы с 1, размер 20/100, порядок `reactionId ASC`, `total` после фильтров. |
 | `/{reactionId}` | `ReactionDetail` из `reaction_current`: поля summary, `sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,publishedRevision,sourceFieldsHash` |
 | `/{reactionId}/revisions/{revision}` | Точный `ReactionPublishedRevision`: `reactionId,producerDesignId,name,revision,modelEdition,version,sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,sourceFieldsHash,publishedAt`; без fallback latest. |
+
+Во всех ответах поля DTO присутствуют, даже если допускают `null`. У `ReactionDetail` для неполного Draft значения `sourceTrigger`, `selectionSpecification`, `integrationEventContract`, `deliveryPlan` имеют тип `object | null`. В `ReactionPublishedRevision` только `selectionSpecification` из этих четырёх сохраняет `object | null`; остальные три имеют тип `object` с обязательной проверкой соответствующей схемы. Не наследовать nullable-типы из текущего снимка. Список `deliveryKinds` типизирован одинаково в строке списка и в текущей реакции, для незаполненного плана — `[]`.
 
 Авторская выборка может включать Draft. Для независимого чтения контрактов потребителями — опубликованные ревизии по точной идентичности и scope; Draft/новый черновик не подменяет уже опубликованный снимок. В списке одна строка на реакцию, не на канал или экземпляр события. При отсутствии реакции список пустой; detail неизвестного ref — `404`.
 
