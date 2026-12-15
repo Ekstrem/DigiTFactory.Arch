@@ -54,6 +54,13 @@ class Handoff(unittest.TestCase):
         self.assertNotIn('"sourceFields"', json.dumps(value))
         self.assertNotIn('"document"', json.dumps(value))
 
+    def test_release_identity_includes_environment(self):
+        trial, trial_id = lock('dtf-test', 'DTF', self.service, self.rows)
+        work, work_id = lock('production', 'DTF', self.service, self.rows)
+        self.assertEqual(trial['items'], work['items'])
+        self.assertNotEqual(trial_id, work_id)
+        self.assertNotEqual(digest({**trial, 'environment': work['environment']}), trial_id)
+
     def test_drift(self):
         expected = self.pin()[1]
         doc = self.rows[-1][1]
