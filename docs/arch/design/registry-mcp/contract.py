@@ -84,7 +84,10 @@ def lock(environment, project, service, rows):
         if key in seen or (k == 'bcc' and r['documentId'] != service):
             raise ValueError('ambiguous')
         seen.add(key)
-        if (d.get(ROUTES[k][1]) != r['documentId'] or d.get('designId') != r['designId'] or
+        # BCC detail uses id; the two spellings must agree if both are present.
+        id_fields = (ROUTES[k][1], 'id') if k == 'bcc' else (ROUTES[k][1],)
+        ids = [d[field] for field in id_fields if field in d]
+        if (not ids or any(value != r['documentId'] for value in ids) or d.get('designId') != r['designId'] or
                 (k in ('cmd', 'qry') and d.get('apiVersion') != r.get('apiVersion'))):
             raise ValueError('identity')
         if d.get('status') != 'Published' or not d.get('contentHash') or not d.get('sourceFieldsHash'):
