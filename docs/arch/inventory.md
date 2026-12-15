@@ -41,6 +41,7 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 | **edm-skills** | Исходники общих и языковых требований к проектированию/генерации | [README](../../../edm-skills/README.md), [stages.yaml](../../../edm-skills/scripts/stages.yaml), [Rust skill](../../../edm-skills/languages/rust/skill.md), [Rust implementation guide](../../../edm-skills/languages/rust/implementation-guide.md). `output/` — generated, не источник. |
 | **DTF docs** | Исторические планы миграции на Rust | [v1](../../../docs/rust-migration-plan.md), [v2](../../../docs/rust-migration-plan-v2.md). Не заменяют текущие Cargo/код и не задают языковой приоритет сами по себе. |
 | **Loop** | Процесс, роли, задачи, PDR и зона архитектуры DTF | [AGENTS](../../AGENTS.md), [AR-001](../../5-backlog/arch/AR-001.md), [factory-brief](factory-brief.md). Код продуктов вне зон петли. |
+| **Архитектор DTF** | Процесс ADR и право на контракты | [Локальный регламент @AR](../roles/RULES.AR.md), [шаблон ADR](../../templates/adr.md). |
 
 ## 3. Внешние связанные источники
 
@@ -51,7 +52,6 @@ Rust workspace — **`DigiTFactory.Rust.Libraries`**.
 | [XDiary ADL](../../../../GitHub/XDiary/04-architecture/ADL/README.md) | Внешние архитектурные решения по категориям; не являются ADR петли DTF. |
 | [XDiary ADR-025](../../../../GitHub/XDiary/04-architecture/ADL/superseded/adr-025.md) | История contract-first и Gravitee; действующие решения проверять по преемникам. |
 | [XDiary ADR-030](../../../../GitHub/XDiary/04-architecture/ADL/accepted/adr-030.md) | Действующий в XDiary APIM gateway; не переносится автоматически в фабрику. |
-| [LoopMaker-lm Architect Rules](../../../../GitHub/LoopMaker-lm/Roles/Architect/RULES.Architect.md) | Процесс ADR, кворум, право на контракты и запрет саморевью. |
 
 ## 4. Источники миграции канвасов
 
