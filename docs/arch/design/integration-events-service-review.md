@@ -55,6 +55,8 @@
 - `reaction_current`, PK `reaction_id`: колонки `ReactionDetail` в snake_case. Индексы `(producer_design_id,status,reaction_id)` и `(producer_design_id,reaction_id)` обслуживают фильтры и стабильный порядок. Поля незаполненного Draft nullable. Все пять событий проецируют полный снимок только если resulting `event.command.version` больше сохранённой `version`; `revision` не служит для порядка. Revise сохраняет ссылку на последнюю публикацию, Deprecate не удаляет историю.
 - `reaction_publication`, PK `(reaction_id,revision)` — колонки `ReactionPublishedRevision` в snake_case. Только `ReactionPublished` выполняет INSERT; точный повтор — no-op, другой снимок с тем же ключом — ошибка. Поздняя публикация дополняет историю, не откатывает current. Rebuild использует те же mapping functions, **не исполняет outbound delivery**.
 
+Локальная сверка MV: четыре сценария используют правильный порядок ключей индекса (список, список со статусом, detail, опубликованный снимок). Негативы: перестановка `(producer_design_id,status,reaction_id)` и UPSERT истории отклонены. Это проверка контракта, не PostgreSQL `EXPLAIN` и не факт публикации.
+
 ## Совместимость с текущим Registry MCP — проверено до записи
 
 Локальная сверка кандидатов по пяти закреплённым OpenAPI и входу `dtf_validate` проходит по форме. Проверены ссылки пяти команд на ADC, пяти событий на проекции и трёх Query DTO на колонки двух MV. Но **schema-valid не значит допустимо для Start/Publish**. По исходникам сервисов:
