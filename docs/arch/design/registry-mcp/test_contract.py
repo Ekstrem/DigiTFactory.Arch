@@ -64,6 +64,14 @@ class Handoff(unittest.TestCase):
 
     def test_bcc_detail_alias_with_frozen_v1_vector(self):
         # Reconstruct only metadata, not domain content. This never calls an API.
+        expected, rows = self.frozen_rows()
+        release = expected['release']
+        actual = lock(release['environment'], release['project'], release['service'], rows)
+        self.assertEqual(actual, (release, expected['releaseId']))
+        self.assertEqual(actual[1], 'a2c43c0ba40205f667fbd38374c5c2239b83edb1d7683eea085d596155aba5f8')
+
+    @staticmethod
+    def frozen_rows():
         vector = Path(__file__).with_name('query-api-canvas.release-v1.json')
         expected = json.loads(vector.read_text(encoding='utf-8'))
         release = expected['release']
@@ -78,9 +86,29 @@ class Handoff(unittest.TestCase):
             key = 'id' if ref['kind'] == 'bcc' else ROUTES[ref['kind']][1]
             doc[key] = ref['documentId']
             rows.append((ref,doc))
-        actual = lock(release['environment'], release['project'], release['service'], rows)
-        self.assertEqual(actual, (release, expected['releaseId']))
-        self.assertEqual(actual[1], 'a2c43c0ba40205f667fbd38374c5c2239b83edb1d7683eea085d596155aba5f8')
+        return expected, rows
+
+    def test_command_pin_never_falls_back_to_publication(self):
+        # Observed in a read-only dtf-test GET. The nested digest is for editable content.
+        expected, rows = self.frozen_rows()
+        release = expected['release']
+        cmd = next(d for ref, d in rows if ref['kind'] == 'cmd')
+        nested = '66c1b968530415a9479b7de039d854d04dea4de89343ca5a4d2b113f5ba6317d'
+        cmd['publication'] = {'version': 2, 'contentHash': nested}
+
+        def pin():
+            return lock(release['environment'], release['project'], release['service'], rows)
+
+        self.assertEqual(pin(), (release, expected['releaseId']))
+        for field in ('revision', 'contentHash'):
+            with self.subTest(missing=field):
+                original = cmd.pop(field)
+                with self.assertRaisesRegex(ValueError, 'not_ready'):
+                    pin()
+                cmd[field] = original
+        cmd['contentHash'] = nested
+        # This self-consistent variant returned stale_release on the live test reader.
+        self.assertEqual(pin()[1], '88db843971b47bb56a26268d9c33e789229798492d8c37c6f9e90d953c053a4b')
 
     def test_no_guessing_document_id(self):
         ref, bcc = self.rows[0]
