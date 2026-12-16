@@ -11,8 +11,8 @@ from pathlib import Path
 import re
 
 
-CMD = '/api/command/integration-reactions'
-QRY = '/api/query/integration-reactions'
+CMD = '/api/v1/commands/integration-reactions'
+QRY = '/api/v1/queries/integration-reactions'
 COMMANDS = {
     'start': 'StartReaction',
     '{reactionId}/draft': 'SaveReactionDraft',
@@ -30,6 +30,7 @@ CURRENT_NULLABLE = STRUCTURED | {'name','sourceMethod','wireType','contractVersi
                                 'sourceFieldsHash','publishedRevision'}
 PUBLICATION_NULLABLE = {'selectionSpecification','sourceFieldsHash'}
 PROBES = {'/health', '/ready', '/metrics', '/openapi.json'}
+HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'}
 
 
 def require(ok, label):
@@ -50,6 +51,19 @@ def resolved(doc, raw, section='schemas'):
         raw = doc.get('components',{}).get(section,{}).get(name)
         require(isinstance(raw,dict), f'{section}: missing or invalid component {name}')
     return raw
+
+
+def check_routes(doc, expected):
+    # Compare method and path together. A POST in a Query document must not
+    # disappear from the inventory just because it is not a GET.
+    actual = set()
+    for path, item in doc['paths'].items():
+        require(isinstance(item, dict) and '$ref' not in item, f'{path}: expected an inline path item')
+        for method in HTTP_METHODS.intersection(item):
+            if method == 'get' and path in PROBES:
+                continue
+            actual.add((method, path))
+    require(actual == expected, f'unexpected or missing operations: {sorted(actual ^ expected)}')
 
 
 def operation(doc, method, path):
@@ -189,9 +203,7 @@ def check_mv(doc, op, props, required, table, needed):
 
 def check_command(doc):
     require(doc.get('openapi','').startswith(('3.0.', '3.1.')), 'expected Command OpenAPI 3.0 or 3.1')
-    require({p for p,methods in doc['paths'].items() if 'post' in methods} ==
-            {CMD+'/'+suffix for suffix in COMMANDS},
-            'wrong Command path set')
+    check_routes(doc, {('post', CMD+'/'+suffix) for suffix in COMMANDS})
     for suffix,command in COMMANDS.items():
         path=CMD+'/'+suffix
         op=operation(doc,'post',path)
@@ -240,8 +252,9 @@ def read_schema(op):
 
 def check_query(doc):
     require(doc.get('openapi','').startswith(('3.0.', '3.1.')), 'expected Query OpenAPI 3.0 or 3.1')
-    require({p for p,methods in doc['paths'].items() if 'get' in methods and p not in PROBES} ==
-            {QRY,QRY+'/{reactionId}',QRY+'/{reactionId}/revisions/{revision}'},'wrong Query path set')
+    # These three reads need no complex filter. ADR-008's POST search is an
+    # illustration of a different contract, not another pilot operation.
+    check_routes(doc, {('get', QRY+suffix) for suffix in ('', '/{reactionId}', '/{reactionId}/revisions/{revision}')})
     listing=operation(doc,'get',QRY)
     params=parameters(doc,QRY,listing,('producerDesignId','status','page','pageSize'))
     check_uuid_param(doc,QRY,params['query','producerDesignId'])
@@ -369,6 +382,30 @@ def selftest():
     check_command(cmd30); check_query(query30)
     negatives=[]
     draft_path=CMD+'/{reactionId}/draft'
+    # Same method, different purpose. Check the sample inventory separately
+    # from the exact contents of the pilot. This cannot prove handler behavior.
+    search_path=QRY+'/search'
+    search=deepcopy(query['paths'][QRY]['get'])
+    search['parameters']=[]
+    filters=obj({'statuses':{'type':'array','items':status},'deliveryKinds':delivery})
+    search['requestBody']={'required':True,**wrap(obj({'filter':filters,'page':integer,'pageSize':integer}))}
+    example={'paths':{search_path:{'post':search},draft_path:cmd['paths'][draft_path]}}
+    check_routes(example,{('post',search_path),('post',draft_path)})
+    for data,check,path,other in (
+            (cmd,check_command,draft_path,'/api/command/integration-reactions/{reactionId}/draft'),
+            (query,check_query,QRY,'/api/query/integration-reactions'),
+            (cmd,check_command,draft_path,draft_path.replace('/v1/', '/v2/')),
+            (query,check_query,QRY,QRY.replace('/queries/', '/events/'))):
+        wrong=deepcopy(data); wrong['paths'][other]=wrong['paths'].pop(path)
+        negatives.append((check,wrong,'wrong version or tree: '+other))
+    wrong=deepcopy(query); wrong['paths'][QRY]['post']=deepcopy(cmd['paths'][draft_path]['post'])
+    negatives.append((check_query,wrong,'unlisted command alongside Query GET'))
+    wrong=deepcopy(query); wrong['paths'][search_path]={'post':search}
+    negatives.append((check_query,wrong,'illustration is not a pilot operation'))
+    wrong=deepcopy(cmd); wrong['paths'][draft_path]['get']=query['paths'][current]['get']
+    negatives.append((check_command,wrong,'extra read alongside command'))
+    wrong=deepcopy(query); wrong['paths']['/health']={'post':search}
+    negatives.append((check_query,wrong,'only probe GETs are exempt'))
     wrong=deepcopy(cmd); wrong['paths'][draft_path]['post']['requestBody']['content']['application/json']['schema']['properties']['draft']=string
     negatives.append((check_command,wrong,'string draft'))
     wrong=deepcopy(cmd); wrong['paths'][draft_path]['post']['requestBody']['content']['application/json']['schema']['properties']['reactionId']=uid

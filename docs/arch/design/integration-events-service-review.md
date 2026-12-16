@@ -32,7 +32,7 @@
 
 ## 3. Command API / проект v1
 
-Все URI ниже — **новые операции самого сервиса проектирования**, не маршруты Chat и не текущие маршруты Registry MCP. Общий префикс `POST /api/command/integration-reactions`. `correlationToken` идентифицирует намерение; `expectedRevision` — ожидаемая ревизия каждой операции кроме Start. `draft` заменяется целиком: обязательны ключи `name` и четырёх VO. Значение `null` очищает поле; пропуск ключа — ошибка, не «оставить прежнее». Имя обязательно к Publish. `Deprecate` требует `reason`. Серверные `status`, `revision`, `contentHash` не принимаются в теле.
+Редакция проекта 16.12 по [уточнению API](../ADL/proposed/adr-008.md). Все URI ниже — **новые операции самого сервиса проектирования**, не маршруты Chat и не текущие маршруты Registry MCP. Общий префикс `POST /api/v1/commands/integration-reactions`. `correlationToken` идентифицирует намерение; `expectedRevision` — ожидаемая ревизия каждой операции кроме Start. `draft` заменяется целиком: обязательны ключи `name` и четырёх VO. Значение `null` очищает поле; пропуск ключа — ошибка, не «оставить прежнее». Имя обязательно к Publish. `Deprecate` требует `reason`. Серверные `status`, `revision`, `contentHash` не принимаются в теле.
 
 | Суффикс | DTO | Команда |
 |---|---|---|
@@ -46,7 +46,7 @@
 
 ## 4. Query API / проект v1
 
-Общий префикс `GET /api/query/integration-reactions`. Query читает **только Read Store**, не Event Store и не GitHub.
+Общий префикс `GET /api/v1/queries/integration-reactions`. Query читает **только Read Store**, не Event Store и не GitHub. Для трёх указанных сценариев хватает GET. Платформа должна поддерживать также POST с телом фильтра без выполнения команд, но отдельного сценария сложного поиска здесь нет. `/api/v1/events/…` относится к HTTP-интерфейсам событий: канвас их проектирует, а не принимает рабочие события.
 
 | Суффикс | DTO и источник |
 |---|---|
@@ -71,12 +71,12 @@
 
 ## Совместимость с текущим Registry MCP — проверено до записи
 
-Локальная сверка кандидатов по пяти закреплённым OpenAPI и входу `dtf_validate` проходит по форме. Проверены ссылки пяти команд на ADC, пяти событий на проекции и трёх Query DTO на колонки двух MV. Но **schema-valid не значит допустимо для Start/Publish**. По исходникам сервисов:
+Сверка по форме до уточнения 16.12 относилась к прежним кандидатам, не к обновлённым путям. Связи пяти команд с Aggregate Design Canvas, пяти событий с проекциями и трёх Query DTO с колонками двух MV не изменены. По исходникам сервисов:
 
 | Где | Ограничение | Что нельзя делать |
 |---|---|---|
 | [Command API: типы полей](../../../../ADC__x/services/command-api-canvas/crates/command-api-domain/src/model.rs#L50-L65) | Runtime `FieldType` хранит только скаляры и `string[]`, хотя `fieldDefinition.type` в OpenAPI описан просто `string`. Два обязательных объекта `StartReactionRequest.producerDesignRef` и `SaveReactionDraftRequest.draft` по форме проходят, но не декодируются runtime. | Заменять объекты строками, убирать их из DTO или выдавать описание в аннотации за OpenAPI. |
-| [Command API: Publish](../../../../ADC__x/services/command-api-canvas/crates/command-api-domain/src/validation.rs#L226-L255) и [Query API: Start/Publish](../../../../ADC__x/services/query-api-canvas/crates/query-api-domain/src/validation.rs#L146-L160) | Канвасы принимают только `/api/v{major}/...`; разделённые `/api/command/...` и `/api/query/...` нового Rust-сервиса не проходят. | Публиковать вымышленные маршруты или менять их ради прохождения `pin`. |
+| [Command API: Publish](../../../../DigiTFactory.Registry-mrd018/services/command-api-canvas/crates/command-api-domain/src/validation.rs#L240-L255) и [Query API: Publish](../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-domain/src/validation.rs#L369-L383) | Оба ожидают `integration-reactions` сразу после `/api/v1/`, а в новом формате там `commands` или `queries`. Новый Query GET проходит начальную проверку префикса `/api/v`, но этого недостаточно для публикации. | Подменять `uriName` названием раздела, публиковать вымышленные маршруты или менять их ради `pin`. |
 
 **Граница совместимости:** [дельта API канвасов](registry-mcp/integration-events-api-compatibility.md) добавляет проверку полных параметров, вложенных Query-схем и неизменности старых релизов. Это проект расширения, не реализованный патч. До проверки нельзя считать полный комплект и передачу @MRD готовыми.
 
