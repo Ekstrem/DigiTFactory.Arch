@@ -13,12 +13,18 @@ import re
 
 CMD = '/api/v1/commands/integration-reactions'
 QRY = '/api/v1/queries/integration-reactions'
+API_VERSION = '1.0.0'  # Full contract version of the pilot, not its model edition.
 COMMANDS = {
-    'start': 'StartReaction',
-    '{reactionId}/draft': 'SaveReactionDraft',
-    '{reactionId}/publish': 'PublishReaction',
-    '{reactionId}/revise': 'ReviseReaction',
-    '{reactionId}/deprecate': 'DeprecateReaction',
+    'start': ('StartReaction', 'Uncreated', 'ReactionStarted'),
+    '{reactionId}/draft': ('SaveReactionDraft', 'Draft', 'ReactionDraftSaved'),
+    '{reactionId}/publish': ('PublishReaction', 'Draft', 'ReactionPublished'),
+    '{reactionId}/revise': ('ReviseReaction', 'Published', 'ReactionRevised'),
+    '{reactionId}/deprecate': ('DeprecateReaction', 'Published', 'ReactionDeprecated'),
+}
+QUERIES = {
+    QRY: 'ListReactions',
+    QRY+'/{reactionId}': 'GetReaction',
+    QRY+'/{reactionId}/revisions/{revision}': 'GetPublishedReactionRevision',
 }
 STRUCTURED = {'sourceTrigger', 'selectionSpecification', 'integrationEventContract', 'deliveryPlan'}
 SUMMARY = {'reactionId','producerDesignId','name','sourceMethod','wireType','contractVersion',
@@ -36,6 +42,15 @@ HTTP_METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'tra
 def require(ok, label):
     if not ok:
         raise ValueError(label)
+
+
+def unique_object(pairs):
+    # json.loads otherwise silently replaces the first path/operation with the last.
+    obj = {}
+    for key, value in pairs:
+        require(key not in obj, f'duplicate JSON key: {key}')
+        obj[key] = value
+    return obj
 
 
 def resolved(doc, raw, section='schemas'):
@@ -201,20 +216,53 @@ def check_mv(doc, op, props, required, table, needed):
             check_type(doc, value, label, 'string', name in nullable)
 
 
+def check_version(doc):
+    require(doc.get('openapi','').startswith(('3.0.', '3.1.')), 'expected OpenAPI 3.0 or 3.1')
+    require(doc.get('info', {}).get('version') == API_VERSION, f'expected info.version={API_VERSION}')
+
+
+def check_responses(doc, op, path, *extra):
+    responses = op.get('responses')
+    require(isinstance(responses, dict), f'{path}: expected responses object')
+    for code in ('200', '400', '403', '500', *extra):
+        require(code in responses, f'{path}: missing responses.{code}')
+        response = resolved(doc, responses[code], 'responses')
+        description = response.get('description')
+        require(isinstance(description, str) and description.strip(), f'{path}: invalid {code} response')
+    return resolved(doc, responses['200'], 'responses')
+
+
+def check_receipt(doc, response, path):
+    label = path + ': OperationResponse'
+    schema = response.get('content', {}).get('application/json', {}).get('schema')
+    props, required = fields(doc, schema, label)
+    require(props.keys() == required == {'aggregateId', 'version', 'result', 'reasons', 'isSuccess'},
+            f'{label}: incomplete or unexpected fields')
+    for name, base, fmt in (('aggregateId', 'string', 'uuid'), ('version', 'integer', 'int64'),
+                            ('result', 'string', None), ('reasons', 'array', None), ('isSuccess', 'boolean', None)):
+        check_type(doc, resolved(doc, props[name]), label+'.'+name, base, False, fmt)
+    results = resolved(doc, props['result']).get('enum')
+    require(isinstance(results, list) and sorted(results) == ['Exception', 'Success', 'WithWarnings'],
+            f'{label}: unexpected result enum')
+    reasons = resolved(doc, props['reasons'])
+    check_type(doc, resolved(doc, reasons.get('items')), label+'.reasons[]', 'string', False)
+    headers = [v for k, v in response.get('headers', {}).items() if k.lower() == 'x-correlation-id']
+    require(len(headers) == 1, f'{label}: missing or duplicate X-Correlation-Id')
+    header = resolved(doc, headers[0], 'headers')
+    check_type(doc, resolved(doc, header.get('schema')), label+'.X-Correlation-Id', 'string', False, 'uuid')
+
+
 def check_command(doc):
-    require(doc.get('openapi','').startswith(('3.0.', '3.1.')), 'expected Command OpenAPI 3.0 or 3.1')
+    check_version(doc)
     check_routes(doc, {('post', CMD+'/'+suffix) for suffix in COMMANDS})
-    for suffix,command in COMMANDS.items():
+    for suffix, (command, state, event) in COMMANDS.items():
         path=CMD+'/'+suffix
         op=operation(doc,'post',path)
         params=parameters(doc,path,op)
         require(op.get('operationId') == command, f'{path}: expected operationId {command}')
-        responses=op.get('responses', {})
-        require(isinstance(responses,dict), f'{path}: expected responses object')
-        for code in ('200','400','403','404','409','500' if '500' in responses else '5XX'):
-            require(code in responses, f'{path}: missing responses.{code}')
-            description=resolved(doc,responses[code],'responses').get('description')
-            require(isinstance(description,str) and description.strip(), f'{path}: invalid {code} response')
+        require(op.get('x-aggregate') == 'IntegrationReaction' and op.get('x-initial-state') == state
+                and op.get('x-created-events') == [event], f'{command}: wrong aggregate, state or event')
+        check_receipt(doc, check_responses(doc, op, path, '404', '409'), path)
         props,required=fields(doc,op['requestBody']['content']['application/json']['schema'],path)
         token=resolved(doc,props.get('correlationToken'))
         require(op['requestBody'].get('required') is True and 'correlationToken' in required
@@ -246,16 +294,24 @@ def check_command(doc):
             check_type(doc, resolved(doc, props['reason']), 'DeprecateReaction.reason', 'string', False)
 
 
-def read_schema(op):
-    return op['responses']['200']['content']['application/json']['schema']
+def check_read(doc, path):
+    op = operation(doc, 'get', path)
+    query = QUERIES[path]
+    require(op.get('operationId') == query, f'{path}: expected operationId {query}')
+    forbidden = {'requestBody', 'x-aggregate', 'x-initial-state', 'x-created-events', 'x-command'}
+    require(not forbidden.intersection(op), f'{query}: GET must not declare a body or command metadata')
+    codes = () if path == QRY else ('404',)
+    response = check_responses(doc, op, path, *codes)
+    schema = response.get('content', {}).get('application/json', {}).get('schema')
+    return op, fields(doc, schema, query, closed=False)
 
 
 def check_query(doc):
-    require(doc.get('openapi','').startswith(('3.0.', '3.1.')), 'expected Query OpenAPI 3.0 or 3.1')
+    check_version(doc)
     # These three reads need no complex filter. ADR-008's POST search is an
     # illustration of a different contract, not another pilot operation.
-    check_routes(doc, {('get', QRY+suffix) for suffix in ('', '/{reactionId}', '/{reactionId}/revisions/{revision}')})
-    listing=operation(doc,'get',QRY)
+    check_routes(doc, {('get', path) for path in QUERIES})
+    listing, (listing_fields, required) = check_read(doc, QRY)
     params=parameters(doc,QRY,listing,('producerDesignId','status','page','pageSize'))
     check_uuid_param(doc,QRY,params['query','producerDesignId'])
     status=params['query','status']
@@ -268,15 +324,20 @@ def check_query(doc):
         require(not p.get('required',False) and schema.get('type')=='integer' and schema.get('minimum')==1
                 and schema.get('default')==(1 if name=='page' else 20),'wrong pagination bounds or default')
         if name=='pageSize': require(schema.get('maximum')==100,'pageSize maximum must be 100')
-    listing_fields,required=fields(doc,read_schema(listing),'ReactionPage',closed=False)
-    require({'items','total','page','pageSize'}<=required,'page wrapper incomplete')
+    require(listing_fields.keys()==required=={'items','total','page','pageSize'},'wrong page wrapper')
+    for name in ('page','pageSize','total'):
+        value = resolved(doc, listing_fields[name])
+        check_type(doc, value, 'ReactionPage.'+name, 'integer', False, 'int64' if name=='total' else None)
+        require(value.get('minimum') == (0 if name=='total' else 1), f'{name}: wrong lower bound')
+        if name=='pageSize': require(value.get('maximum')==100,'wrong pageSize response maximum')
     rows=resolved(doc,listing_fields['items'])
-    require(rows.get('type')=='array','ReactionPage.items must be an array')
+    check_type(doc,rows,'ReactionPage.items','array',False)
+    require(rows.get('minItems',0)==0, 'a page must allow an empty list')
     summaries,required=fields(doc,rows['items'],'ReactionSummary',closed=False)
     check_mv(doc,listing,summaries,required,'reaction_current',SUMMARY)
     for suffix in ('/{reactionId}','/{reactionId}/revisions/{revision}'):
         path=QRY+suffix
-        op=operation(doc,'get',path)
+        op, (detail, required) = check_read(doc, path)
         params=parameters(doc,path,op)
         check_uuid_param(doc,path,params['path','reactionId'])
         published='revision' in suffix
@@ -286,7 +347,6 @@ def check_query(doc):
             require(rev.get('required') is True and schema.get('type')=='integer' and
                     schema.get('format')=='int64' and schema.get('minimum')==1 and not schema.get('nullable'),
                     'revision must be positive int64')
-        detail,required=fields(doc,read_schema(op),path,closed=False)
         check_mv(doc,op,detail,required,'reaction_publication' if published else 'reaction_current',
                  PUBLICATION if published else CURRENT)
 
@@ -299,6 +359,8 @@ def selftest():
         return {'type':'object','additionalProperties':False,'properties':props,'required':list(props)}
     def wrap(s):
         return {'content':{'application/json':{'schema':s}}}
+    def read_schema(op):
+        return op['responses']['200']['content']['application/json']['schema']
     def param(n,loc,s,required=True):
         return {'name':n,'in':loc,'schema':s,'required':required}
     def make_op(method,s,params):
@@ -319,11 +381,18 @@ def selftest():
         if action=='draft': props['draft']=obj(dict(vo,name={'type':['string','null']}))
         if action=='deprecate': props['reason']=string
         cmd['paths'][CMD+'/{reactionId}/'+action]=make_op('post',obj(props),[param('reactionId','path',uid)])
-    for suffix,command in COMMANDS.items():
+    cmd['info']={'title':'Synthetic Command', 'version':'1.0.0'}
+    receipt=obj({'aggregateId':uid,'version':integer,'isSuccess':{'type':'boolean'},
+                 'result':dict(string,enum=['Success','WithWarnings','Exception']),
+                 'reasons':{'type':'array','items':string}})
+    for suffix, (command, state, event) in COMMANDS.items():
         op=cmd['paths'][CMD+'/'+suffix]['post']
-        op['operationId']=command
+        op.update({'operationId':command, 'x-initial-state':state, 'x-aggregate':'IntegrationReaction',
+                   'x-created-events':[event]})
         op['responses']={code:{'description':'fixture'} for code in ('200','400','403','404','409','500')}
-    cmd['components']={'responses':{'Denied':{'description':'Forbidden'}}}
+        op['responses']['200'].update(wrap({'$ref':'#/components/schemas/OperationResponse'}),
+                                      headers={'X-Correlation-Id':{'schema':uid}})
+    cmd['components']={'responses':{'Denied':{'description':'Forbidden'}},'schemas':{'OperationResponse':receipt}}
     cmd['paths'][CMD+'/start']['post']['responses']['403']={'$ref':'#/components/responses/Denied'}
     delivery={'type':'array','items':{'type':'string','enum':['REST','SSE']}}
     status={'type':'string','enum':['Draft','Published','Deprecated']}
@@ -347,7 +416,7 @@ def selftest():
             result[name]={**schema,'x-mv-column':f'{table}.{column}'}
         return obj(result)
     page=obj({'items':{'type':'array','items':mapped('reaction_current',SUMMARY)},
-              'page':integer,'pageSize':integer,'total':{'type':'integer'}})
+              'page':integer,'pageSize':dict(integer,maximum=100),'total':dict(integer,minimum=0)})
     schemas={**shapes, **{'optional_'+name:deepcopy(shape) for name,shape in vo.items()}}
     query={'openapi':'3.1.0','components':{'schemas':schemas},
            'paths':{QRY:make_op('get',page,[param('producerDesignId','query',uid),param('status','query',status,False),
@@ -356,8 +425,14 @@ def selftest():
                      current:make_op('get',mapped('reaction_current',CURRENT),[param('reactionId','path',uid)]),
                      published:make_op('get',mapped('reaction_publication',PUBLICATION),[
                          param('reactionId','path',uid),param('revision','path',integer)])}}
+    query['info']={'title':'Synthetic Query', 'version':'1.0.0'}
     for path in (QRY,current,published):
-        query['paths'][path]['get']['x-mv-source']='reaction_publication' if path==published else 'reaction_current'
+        op=query['paths'][path]['get']
+        op['operationId']=QUERIES[path]
+        op['x-mv-source']='reaction_publication' if path==published else 'reaction_current'
+        op['responses']['200']['description']='fixture'
+        for code in ('400','403','500') if path==QRY else ('400','403','404','500'):
+            op['responses'][code]={'description':'fixture'}
     check_command(cmd); check_query(query)
 
     def as_30(value):
@@ -382,6 +457,40 @@ def selftest():
     check_command(cmd30); check_query(query30)
     negatives=[]
     draft_path=CMD+'/{reactionId}/draft'
+    for doc, check in ((cmd,check_command),(query,check_query)):
+        for version in ('1.1.0','2.0.0'):
+            wrong=deepcopy(doc); wrong['info']['version']=version
+            negatives.append((check,wrong,'wrong full version: '+version))
+    for version in (cmd,cmd30):
+        wrong=deepcopy(version)
+        publish_op=wrong['paths'][CMD+'/{reactionId}/publish']['post']
+        revise_op=wrong['paths'][CMD+'/{reactionId}/revise']['post']
+        publish_op['x-created-events'],revise_op['x-created-events']=revise_op['x-created-events'],publish_op['x-created-events']
+        negatives.append((check_command,wrong,'right event inventory but swapped Publish and Revise'))
+        for key, value in (('x-aggregate',''),('x-initial-state','Draft'),('x-created-events',[])):
+            wrong=deepcopy(version); wrong['paths'][CMD+'/start']['post'][key]=value
+            negatives.append((check_command,wrong,'wrong Start binding: '+key))
+        for key in ('content','headers'):
+            wrong=deepcopy(version); del wrong['paths'][draft_path]['post']['responses']['200'][key]
+            negatives.append((check_command,wrong,'lost receipt '+key))
+        for key, schema in (('aggregateId',string),('version',string),('reasons',{'type':'array','items':{}}),
+                            ('result',dict(string,enum=['Success'])),('isSuccess',integer)):
+            wrong=deepcopy(version); wrong['components']['schemas']['OperationResponse']['properties'][key]=schema
+            negatives.append((check_command,wrong,'wrong receipt field: '+key))
+    for version in (query,query30):
+        for key, value in (('operationId','query_001'),('operationId','GetReaction'),('requestBody',{}),
+                           ('x-created-events',['ReactionPublished']),('x-aggregate','IntegrationReaction')):
+            wrong=deepcopy(version); wrong['paths'][published]['get'][key]=value
+            negatives.append((check_query,wrong,'wrong GET metadata: '+key))
+        for path, code in ((QRY,'403'),(current,'404'),(published,'404')):
+            wrong=deepcopy(version); del wrong['paths'][path]['get']['responses'][code]
+            negatives.append((check_query,wrong,'missing GET response: '+code))
+        for key, change in (('total',{'minimum':1}),('page',{'type':'string'}),
+                            ('pageSize',{'maximum':500}),('items',{'minItems':1})):
+            wrong=deepcopy(version); read_schema(wrong['paths'][QRY]['get'])['properties'][key].update(change)
+            negatives.append((check_query,wrong,'wrong response pagination: '+key))
+    negatives.append((lambda s: json.loads(s, object_pairs_hook=unique_object),
+                      '{"paths":{"/same":{"post":{}},"/same":{"get":{}}}}','duplicate path key'))
     # Same method, different purpose. Check the sample inventory separately
     # from the exact contents of the pilot. This cannot prove handler behavior.
     search_path=QRY+'/search'
@@ -530,10 +639,10 @@ def main():
     if args.selftest and not args.files:
         selftest()
     elif not args.selftest and len(args.files)==2:
-        cmd,qry=(json.loads(f.read_text(encoding='utf-8-sig')) for f in args.files)
         try:
+            cmd,qry=(json.loads(f.read_text(encoding='utf-8-sig'),object_pairs_hook=unique_object) for f in args.files)
             check_command(cmd); check_query(qry)
-        except (ValueError, KeyError, TypeError, AttributeError) as error:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             p.exit(1,f'OpenAPI diagnostic FAIL: {error}\n')
         print('Command/Query OpenAPI local diagnostic PASS (not an MCP release or live runtime proof)')
     else:

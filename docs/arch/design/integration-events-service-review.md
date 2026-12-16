@@ -14,7 +14,7 @@
 
 | Метод/команда | Доменное событие дизайна | Переход и изменение |
 |---|---|---|
-| `StartReaction` | `ReactionStarted` | новый → Draft, создаёт ID/привязку |
+| `StartReaction` | `ReactionStarted` | Uncreated → Draft, создаёт ID/привязку |
 | `SaveReactionDraft` | `ReactionDraftSaved` | Draft → Draft, заменяет четыре VO одной ревизией |
 | `PublishReaction` | `ReactionPublished` | Draft → Published, фиксирует полный снимок |
 | `ReviseReaction` | `ReactionRevised` | Published → Draft, создаёт рабочую ревизию, предыдущая публикация остаётся доступной |
@@ -42,17 +42,21 @@
 | `/{reactionId}/revise` | `ReviseReactionRequest {expectedRevision,correlationToken}` | `ReviseReaction` |
 | `/{reactionId}/deprecate` | `DeprecateReactionRequest {expectedRevision,correlationToken,reason}` | `DeprecateReaction` |
 
+Для первых двух API пилота проектная `apiVersion=1.0.0` (`info.version`), не `modelEdition=1.0`. В Command `operationId` равен имени команды. В каждой операции `x-aggregate=IntegrationReaction`, `x-initial-state` — точное левое состояние из §2, `x-created-events` — массив с единственным событием той же строки. Это связи с дизайном, а не публикация рабочего события при любом HTTP-ответе. В `responseCodes` явно указать `[200,400,403,404,409,500]`.
+
 Успех после durable append: стандартная квитанция EDM `200 OperationResponse {aggregateId,version,result,reasons,isSuccess}`: `aggregateId` — `reactionId`, `version` — resulting EDM Version, не `revision`. `status` и `revision` читать отдельным GET; `X-Correlation-Id` связывает запрос и результат. Каждый метод выполняется через Application handler и один aggregate commit. Ошибки: `400` неверная форма или непубликабельный дизайн с предметной причиной, `403` отказ авторизации, `404` неизвестный корень, `409` устаревшая ревизия или конфликт состояния, `5xx` инфраструктурный отказ. При непонятном исходе не повторять с новым токеном; сверять состояние и точное намерение. Успех команды не означает, что асинхронная проекция уже видна.
 
 ## 4. Query API / проект v1
 
 Общий префикс `GET /api/v1/queries/integration-reactions`. Query читает **только Read Store**, не Event Store и не GitHub. Для трёх указанных сценариев хватает GET. Платформа должна поддерживать также POST с телом фильтра без выполнения команд, но отдельного сценария сложного поиска здесь нет. `/api/v1/events/…` относится к HTTP-интерфейсам событий: канвас их проектирует, а не принимает рабочие события.
 
-| Суффикс | DTO и источник |
-|---|---|
-| `?producerDesignId=&status=&page=&pageSize=` | `ReactionPage {items:[ReactionSummary],page,pageSize,total}` из `reaction_current`; summary = `reactionId,producerDesignId,name,sourceMethod,wireType,contractVersion,deliveryKinds,status,revision,modelEdition,version`. Страницы с 1, размер 20/100, порядок `reactionId ASC`, `total` после фильтров. |
-| `/{reactionId}` | `ReactionDetail` из `reaction_current`: поля summary, `sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,publishedRevision,sourceFieldsHash` |
-| `/{reactionId}/revisions/{revision}` | Точный `ReactionPublishedRevision`: `reactionId,producerDesignId,name,revision,modelEdition,version,sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,sourceFieldsHash,publishedAt`; без fallback latest. |
+| `operationId` | Суффикс пути | DTO и источник |
+|---|---|---|
+| `ListReactions` | нет | `ReactionPage {items:[ReactionSummary],page,pageSize,total}` из `reaction_current`; summary = `reactionId,producerDesignId,name,sourceMethod,wireType,contractVersion,deliveryKinds,status,revision,modelEdition,version`. Порядок `reactionId ASC`, `total` — int64 после фильтров, допустим ноль. |
+| `GetReaction` | `/{reactionId}` | `ReactionDetail` из `reaction_current`: поля summary, `sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,publishedRevision,sourceFieldsHash` |
+| `GetPublishedReactionRevision` | `/{reactionId}/revisions/{revision}` | Точный `ReactionPublishedRevision`: `reactionId,producerDesignId,name,revision,modelEdition,version,sourceTrigger,selectionSpecification,integrationEventContract,deliveryPlan,contentHash,sourceFieldsHash,publishedAt`; без fallback latest. |
+
+У списка четыре `parameters` с `in=query`, не часть `uri`: обязательный `producerDesignId` (UUID), необязательные `status` (Draft, Published, Deprecated), `page` (целое от 1, по умолчанию 1), `pageSize` (целое 1–100, по умолчанию 20). У двух detail обязательны соответствующие параметры пути: `reactionId` — UUID, `revision` — положительный int64. У всех трёх GET нет тела. Коды списка `[200,400,403,500]`, у двух detail дополнительно `404`. `403` — нет права на операцию, `404` — точная запись не найдена в разрешённой выборке. Это проект операций пилота, не настройка доступа DSH.
 
 Во всех ответах поля DTO присутствуют, даже если допускают `null`. У `ReactionDetail` для неполного Draft значения `sourceTrigger`, `selectionSpecification`, `integrationEventContract`, `deliveryPlan` имеют тип `object | null`. В `ReactionPublishedRevision` только `selectionSpecification` из этих четырёх сохраняет `object | null`; остальные три имеют тип `object` с обязательной проверкой соответствующей схемы. Не наследовать nullable-типы из текущего снимка. Список `deliveryKinds` типизирован одинаково в строке списка и в текущей реакции, для незаполненного плана — `[]`.
 
