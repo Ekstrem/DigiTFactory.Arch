@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from uuid import NAMESPACE_URL, uuid5
 from contract import ROUTES, catalogue, check_pages_sources, digest, lock
+from pages_links import check_pages_links
 
 
 class Handoff(unittest.TestCase):
@@ -315,6 +316,112 @@ class PagesProvenance(unittest.TestCase):
         case = self.fixture()  # still representable by Registry
         with self.assertRaisesRegex(ValueError,'Pages source: adc'):
             check_pages_sources(**case)
+
+    def links_fixture(self):
+        case = self.fixture()
+        docs = {s['kind']: r['document'] for s, r in case['pulls']}
+        tabs = case['pages']['tabs']
+        for k in ('adc', 'mv'):
+            docs[k]['sourceFields']['producerServiceDesignId'] = docs['bcc']['designId']
+        relation = dict(targetContext='OtherContext', pattern='Supplier')
+        docs['bcc'].update(name='SampleContext', relationships=[dict(relation, note='private')])
+        tabs['bcc'].update(name='SampleContext', relationships=[relation])
+        transitions = [{'from':'New', 'command':'Create', 'to':'Draft'},
+                       {'from':'Draft', 'command':'Close', 'to':'Closed'}]
+        docs['adc'].update(name='Record', commands=[dict(name='Create'), dict(name='Close')],
+                           transitions=transitions, events=[dict(name='Closed', when='Close'),
+                                                          dict(name='Created', when='Create')])
+        tabs['adc'].update(name='Record', transitions=[dict(transitions[0], event='Created'),
+                                                      dict(transitions[1], event='Closed')])
+        for obj in (docs, tabs):
+            obj['mv']['views'] = []
+            for kind in ('cmd', 'qry'):
+                obj[kind]['endpoints'] = []
+        for command, event, table in [('Create','Created','current'), ('Close','Closed','history')]:
+            pk = ['id'] if table == 'current' else ['id', 'revision']
+            rule = dict(event=event, action='INSERT')
+            docs['mv']['views'].append(dict(tableName=table, projections=[dict(rule, affected=pk)],
+                                             indexDefinitions=[dict(kind='PrimaryKey', columns=pk)]))
+            tabs['mv']['views'].append(dict(tableName=table, projections=[rule], primaryKey=pk.copy()))
+            cmd = dict(method='POST', command=command, requestDto=command+'Request')
+            qry = dict(method='GET', mvSource=table, responseDto=event+'Response')
+            write = '/api/v1/commands/records/'+command.lower()
+            read = '/api/v1/queries/records/'+table
+            docs['cmd']['endpoints'].append(dict(cmd, uri=write))
+            docs['qry']['endpoints'].append(dict(qry, uri=read+'?scope='))
+            tabs['cmd']['endpoints'].append(dict(cmd, path=write, parameters=[],
+                body=[dict(name='id', type='string', required=True)]))
+            tabs['qry']['endpoints'].append(dict(qry, path=read, parameters=[
+                {'in':'query', 'name':'scope', 'type':'string', 'required':False}]))
+        return case
+
+    def test_links_match_by_key_not_position(self):
+        case = self.links_fixture()
+        for kind, field in [('adc','transitions'), ('mv','views'), ('cmd','endpoints'), ('qry','endpoints')]:
+            case['pages']['tabs'][kind][field].reverse()
+        case['pulls'] = reversed(case['pulls'])
+        self.assertIsNone(check_pages_links(**case))
+
+    def test_correct_refs_with_wrong_links(self):
+        for path, value in [
+                (('bcc','relationships',0,'pattern'), 'Other'),
+                (('adc','name'), 'OtherRecord'),
+                (('adc','transitions',1,'to'), 'Draft'),
+                (('mv','views',1,'primaryKey'), ['revision','id']),
+                (('mv','views',0,'projections',0,'action'), 'UPSERT'),
+                (('mv','views',0,'projections',0,'event'), 'Closed'),
+                (('cmd','endpoints',0,'command'), 'Close'),
+                (('cmd','endpoints',0,'requestDto'), 'CloseRequest'),
+                (('qry','endpoints',0,'path'), '/api/v2/queries/records/current'),
+                (('qry','endpoints',1,'responseDto'), 'CreatedResponse'),
+                (('qry','endpoints',1,'method'), 'POST'),
+                (('qry','endpoints',1,'mvSource'), 'current')]:
+            case = self.links_fixture()
+            row = case['pages']['tabs']
+            for key in path[:-1]:
+                row = row[key]
+            row[path[-1]] = value
+            check_pages_sources(**case)  # all five refs and revision axes still match
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'Pages mismatch'):
+                check_pages_links(**case)
+
+    def test_reject_swapped_events_ambiguous_sources_and_duplicate_routes(self):
+        for mode in ('swap', 'owner', 'ambiguous', 'missing', 'two_keys', 'aliases', 'stale'):
+            case = self.links_fixture()
+            docs = {s['kind']: r['document'] for s, r in case['pulls']}
+            tabs = case['pages']['tabs']
+            if mode == 'swap':
+                a, b = tabs['adc']['transitions']
+                a['event'], b['event'] = b['event'], a['event']
+            if mode == 'owner': docs['mv']['sourceFields']['producerServiceDesignId'] = case['pages']['service']
+            if mode == 'ambiguous': docs['adc']['events'].append(dict(name='Updated', when='Close'))
+            if mode == 'missing': del docs['adc']['events'][1]['when']
+            if mode == 'two_keys': docs['mv']['views'][1]['indexDefinitions'] *= 2
+            if mode == 'aliases':
+                for i, var in enumerate(('{id}', '{key}')):
+                    path = '/api/v1/queries/records/'+var
+                    docs['qry']['endpoints'][i]['uri'] = tabs['qry']['endpoints'][i]['path'] = path
+            if mode == 'stale': tabs['cmd']['source']['revision'] += 1
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                check_pages_links(**case)
+
+    def test_correct_route_wrong_parameter_location(self):
+        case = self.links_fixture()
+        docs = {s['kind']: r['document'] for s, r in case['pulls']}
+        command = case['pages']['tabs']['cmd']['endpoints'][1]
+        command['path'] = docs['cmd']['endpoints'][1]['uri'] = '/api/v1/commands/records/{key}/close'
+        param = {'in':'path', 'name':'key', 'type':'string', 'required':True}
+        command['parameters'] = [param]
+        check_pages_links(**case)
+        for params in ([], [dict(param, name='id')], [dict(param, **{'in':'query'})],
+                       [param, dict(param, format='uuid')]):
+            command['parameters'] = params
+            with self.subTest(params=params), self.assertRaisesRegex(ValueError, 'path parameters'):
+                check_pages_links(**case)
+        command['parameters'] = [param]
+        command['body'][0]['name'] = 'key'
+        with self.assertRaisesRegex(ValueError, 'body/path'):
+            check_pages_links(**case)
 
 
 if __name__ == '__main__':
