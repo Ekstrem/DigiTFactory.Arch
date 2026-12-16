@@ -16,12 +16,31 @@
 
 Сверены два независимых значения для каждой схемы: SHA-256 проекции OpenAPI `{paths, components, $defs}` из поставки `b81e5f4` совпал с [зафиксированным при выпуске @DO](../../../../../Loop-do/7-deploy/k3s/168-registry-production-install.py#L34-L42), а SHA-256 выделенного из неё [Start DTO](../../../../../DigiTFactory.Registry-mrd018/services/registry-mcp/src/schema.rs#L77-L123) — с ответом **тестового** `dtf_schema` в сессии @AR. Это не вызов production MCP и не новая проверка запущенного OpenAPI.
 
-| Операция | SHA-256 схемы Start из `dtf-test` |
+| Операция | SHA-256 развёрнутой схемы **прежней** поставки; с ответом `dtf-test` сверены только Start |
 |---|---|
 | `StartCommandApi` | `7efea0eabbfddf3c1027355ae250146548e9edbdc1a883be0d9e8ec271209071` |
+| `SaveCommandApiDraft` | `f24021de540ecbec8c05de84bdea084151de603958794ad9069d4f6f55536471` |
+| `GetCommandApi` | `492a2a68c02c327d5435fe7f7275cf5387688ab84e48498d1cdb6f0f55aef613` |
 | `startQueryApi` | `d1803826ce4462f13ce74839db9302efe16e3cc355ac349b7b1fd595955ab311` |
+| `saveQueryApiDraft` | `8d43e8f1be979cac6cdcd1d27a23a5429599dd0fc2c2a51e87f4922aec055a87` |
+| `getQueryApi` | `5017d3bdd195199b1719af109168d6409c1502ba54a79101fc751a8d3d3d3bb5` |
 
-В обеих схемах закрыты корень, endpoint и поле DTO; `routeProfile`, `parameters` и `schemaRef` соответственно не объявлены. У Command тип поля описан как непустая строка, но [декодер](../../../../../DigiTFactory.Registry-mrd018/services/command-api-canvas/crates/command-api-domain/src/model.rs#L51-L66) не поддерживает `object`. У Query любой URI проходит структурную проверку как непустая строка, но [проверка Draft](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-domain/src/validation.rs#L146-L160) требует префикс `/api/v`. Успешная проверка формы не основание отправлять эти команды.
+В обеих схемах Start закрыты корень, endpoint и поле DTO; `routeProfile`, `parameters` и `schemaRef` соответственно не объявлены. У Command тип поля описан как непустая строка, но [декодер](../../../../../DigiTFactory.Registry-mrd018/services/command-api-canvas/crates/command-api-domain/src/model.rs#L51-L66) не поддерживает `object`. У Query любой URI проходит структурную проверку как непустая строка, но [проверка Draft](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-domain/src/validation.rs#L146-L160) требует префикс `/api/v`. Успешная проверка формы не основание отправлять эти команды.
+
+### Совместимость двух форматов в Registry MCP
+
+Для [N1, N3 и R1](../api-versioned-split-v1.md) различать **три** контракта: OpenAPI самих канвасов, выделенные из него при сборке MCP схемы операций и сгенерированный API описываемого сервиса. Старые контрольные суммы выше относятся ко второму. Для нового выпуска сравнивать `operation`, содержимое `schema` и её [digest](../../../../../DigiTFactory.Registry-mrd018/services/registry-mcp/src/release.rs#L205-L226) с **новой** сборкой, а не требовать старую сумму. Это SHA-256 компактного UTF-8 JSON с рекурсивно отсортированными ключами, без ASCII-экранирования кириллицы. Сравнение только двух Start пропустит несовместимость Save или detail.
+
+| Контрпример для среза `6d5022f` | Что проверить |
+|---|---|
+| Только `oneOf` в корне Start/Save; отдельная ветка с `properties` лишь новых полей | [Извлечение](../../../../../DigiTFactory.Registry-mrd018/services/registry-mcp/src/schema.rs#L112-L123) требует `type:object` и `properties`. [Каждая запись с properties закрывается](../../../../../DigiTFactory.Registry-mrd018/services/registry-mcp/src/schema.rs#L229-L238), в том числе внутри композиции: общие поля окажутся лишними в частичной ветке. |
+| Расширить только обёртку `allOf` Query detail | [Базовый QueryApiDocument](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-api/tests/golden/service-openapi.json#L176-L212) по-прежнему запрещает новые поля. Проверять полный GET с обязательными ключами, включая `noEndpointsReason:null`. |
+| `uniqueItems:true` или `nullable:true` как ключевое слово схемы | [Список поддержанных ключей](../../../../../DigiTFactory.Registry-mrd018/services/registry-mcp/src/schema.rs#L199-L226) не включает их. Это не запрет свойства DTO с **именем** `nullable`. Не терять проверку уникальности кодов и enum в домене. |
+| Старый клиент отправил целиком допустимый прежний Save с верными `expectedRevision` и `expectedSourceFieldsHash` | [Проверка формы](README.md#адаптация-инструментов-загрузки) не знает сохранённого профиля. При несовпадении с точным Draft отклонить до `journal.begin` и POST в MCP, независимо проверить в домене до события. Старый Save старого Draft должен остаться допустимым. |
+
+Один проверенный **на синтетике** вариант без расширения извлечения: общий закрытый объект перечисляет все разрешённые ключи. Для меняющихся массивов общая схема допускает оба типа массива (`anyOf`), а `oneOf` выбирает **полную закрытую форму документа**. Старая не содержит новых ключей, новая требует `routeProfile` с единственным допустимым значением, `schemaCatalog` и явные обязательные массивы. Нельзя смешивать прежние и новые endpoints даже в одном массиве. Не заменять полные ветви парой проверок `required`. Способ реализации не предписан.
+
+Для проверки перехода у @DO отдельно сравнить все пять HTTP-контрактов и шесть схем операций. [Тестовый шлюз](../../../../../Loop-do/7-deploy/k3s/151-registry-v1-author-gateway.py#L57-L69) проверяет все пять **до** [начала обслуживания](../../../../../Loop-do/7-deploy/k3s/151-registry-v1-author-gateway.py#L138-L145), даже если разрешён лишь Start BCC. Изменение `paths`, `components` или `$defs` любого из двух API при старых суммах остановит перезапуск автора. Одна лишь смена `info.version` этой проверкой не обнаруживается. Не отключать проверку и не переносить суммы [между средами](../../../../../Loop-do/7-deploy/k3s/166-registry-production-release.md#L9). При остановке новых записей сохранить чтение уже записанных форматов.
 
 ### Что ещё не доказывает `dtf_pin`
 
