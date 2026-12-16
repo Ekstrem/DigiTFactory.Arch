@@ -70,3 +70,18 @@
 | После выпуска | @AR по рабочей задаче: реальное изменение, ref, GET; далее собственный production release пяти видов, [Pages](integration-events-pages-view.md), независимый `pull`. Аудит по фактам эксплуатации не блокирует эту работу. |
 
 **Откат:** прекратить новые команды, сохранить историю и журнал, сверить начатые операции, отключить только рабочий writer и его доступ. Reader продолжает штатное чтение. Вернуть подтверждённый совместимый digest; не включать тестовый author вместо рабочего, не удалять созданные документы. Включение снова требует проверки той же границы поставки.
+
+## Сверка Start двух API после сбоя
+
+Это применение §3 к `cmd` и `qry`, не разрешение на пробу. В обеих ссылках нужны `kind`, `designId`, **полная** `apiVersion` и публичный `documentId`. Для успешной квитанции Registry сверять `isSuccess=true` **и** `result` из пары `Success`, `WithWarnings`, обязательные поля ответа своего сервиса, включая `modelEdition`, и соответствие намерению. `Exception`, противоречие или пропуск обязательного поля в ответе 2xx после отправки — неизвестный исход, не подтверждение и не повод повторить команду. Не путать эти квитанции с `OperationResponse` описываемого микросервиса.
+
+По исходной корреляции @DO сверяет в БД нужного сервиса **ровно одно** событие, `Version=1`, допустимый `Result` и один `Document` нужного типа в [массиве VO](../../../../../DigiTFactory.Rust.Libraries/crates/dtf-seedworks/src/serialization.rs#L126-L146). `SubjectName` [записывается из команды](../../../../../DigiTFactory.Rust.Libraries/crates/dtf-commandrepo-core/src/entry.rs#L35-L52), это не подтверждение сервисной учётной записи шлюза.
+
+| Вид и `CommandName` | `SubjectName` в событии | `DomainEvents.Id` и публичный ID |
+|---|---|---|
+| `cmd` · `StartCommandApi` | [CommandApiCanvas](../../../../../DigiTFactory.Registry-mrd018/services/command-api-canvas/crates/command-api-application/src/commands.rs#L418-L425) | [Id совпадает с `commandApiId`](../../../../../DigiTFactory.Registry-mrd018/services/command-api-canvas/crates/command-api-storage/src/projection.rs#L93-L111) из `CommandApiDocument`. |
+| `qry` · `StartQueryApi` | [`{designId}:{apiVersion}`](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-application/src/commands.rs#L480-L482) | [Id потока](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-storage/src/projection.rs#L39-L50) проверяется отдельно. `documentId` — **`queryApiId`** из `QueryApiDocument`, не Id потока. [Два разных правила идентичности](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-domain/src/hash.rs#L168-L187). |
+
+Если есть `accepted` журнала MCP, сравнить его полный ref с метаданными события. Если в журнале только `intent`, а шлюз отметил `accepted`, его пары ID недостаточно: @DO подтверждает полный ref по событию, не дополняет версию из предположения автора. Получать только метаданные, не выгружать VO или причины ошибок. При подтверждённом ref @AR отдельно сверяет точный GET автора, проект, Draft, редакцию, ревизию, обе суммы и содержание. Нет полного совпадения — сохранить расхождение. Не восстанавливать отсутствующие фазы задним числом; сверка бизнес-результата не заменяет успешный вызов MCP.
+
+Различать незаписанную фазу и **потерю подтверждения после фиксации**. Если клиент не получил ответ, сохранённый `read_back=ok` может уже разрешать новую корреляцию в другом процессе. Готовность приёмника не отвечает на вопрос об исходе конкретного вызова. Сначала сверить исходную корреляцию; не повторять это намерение даже другим транспортом. [Наблюдения аудита](../../../../5-backlog/arch/AR-009.md#сверка-двух-api-при-потере-ответа).
