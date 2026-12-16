@@ -12,6 +12,17 @@
 | [Query endpoint model](../../../../../ADC__x/services/query-api-canvas/crates/query-api-domain/src/model.rs#L161-L182) и [генератор параметров](../../../../../ADC__x/services/query-api-canvas/crates/query-api-application/src/rendering.rs#L10-L35) | Параметры фильтра выводятся из текста URI как необязательные `string`; `path_parameters` тоже выдаёт `string`. | `producerDesignId` обязателен и имеет UUID-формат; `status` необязателен с enum; `reactionId` — UUID, `revision` — положительный int64, не строка. Page/pageSize остаются штатными 1-based параметрами. |
 | [Query schema renderer](../../../../../ADC__x/services/query-api-canvas/crates/query-api-application/src/rendering.rs#L192-L231) | `deliveryKinds: array` даёт `items:{}`, объекты — без свойств, в ответе нельзя проверить VO. | `deliveryKinds` — массив конкретного enum транспорта, `sourceTrigger`, `selectionSpecification`, `integrationEventContract`, `deliveryPlan` имеют закрытые локальные схемы; nullable поля Draft и точная Published форма описаны отдельно. |
 
+### Сверка с поставкой 16.12
+
+Сверены два независимых значения для каждой схемы: SHA-256 проекции OpenAPI `{paths, components, $defs}` из поставки `b81e5f4` совпал с [зафиксированным при выпуске @DO](../../../../../Loop-do/7-deploy/k3s/168-registry-production-install.py#L34-L42), а SHA-256 выделенного из неё [Start DTO](../../../../../DigiTFactory.Registry-mrd018/services/registry-mcp/src/schema.rs#L77-L123) — с ответом **тестового** `dtf_schema` в сессии @AR. Это не вызов production MCP и не новая проверка запущенного OpenAPI.
+
+| Операция | SHA-256 схемы Start из `dtf-test` |
+|---|---|
+| `StartCommandApi` | `7efea0eabbfddf3c1027355ae250146548e9edbdc1a883be0d9e8ec271209071` |
+| `startQueryApi` | `d1803826ce4462f13ce74839db9302efe16e3cc355ac349b7b1fd595955ab311` |
+
+В обеих схемах закрыты корень, endpoint и поле DTO; `routeProfile`, `parameters` и `schemaRef` соответственно не объявлены. У Command тип поля описан как непустая строка, но [декодер](../../../../../DigiTFactory.Registry-mrd018/services/command-api-canvas/crates/command-api-domain/src/model.rs#L51-L66) не поддерживает `object`. У Query любой URI проходит структурную проверку как непустая строка, но [проверка Draft](../../../../../DigiTFactory.Registry-mrd018/services/query-api-canvas/crates/query-api-domain/src/validation.rs#L146-L160) требует префикс `/api/v`. Успешная проверка формы не основание отправлять эти команды.
+
 ### Что ещё не доказывает `dtf_pin`
 
 Срез `ce4ba21`. В [Start и Save](../../../../../ADC__x/services/command-api-canvas/crates/command-api-internal-contracts/src/dto.rs#L36-L105) `handled_commands` заново строится из endpoints и busEvents. [Внутренний индекс](../../../../../ADC__x/services/command-api-canvas/crates/command-api-domain/src/validation.rs#L323-L350) инициализирует `aggregate=""` и `created_events=[]`. Поэтому [вывод](../../../../../ADC__x/services/command-api-canvas/crates/command-api-internal-contracts/src/rendering.rs#L31-L76) пустых `x-aggregate` и `x-created-events` **не доказывает отсутствие событий**. Не передавать `handledCommands` в writable DTO и не превращать `busEvents` в исходящие события.
