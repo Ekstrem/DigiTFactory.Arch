@@ -13,7 +13,7 @@
   тот же агрегат, а не создаёт новый.
 - `designId` обязателен. Для BCC `aggregateId = designId`: это обеспечивает 0/1 BCC на design
   через atomic first append, а не read-side проверку.
-- `expectedVersion` обязателен для всех операций после Start; конфликт → **409**.
+- После Start — `expectedRevision`, конфликт → **409**. По [ADR-005](../ADR-005-semantic-versioning.md) старое имя `expectedVersion` в примерах ниже — история, не требование к DTO; `revision` берётся из точного документа, не из EDM Version. При Save учитывать хеш аннотаций по действующей схеме.
 - `X-Correlation-Id: UUID` необязателен для обратной совместимости. При отсутствии сервер
   генерирует token. Exact retry не создаёт второй event; token + другой payload → **409**.
 - `401/403` — периметр; `400` — malformed input/инвариант; `404` — агрегат не найден;
@@ -26,7 +26,7 @@
 после появления сервисов и **только через Gravitee, не напрямую**.
 
 ```text
-DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service (Rust)
+DMA → Caddy → Gravitee (public API + OpenAPI lifecycle + действующие политики) → BCC Service (Rust)
 ```
 
 - Публичный Base URL и маршруты назначает @DO отдельной deployment-конфигурацией;
@@ -34,8 +34,7 @@ DMA → Gravitee (public API + OpenAPI lifecycle + JWT/policies) → BCC Service
 - Внешние пути остаются `/api/v1/bounded-contexts...`; внутренний адрес сервиса в DMA не зашивается.
 - OpenAPI поставляется из кода в Git → импортируется в Gravitee. Gravitee не является местом
   ручного авторинга спецификации и не создаёт второй источник DTO.
-- JWT/`sub`, `X-Correlation-Id`, тела `401/400/409/5xx` проходят без смысловой подмены;
-  сервис продолжает собственную авторизацию.
+- `X-Correlation-Id`, тела `401/400/409/5xx` и уже используемая подтверждённая идентичность проходят без смысловой подмены. Сохранять действующие проверки, не вводить новые из проекта D9.
 - Публичный `/health` и его маршрутизация фиксируются @DO; бизнес-запрос списка не используется
   как health check.
 - Прямой доступ DMA к сервису мимо Gravitee в acceptance не разрешён.
@@ -138,8 +137,8 @@ migrationRunId` и неразобранные legacy-поля) и клиент D
 | `dependencies[].context` | `relationships[].targetContext` | Не `targetContextId=000…` |
 | `dependencies[].type` | `relationships[].pattern` | Таблица ниже; неизвестное → 400 |
 | `_apiId` (служебное) | `id` / `{id}` | Сохраняется между Start/Save/Load |
-| `_apiVersion` (служебное) | `expectedVersion` | Передаётся при следующей команде |
-| `_designId` (новое служебное) | `designId` | Общий ключ пяти артефактов дизайна |
+| Ревизия загруженного документа | `expectedRevision` | Не `apiVersion` и не версия агрегата EDM |
+| `_designId` (служебное) | `designId` | Идентификатор дизайна BCC, не общий ключ пяти документов |
 
 Пустые строки таблиц игнорируются. Непустая responsibility требует `who/whom`, `what`, `format`.
 Поле `direction` вычисляется по принадлежности к inbound/outbound и не дублируется в DTO.

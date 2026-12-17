@@ -24,7 +24,7 @@
 | Критерий с двумя сторонами слеп к согласованно неверным | Сверка «спека ↔ DTO» (или любых двух сторон между собой) не проверяет документы дизайна — нужна третья сторона: отдельный критерий «X = документы дизайна». Двунаправленный контроль обязан включать НЕКАНОНИЧЕСКИЙ случай (известный дефект), иначе «зелёный» может одобрять обход рантайма. Случай 2026-12-10: parity 47/47 на c97b4c4 при пункте 1, сделанном наоборот; закрыто canon-dto-optional-collections (54/54) |
 | Слепая зона «гейт зелёный ≠ работает» | Любой гейт/критерий/тест принимается только с негативным контролем (доказательство, что он краснеет на настоящем дефекте); для UI — regression-тест на то, что реально рисуется (карточки из listSnapshot, а не сырые документы). За 2026-12-10 три случая: check_secrets (пути с `..` на Windows), guard (нормализация пути), группировка реестра (тесты по документам, UI по карточкам) |
 | Дрейф модели | После реализации каждый `Published`-документ получает `verification` (`consistent`/`drift`/`unverifiable` + `serviceSha` + `evidence`) из named tests/паритета/guard/CI; заполнение человеком запрещено; `Published` без `verification` = непроверенный (ADR-002) |
-| Имя поля версии | `apiVersion` (SemVer) — идентичность документа в запросах и ответах Command/Query; `version` (integer) — монотонная версия документа, только в ответе; `expectedVersion` — в командах изменения. В запросах нет поля `version`, Start и SaveDraft симметричны по необязательным полям Draft. Request-схемы Start/SaveDraft содержат **только клиентские поля**; серверные поля документа (id артефакта, `status`, `version`, `contentHash`, `updatedAt`) в них отсутствуют (решение @AR 2026-12-10, вариант А по 2bc555d0) |
+| Имя поля версии | [ADR-005](ADR-005-semantic-versioning.md) заменил решение о полях документа от 10.12: `apiVersion` — версия API, `modelEdition` — редакция модели, `revision` — счётчик документа для CAS, `expectedRevision` — ожидаемая ревизия. Не подменять их EDM `Version` или `version` результата операции. Start и SaveDraft содержат только клиентские поля по схеме соответствующей команды. |
 | State machine contract | Каждое `state × command`: разрешено/отклонено/409, side effects и отсутствие событий при ✗ |
 | FE/Gravitee | Тот же контракт через APIM, без direct access, ошибки и correlation без подмены |
 
@@ -45,8 +45,8 @@
 1. Каждый разрешённый переход имеет корректные `fromState`, `toState`, resulting version,
    полный authoring payload и MV-эффекты.
 2. Каждый запрещённый переход не меняет состояние, Event Store, MV или history.
-3. Параллельные Save/Publish с одним ExpectedVersion: ровно один успешен, второй → 409.
-4. `ExpectedVersion` проверяется до no-op; stale no-op → 409.
+3. Параллельные команды, меняющие ревизию, с одним `expectedRevision`: ровно одна успешна, вторая → 409.
+4. `expectedRevision` проверяется до no-op; stale no-op → 409. Только аннотации — проверять `sourceFieldsHash` и чтение результата, не рост счётчика.
 5. `Deprecated` терминален: Revise запрещён, новая версия создаётся отдельным документом.
 6. Durable failure не даёт 200 и не запускает committed projection.
 
@@ -55,7 +55,7 @@
 ### 3.1 BoundedContextCanvas
 
 Норматив полного набора: [0-test-acceptance.md](bounded-context-canvas/0-test-acceptance.md).
-Обязательны: `designId = aggregateId`, Start/full-draft, `expectedVersion`, `ContentHash`,
+Обязательны: `designId = aggregateId`, Start/full-draft, `expectedRevision`, `ContentHash`,
 Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и registry.
 
 ### 3.2 AggregateDesignCanvas
@@ -138,10 +138,10 @@ Publication, Deprecate.Reason, `bc_canvases`, `bc_canvas_history`, Markdown и r
 ## 5. Gravitee и FE-переход
 
 1. OpenAPI из кода импортируется в Gravitee; ручной авторинг APIM запрещён.
-2. `sub`, `X-Correlation-Id` и `401/400/403/404/409/5xx` сохраняют смысл через APIM.
+2. `X-Correlation-Id`, `401/400/403/404/409/5xx` и уже передаваемые подтверждённые атрибуты сохраняют смысл через APIM. Это не требование внедрить проект D9.
 3. Direct access мимо Gravitee запрещён и проверяется отдельным negative test.
 4. `Start → Save → Load` полностью roundtrip; повторный Save идёт в `/draft`, не в Start.
-5. `ExpectedVersion` stale → 409; no-op сохраняет прежнюю версию.
+5. Устаревший `expectedRevision` → 409; no-op сохраняет прежнюю ревизию.
 6. Существующий выбор не вызывает Start; создание нового вызывает ровно один Start.
 7. `incremental == clean Rebuild` для всех MV; публичный Base URL/health/runbook от @DO.
 8. Probe различает OK/failure/UNKNOWN; отсутствие пробы не считается OK.

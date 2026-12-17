@@ -29,8 +29,8 @@
    `status`, `q` и страницы.
 2. Выбор выполняется по паре **`designId + aggregateKey`**, а не по `name` или `aggregateDesignId`.
 3. Для отображения достаточно `designId + aggregateKey + name + status`.
-4. Перед изменением клиент заново загружает полный документ и использует его `version`
-   как `expectedVersion`.
+4. Перед изменением клиент заново загружает полный документ и использует его `revision`
+   как `expectedRevision` ([ADR-005](../ADR-005-semantic-versioning.md)).
 5. «Создать новый» вызывает `StartAggregateDesign`; выбор существующего не вызывает Start.
 6. При неоднозначном/изменённом `aggregateKey` показывается вопрос, а не подмена ключа именем.
 

@@ -12,7 +12,7 @@
 - Пара `designId + aggregateKey` уникальна через command-side atomic registration;
   read-side unique index лишь проверяет инвариант, но не обеспечивает его.
 - `aggregateDesignId` — отдельный идентификатор документа, не моделируемого агрегата.
-- `expectedVersion` обязателен после Start; конфликт → **409**.
+- После Start — `expectedRevision`, конфликт → **409**. Старое имя `expectedVersion` документа в примерах ниже не является требованием к DTO: [ADR-005](../ADR-005-semantic-versioning.md).
 - `X-Correlation-Id: UUID` необязателен; сервер генерирует при отсутствии. Exact retry не
   дублирует событие; token + другой payload → **409**.
 - `401/403`, `400`, `404`, `409`, `5xx` имеют различный смысл и проходят Gravitee без подмены.

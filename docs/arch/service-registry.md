@@ -38,8 +38,7 @@
 - **Identity:** `designId = aggregateId`; реестр — `GET /api/v1/bounded-contexts`.
 - **OpenAPI:** генерируется из кода и импортируется в Gravitee из закоммиченных fixtures; вручную в APIM не редактируется.
 - **Прямой доступ мимо Gravitee:** запрещён; migration CLI идёт сервер-сервер через SSH-туннель.
-- **Аутентификация:** временно ключ на Caddy и план KEY_LESS ([gravitee-bcc.md §5a](design/gravitee-bcc.md));
-  целевой контракт — [auth-contract.md](design/auth-contract.md), задача MRD-012.
+- **Доступ:** действующие проверки [Caddy → Gravitee](design/gravitee-bcc.md) сохраняются. Не выдавать серверный ключ браузеру. [D9](design/auth-contract.md) — проект, не требование владельца; MRD-012 не блокирует поставку (`09846ce4`, `21478b5e`).
 
 ## 4. Контракты, уточнённые по вопросам @FE (2026-12-09)
 
@@ -97,7 +96,7 @@ DO-003…007 закрыты с артефактами. Остаток: четв�
 
 - [x] Все пять контекстов имеют полный и согласованный Discovery 1–5.
 - [ ] Сервисы реализованы на Rust и имеют фактические ссылки на репозитории/SHA — код в едином репозитории, закрывающий коммит `mrd:` не сделан.
-- [ ] Реестр доступен через Gravitee; OpenAPI/маршруты/health/JWT/errors/probes проверены — read-only preview работает, JWT не реализован.
+- [ ] Реестр доступен через Gravitee; проверены OpenAPI, маршруты, health, ошибки и действующие ограничения доступа. Не выводить доступность [живого DMA](design/dma-live.md) из работы preview.
 - [ ] XDiary и Chat мигрированы по [миграционному дизайну](design/migration/xdiary-chat-migration.md), [source-manifest.json](design/migration/source-manifest.json) и [identity-map.json](design/migration/identity-map.json) с отчётами, идемпотентностью и rollback; исходники не изменены — **BCC: 14 из 19 источников импортированы в Draft на preview-стенде** (состояние B по [cutover](design/migration/cutover-rules.md), файлы остаются источником правды); артефакты 02–05 не импортированы; 5 источников ждут решений владельца.
 - [ ] Нет вторых источников правды: frontend/MCP/петли используют одни контракты — схемы и контракты едины, петли ещё не переведены.
 - [ ] FE-переход выполнен; roundtrip и [test coverage matrix](design/test-acceptance.md) зелёные — этап 1 всех пяти вкладок проверен на моках, живые roundtrip не начаты.
