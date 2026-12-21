@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-11T06:45:04+00:00",
+  "source": "Gravitee edge (live), ключ не хранится",
+  "note": "Каталоги сервисов — по файлу на сервис. BCC — с документами (GET /{designId} работает); у ADC/Command/Query/MV чтение документа — по by-design (cutover §5/канон), выгрузка списком; детали в api-dump не входят.",
+  "services": {},
+  "errors": [
+    "BoundedContextCanvas: HTTPError HTTP Error 404: Not Found",
+    "AggregateDesignCanvas: HTTPError HTTP Error 404: Not Found",
+    "CommandApiCanvas: HTTPError HTTP Error 404: Not Found",
+    "QueryApiCanvas: HTTPError HTTP Error 404: Not Found",
+    "MaterializedViewsCanvas: HTTPError HTTP Error 404: Not Found"
+  ]
+}

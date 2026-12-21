@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitfactory.local/schemas/bounded-context-canvas.schema.json",
+  "title": "Bounded Context Canvas Document",
+  "description": "Канонический документ BCC для DMA, HTTP, MCP и миграции. designId/name обязательны при Start; остальные секции допускают неполный Draft и обязательны по правилам Publish.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "designId",
+    "name"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "designId": {
+      "$ref": "#/$defs/uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "classification": {
+      "$ref": "#/$defs/domainType"
+    },
+    "role": {
+      "$ref": "#/$defs/domainRole"
+    },
+    "status": {
+      "$ref": "#/$defs/canvasStatus"
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Последняя сверка модели с реализацией (дрейф). null = сверка не выполнялась. Заполняется проверкой, не человеком.",
+      "required": [
+        "verifiedAt",
+        "result"
+      ],
+      "properties": {
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "drift",
+            "unverifiable"
+          ]
+        },
+        "serviceSha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "SHA реализации, против которой выполнена сверка"
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048,
+          "description": "Ссылка на доказательство: отчёт проверки, named test, run CI"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    },
+    "inbound": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/inboundResponsibility"
+      }
+    },
+    "outbound": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/outboundResponsibility"
+      }
+    },
+    "language": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/term"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/textEntry"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/textEntry"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "contentHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 канонизированного документа; в detail отдаётся всегда, у Draft может быть null/пусто (опубликованной версии ещё нет)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceFields": {
+      "type": "object",
+      "description": "Исходные неразобранные поля legacy, не влияющие на канонический документ до подтверждения",
+      "additionalProperties": true
+    },
+    "sourceFieldsHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 канонизированных sourceFields (аннотации/провенанс). Меняется при записи аннотаций и НЕ влияет на version и contentHash (ADR-004, решение владельца 2026-12-13 «Version — инвариант»); отсутствует = аннотаций нет"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Технический монотонный счётчик записей для optimistic concurrency (ADR-005): +1 на каждое сохранение канонического содержания, аннотации не меняют"
+    },
+    "publication": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Read-side снимок последней публикации; в write-DTO не принимается (при попытке вернуть его в SaveDraft — 400 unknown field)",
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "modelEdition": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "Издание МОДЕЛИ контекста/агрегата, MAJOR.MINOR. Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации его не меняют (ADR-005)"
+    },
+    "subdomain": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Поддомен (свободный текст, часть identity). Хранится ВЕРБАТИМ: пробелы и Unicode не нормализуются (тест dto.rs фиксирует точное значение). Поле есть в write/read DTO сервиса; объявлено в схеме 2026-12-13 как контрактный долг (DTO принимал поле, схема — нет)."
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Проект-владелец документа (XDiary, Chat, CreditBank, EShop, DTF). Read-only: вычисляется из sourceFields.project; в list уже отдаётся (BCC 52/52), в detail — ключ желателен для единообразия пяти артефактов. В write-теле не принимается."
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "domainType": {
+      "type": "string",
+      "enum": [
+        "Core",
+        "Supporting",
+        "Generic"
+      ]
+    },
+    "domainRole": {
+      "type": "string",
+      "enum": [
+        "Execution",
+        "Gateway",
+        "Analysis"
+      ]
+    },
+    "canvasStatus": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Published",
+        "Deprecated"
+      ]
+    },
+    "integrationPattern": {
+      "type": "string",
+      "enum": [
+        "SharedKernel",
+        "Partnership",
+        "CustomerSupplier",
+        "Conformist",
+        "AnticorruptionLayer",
+        "OpenHostService",
+        "PublishedLanguage",
+        "SeparateWays"
+      ]
+    },
+    "inboundResponsibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "who",
+        "what",
+        "format"
+      ],
+      "properties": {
+        "who": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "outboundResponsibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "whom",
+        "what",
+        "format"
+      ],
+      "properties": {
+        "whom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "term",
+        "definition"
+      ],
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "textEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetContext",
+        "pattern"
+      ],
+      "properties": {
+        "targetContext": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pattern": {
+          "$ref": "#/$defs/integrationPattern"
+        }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

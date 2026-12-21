@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitfactory.local/schemas/command-api.schema.json",
+  "title": "Command API Document",
+  "description": "Канонический Command API Document для DMA, HTTP, MCP и миграции. designId/contextName/version обязательны при Start; команды, DTO, события и correlations проверяются доменными инвариантами.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "designId",
+    "contextName",
+    "apiVersion"
+  ],
+  "properties": {
+    "commandApiId": {
+      "$ref": "#/$defs/uuid"
+    },
+    "designId": {
+      "$ref": "#/$defs/uuid"
+    },
+    "contextName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "apiVersion": {
+      "description": "SemVer контракта API — идентичность документа вместе с designId; обязателен в Start и SaveDraft",
+      "$ref": "#/$defs/semVer"
+    },
+    "status": {
+      "$ref": "#/$defs/canvasStatus"
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Последняя сверка модели с реализацией (дрейф). null = сверка не выполнялась. Заполняется проверкой, не человеком.",
+      "required": [
+        "verifiedAt",
+        "result"
+      ],
+      "properties": {
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "drift",
+            "unverifiable"
+          ]
+        },
+        "serviceSha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "SHA реализации, против которой выполнена сверка"
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048,
+          "description": "Ссылка на доказательство: отчёт проверки, named test, run CI"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/endpointDefinition"
+      }
+    },
+    "busEvents": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/busEventDefinition"
+      }
+    },
+    "requestDtos": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/requestDtoDefinition"
+      }
+    },
+    "responseDto": {
+      "$ref": "#/$defs/operationResponseDefinition"
+    },
+    "sourceResponseDto": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Исходное текстовое описание Operation Response из формы; допустимо в Draft вместо responseDto. Publish требует разрешённый responseDto"
+    },
+    "contentHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 канонизированного документа; в detail отдаётся всегда, у Draft может быть null/пусто (опубликованной версии ещё нет)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceFields": {
+      "type": "object",
+      "description": "Исходные неразобранные JSON-like поля и аннотации, не влияющие на канонический контракт до подтверждения",
+      "additionalProperties": true
+    },
+    "uriName": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+      "description": "Slug-сегмент URI: сегмент после /api/v<major>/ сравнивается с uriName, если задан, иначе с contextName (решение @AR 2026-12-11)"
+    },
+    "noEndpointsReason": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "Причина пустого списка endpoints (operationId/MCP без HTTP; read-only контекст). Publish: ≥1 endpoint ИЛИ noEndpointsReason (решение @AR 2026-12-11)"
+    },
+    "sourceFieldsHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 канонизированных sourceFields (аннотации/провенанс). Меняется при записи аннотаций и НЕ влияет на version и contentHash (ADR-004, решение владельца 2026-12-13 «Version — инвариант»); отсутствует = аннотаций нет"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Технический монотонный счётчик записей для optimistic concurrency (ADR-005): +1 на каждое сохранение канонического содержания, аннотации не меняют"
+    },
+    "publication": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Read-side снимок последней публикации; в write-DTO не принимается (при попытке вернуть его в SaveDraft — 400 unknown field)",
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "modelEdition": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "Издание МОДЕЛИ контекста/агрегата, MAJOR.MINOR. Не путать с EDM Version агрегата (Unix ms timestamp) и apiVersion контракта. Аннотации его не меняют (ADR-005)"
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Проект-владелец документа (XDiary, Chat, CreditBank, EShop, DTF). Read-only в ответе: вычисляется из sourceFields.project при записи и отдаётся в list/detail у всех пяти артефактов — иначе витрина не может сгруппировать документы по проекту. В write-теле не принимается."
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "semVer": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "canvasStatus": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Published",
+        "Deprecated"
+      ]
+    },
+    "httpCommandMethod": {
+      "type": "string",
+      "enum": [
+        "POST"
+      ]
+    },
+    "domainOperationResult": {
+      "type": "string",
+      "enum": [
+        "Success",
+        "WithWarnings",
+        "Exception"
+      ]
+    },
+    "endpointDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "uri",
+        "command",
+        "requestDto",
+        "state"
+      ],
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/httpCommandMethod"
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestDto": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "busEventDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "command",
+        "source"
+      ],
+      "properties": {
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "required",
+        "source",
+        "voCorrelation"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voCorrelation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "requestDtoDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "fields"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldDefinition"
+          }
+        },
+        "sourceFields": {
+          "type": "string"
+        }
+      }
+    },
+    "operationResponseDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aggregateId",
+        "version",
+        "result",
+        "reasons",
+        "isSuccess"
+      ],
+      "properties": {
+        "aggregateId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "$ref": "#/$defs/domainOperationResult"
+        },
+        "reasons": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isSuccess": {
+          "type": "boolean"
+        }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "commandApiId": "3f4b1c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
+  "contextName": "Chat",
+  "apiVersion": "1.0.0",
+  "version": 4,
+  "status": "Published",
+  "endpoints": [
+    {
+      "method": "POST",
+      "uri": "/api/v1/chat",
+      "command": "SubscriberRequestQuestion",
+      "requestDto": "SubscriberRequestQuestionRequest",
+      "state": "New"
+    },
+    {
+      "method": "POST",
+      "uri": "/api/v1/chat/{id}/dequeue",
+      "command": "OperatorDequeueRequest",
+      "requestDto": "OperatorDequeueRequest",
+      "state": "Active"
+    }
+  ],
+  "busEvents": [
+    { "event": "BotResponseGenerated", "command": "BotRepliedToUser", "source": "Bot" }
+  ],
+  "requestDtos": [
+    {
+      "name": "SubscriberRequestQuestionRequest",
+      "fields": [
+        { "name": "userId", "type": "Guid", "required": true, "source": "body", "voCorrelation": "Root.UserId" },
+        { "name": "text", "type": "string", "required": true, "source": "body", "voCorrelation": "Message.Text" }
+      ]
+    },
+    {
+      "name": "OperatorDequeueRequest",
+      "fields": [
+        { "name": "operatorLogin", "type": "string", "required": true, "source": "auth.sub", "voCorrelation": "Actor.Login" }
+      ]
+    }
+  ],
+  "responseDto": {
+    "aggregateId": "Guid",
+    "version": "long",
+    "result": "Success",
+    "reasons": "string[]",
+    "isSuccess": true
+  }
+}

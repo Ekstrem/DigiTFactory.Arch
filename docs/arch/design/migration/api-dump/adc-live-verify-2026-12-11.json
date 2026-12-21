@@ -1,0 +1,161 @@
+{
+  "verifiedAt": "2026-12-11T17:03:54+00:00",
+  "method": "GET /aggregate-designs/by-design/{identity-map designId} для каждого контекста",
+  "count": 14,
+  "rows": [
+    {
+      "context": "Chat/03-ddd/BC-Messages",
+      "aggregate": "Message (Сообщение)",
+      "status": "Draft",
+      "version": 3,
+      "valueObjects": 7,
+      "rootAttributes": 3,
+      "transitions": 2,
+      "commands": 3,
+      "events": 3
+    },
+    {
+      "context": "Chat/03-ddd/BC-Agents",
+      "aggregate": "Агент (BC-Агенты)",
+      "status": "Draft",
+      "version": 3,
+      "valueObjects": 2,
+      "rootAttributes": 2,
+      "transitions": 4,
+      "commands": 3,
+      "events": 0
+    },
+    {
+      "context": "Chat/03-ddd/BC-Access-Control",
+      "aggregate": "AgentAccess — права агента (BC-Управление доступом)",
+      "status": "Draft",
+      "version": 3,
+      "valueObjects": 7,
+      "rootAttributes": 2,
+      "transitions": 0,
+      "commands": 8,
+      "events": 0
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Analytics",
+      "aggregate": "проекции Аналитики",
+      "status": "Draft",
+      "version": 2,
+      "valueObjects": 7,
+      "rootAttributes": 0,
+      "transitions": 0,
+      "commands": 0,
+      "events": 0
+    },
+    {
+      "context": "XDiary/03-ddd/BC-AppleHealthGateway",
+      "aggregate": "AppleImport",
+      "status": "Published",
+      "version": 3,
+      "valueObjects": 4,
+      "rootAttributes": 0,
+      "transitions": 2,
+      "commands": 2,
+      "events": 2
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Catalog",
+      "aggregate": "CatalogItem (Элемент каталога)",
+      "status": "Published",
+      "version": 6,
+      "valueObjects": 1,
+      "rootAttributes": 7,
+      "transitions": 7,
+      "commands": 6,
+      "events": 6
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Client",
+      "aggregate": "Client (Клиент)",
+      "status": "Draft",
+      "version": 4,
+      "valueObjects": 1,
+      "rootAttributes": 9,
+      "transitions": 4,
+      "commands": 4,
+      "events": 4
+    },
+    {
+      "context": "XDiary/03-ddd/BC-DailyMetrics",
+      "aggregate": "DailyMetrics",
+      "status": "Draft",
+      "version": 3,
+      "valueObjects": 1,
+      "rootAttributes": 5,
+      "transitions": 0,
+      "commands": 4,
+      "events": 4
+    },
+    {
+      "context": "XDiary/03-ddd/BC-GarminGateway",
+      "aggregate": "GarminSync",
+      "status": "Draft",
+      "version": 4,
+      "valueObjects": 1,
+      "rootAttributes": 5,
+      "transitions": 3,
+      "commands": 3,
+      "events": 3
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Journal",
+      "aggregate": "Record (Запись / Акт)",
+      "status": "Draft",
+      "version": 3,
+      "valueObjects": 1,
+      "rootAttributes": 19,
+      "transitions": 3,
+      "commands": 13,
+      "events": 13
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Partners",
+      "aggregate": "Partner (Партнёр)",
+      "status": "Published",
+      "version": 6,
+      "valueObjects": 1,
+      "rootAttributes": 11,
+      "transitions": 5,
+      "commands": 4,
+      "events": 4
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Portability",
+      "aggregate": "CsvDocument (документ переноса)",
+      "status": "Draft",
+      "version": 3,
+      "valueObjects": 1,
+      "rootAttributes": 3,
+      "transitions": 0,
+      "commands": 3,
+      "events": 3
+    },
+    {
+      "context": "XDiary/03-ddd/BC-Privacy",
+      "aggregate": "PinCredential (PIN-доступ)",
+      "status": "Published",
+      "version": 3,
+      "valueObjects": 4,
+      "rootAttributes": 0,
+      "transitions": 5,
+      "commands": 5,
+      "events": 5
+    },
+    {
+      "context": "XDiary/03-ddd/BC-SomaticSeries",
+      "aggregate": "SomaticPoint",
+      "status": "Published",
+      "version": 4,
+      "valueObjects": 3,
+      "rootAttributes": 0,
+      "transitions": 2,
+      "commands": 1,
+      "events": 1
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "routeProfile": "versioned-split-v1",
+  "uriName": "records",
+  "eventContract": {"method": "POST", "uri": "/api/v1/events/records/changed"},
+  "columns": ["id", "apiVersion", "role", "operation", "method", "uri", "acceptRoute"],
+  "cases": [
+    ["q-get", "1.3.2", "Query", "Query", "GET", "/api/v1/queries/records", true],
+    ["q-post", "1.3.2", "Query", "Query", "POST", "/api/v1/queries/records", true],
+    ["q-v10", "10.2.0", "All", "Query", "GET", "/api/v10/queries/records/{id}", true],
+    ["c-post", "1.3.2", "Command", "Command", "POST", "/api/v1/commands/records/{id}/draft", true],
+    ["c-all", "2.0.0", "All", "Command", "POST", "/api/v2/commands/records/start", true],
+    ["e-explicit", "1.3.2", "Event", "Event", "POST", "/api/v1/events/records/changed", true],
+    ["q-writer-role", "1.3.2", "Command", "Query", "POST", "/api/v1/queries/records", false],
+    ["c-reader-role", "1.3.2", "Query", "Command", "POST", "/api/v1/commands/records/start", false],
+    ["q-command-handler", "1.3.2", "All", "Command", "POST", "/api/v1/queries/records", false],
+    ["c-query-handler", "1.3.2", "All", "Query", "POST", "/api/v1/commands/records", false],
+    ["q-patch", "1.3.2", "Query", "Query", "PATCH", "/api/v1/queries/records", false],
+    ["c-get", "1.3.2", "Command", "Command", "GET", "/api/v1/commands/records", false],
+    ["e-query-role", "1.3.2", "Query", "Event", "POST", "/api/v1/events/records/changed", false],
+    ["e-undeclared", "1.3.2", "Event", "Event", "POST", "/api/v1/events/records/deleted", false],
+    ["e-wrong-method", "1.3.2", "Event", "Event", "GET", "/api/v1/events/records/changed", false],
+    ["old-tree", "1.3.2", "Query", "Query", "GET", "/api/query/records", false],
+    ["old-canvas", "1.3.2", "Query", "Query", "GET", "/api/v1/records", false],
+    ["major-prefix", "1.3.2", "Query", "Query", "GET", "/api/v10/queries/records", false],
+    ["major-zero-pad", "1.3.2", "Query", "Query", "GET", "/api/v01/queries/records", false],
+    ["major-template", "1.3.2", "Query", "Query", "GET", "/api/v{major}/queries/records", false],
+    ["group-prefix", "1.3.2", "Query", "Query", "GET", "/api/v1/queries-other/records", false],
+    ["resource-prefix", "1.3.2", "Query", "Query", "GET", "/api/v1/queries/records-old", false],
+    ["inline-filter", "1.3.2", "Query", "Query", "GET", "/api/v1/queries/records?status=Active", false],
+    ["empty-segment", "1.3.2", "Query", "Query", "GET", "/api/v1/queries//records", false]
+  ]
+}

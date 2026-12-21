@@ -1,0 +1,87 @@
+{
+  "materializedViewId": "3f4b1c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "designId": "7a1c9d0e-3b2f-4c8a-9e11-2f6a8b4c1d20",
+  "contextName": "Chat",
+  "status": "Published",
+  "version": 4,
+  "views": [
+    {
+      "viewKey": "chat-sessions",
+      "tableName": "chat_sessions",
+      "type": "Основная",
+      "queryApi": "GET /api/v1/chat/{id}",
+      "readModelClass": "ChatSessionReadModel",
+      "columns": [
+        { "column": "id", "dbType": "uuid", "source": "ChatSessionCreated.AggregateId", "queryDto": "id" },
+        { "column": "user_id", "dbType": "uuid", "source": "ChatSessionCreated.Root.UserId", "queryDto": "userId" },
+        { "column": "status", "dbType": "varchar(20)", "source": "StateTransition", "queryDto": "status" },
+        { "column": "operator_login", "dbType": "varchar(160)", "source": "RequestDequeued.Actor.Login", "queryDto": "operatorLogin" },
+        { "column": "closed_at", "dbType": "timestamptz", "source": "Event.PersistedTimestamp", "queryDto": "closedAt" },
+        { "column": "version", "dbType": "bigint", "source": "Event.Command.Version", "queryDto": "version" },
+        { "column": "updated_at", "dbType": "timestamptz", "source": "Event.PersistedTimestamp", "queryDto": "updatedAt" }
+      ],
+      "projections": [
+        { "event": "ChatSessionCreated", "action": "INSERT", "affected": ["id", "user_id", "status", "version", "updated_at"] },
+        { "event": "RequestDequeued", "action": "UPDATE", "affected": ["operator_login", "status", "version", "updated_at"] },
+        { "event": "SessionClosed", "action": "UPDATE", "affected": ["status", "closed_at", "version", "updated_at"] }
+      ],
+      "projectionExceptions": [],
+      "queryContract": {
+        "filters": [
+          { "field": "status", "column": "status", "operator": "Eq" },
+          { "field": "userId", "column": "user_id", "operator": "Eq" }
+        ],
+        "sort": [
+          { "field": "updatedAt", "column": "updated_at", "direction": "DESC" }
+        ],
+        "pagination": { "defaultPageSize": 20, "maxPageSize": 100 }
+      },
+      "indexes": [
+        "PK: id",
+        "IX_user_id: user_id",
+        "IX_status_updated_at: (status, updated_at DESC, id)"
+      ],
+      "indexDefinitions": [
+        { "name": "PK_chat_sessions", "kind": "PrimaryKey", "columns": ["id"] },
+        { "name": "IX_chat_sessions_user_id", "kind": "Filter", "columns": ["user_id"] },
+        { "name": "IX_chat_sessions_status_updated_at", "kind": "FilterSort", "columns": ["status", "updated_at", "id"] }
+      ]
+    },
+    {
+      "viewKey": "chat-history",
+      "tableName": "chat_history",
+      "type": "Append-only",
+      "queryApi": "GET /api/v1/chat/{id}/versions",
+      "readModelClass": "ChatVersionReadModel",
+      "columns": [
+        { "column": "chat_id", "dbType": "uuid", "source": "Event.AggregateId", "queryDto": "chatId" },
+        { "column": "version", "dbType": "bigint", "source": "Event.Command.Version", "queryDto": "version" },
+        { "column": "event_name", "dbType": "varchar(80)", "source": "Event.EventName", "queryDto": "eventName" },
+        { "column": "changed_at", "dbType": "timestamptz", "source": "Event.PersistedTimestamp", "queryDto": "changedAt" }
+      ],
+      "projections": [
+        { "event": "ChatSessionCreated", "action": "INSERT", "affected": ["chat_id", "version", "event_name", "changed_at"] },
+        { "event": "RequestDequeued", "action": "INSERT", "affected": ["chat_id", "version", "event_name", "changed_at"] },
+        { "event": "SessionClosed", "action": "INSERT", "affected": ["chat_id", "version", "event_name", "changed_at"] }
+      ],
+      "projectionExceptions": [],
+      "queryContract": {
+        "filters": [
+          { "field": "chatId", "column": "chat_id", "operator": "Eq" }
+        ],
+        "sort": [
+          { "field": "version", "column": "version", "direction": "DESC" }
+        ],
+        "pagination": { "defaultPageSize": 20, "maxPageSize": 100 }
+      },
+      "indexes": [
+        "UNIQUE: (chat_id, version)",
+        "IX_chat_history_version: (chat_id, version DESC)"
+      ],
+      "indexDefinitions": [
+        { "name": "UQ_chat_history_chat_version", "kind": "Unique", "columns": ["chat_id", "version"] },
+        { "name": "IX_chat_history_version", "kind": "FilterSort", "columns": ["chat_id", "version"] }
+      ]
+    }
+  ]
+}

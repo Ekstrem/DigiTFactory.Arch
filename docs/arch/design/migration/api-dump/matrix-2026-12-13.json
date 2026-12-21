@@ -1,0 +1,558 @@
+{
+  "generatedAt": "2026-12-13T14:40:10+00:00",
+  "method": "GET by-design по designId из identity-map; активный = max(version) среди не-Deprecated",
+  "contexts": 17,
+  "summary": {
+    "bcc": {
+      "Published": 13,
+      "Draft": 3
+    },
+    "adc": {
+      "Published": 4,
+      "Draft": 10
+    },
+    "cmd": {
+      "Published": 12,
+      "Draft": 2
+    },
+    "qry": {
+      "Published": 8,
+      "Draft": 6
+    },
+    "mv": {
+      "Published": 8,
+      "Draft": 2
+    }
+  },
+  "registryTotals": {
+    "bcc": {
+      "total": 104,
+      "active": 53,
+      "activeProducts": 52,
+      "activeFixtures": 1
+    },
+    "adc": {
+      "total": 63,
+      "active": 45,
+      "activeProducts": 45,
+      "activeFixtures": 0
+    },
+    "cmd": {
+      "total": 181,
+      "active": 32,
+      "activeProducts": 28,
+      "activeFixtures": 4
+    },
+    "qry": {
+      "total": 102,
+      "active": 25,
+      "activeProducts": 25,
+      "activeFixtures": 0
+    },
+    "mv": {
+      "total": 32,
+      "active": 24,
+      "activeProducts": 24,
+      "activeFixtures": 0
+    }
+  },
+  "showcase": {
+    "groups": {
+      "DTF": {
+        "total": 33,
+        "active": 6,
+        "products": 5,
+        "fixtures": 1
+      },
+      "EShop": {
+        "total": 17,
+        "active": 17,
+        "products": 17,
+        "fixtures": 0
+      },
+      "CreditBank": {
+        "total": 14,
+        "active": 14,
+        "products": 14,
+        "fixtures": 0
+      },
+      "XDiary": {
+        "total": 11,
+        "active": 11,
+        "products": 11,
+        "fixtures": 0
+      },
+      "Chat": {
+        "total": 24,
+        "active": 5,
+        "products": 5,
+        "fixtures": 0
+      },
+      "—": {
+        "total": 5,
+        "active": 0,
+        "products": 0,
+        "fixtures": 0
+      }
+    },
+    "totals": {
+      "total": 104,
+      "active": 53
+    },
+    "note": "подпись витрины = «N (активных M)»; группы считают ВСЕ документы, active — не-Deprecated"
+  },
+  "rows": [
+    {
+      "context": "BC-Messages",
+      "designId": "55bfdaf2-f40d-533b-85f6-610c07d60648",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": null,
+        "noEndpointsReason": true,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Agents",
+      "designId": "01a0cfde-3075-5612-9e53-f60e7e8bff01",
+      "bcc": {
+        "status": "Draft",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": null,
+        "uriName": null,
+        "noEndpointsReason": true,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": null
+      },
+      "mv": {
+        "status": "Draft",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Access-Control",
+      "designId": "92c02ef8-d056-5a8c-91b0-11c208da5dbe",
+      "bcc": {
+        "status": "Draft",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Draft",
+        "version": null,
+        "uriName": null,
+        "noEndpointsReason": true,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": null
+      },
+      "mv": {
+        "status": "Draft",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Communication",
+      "designId": "1e9c4e51-df7d-5944-9b4c-10084328dfad",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": null,
+        "version": null
+      },
+      "cmd": {
+        "status": null,
+        "version": null
+      },
+      "qry": {
+        "status": null,
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Board",
+      "designId": "def608ec-700a-5355-a6b8-d8aeb4db4b10",
+      "bcc": {
+        "status": "Draft",
+        "version": null
+      },
+      "adc": {
+        "status": null,
+        "version": null
+      },
+      "cmd": {
+        "status": null,
+        "version": null
+      },
+      "qry": {
+        "status": null,
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Analytics",
+      "designId": "6c1a0ef2-a4c2-5f42-900b-02baa2e80351",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": null,
+        "noEndpointsReason": true,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-AppleHealthGateway",
+      "designId": "7cd653db-7b88-515d-852f-90f9ced772c9",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Published",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "apple-health",
+        "noEndpointsReason": false,
+        "endpoints": 2
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Catalog",
+      "designId": "c21c7570-f33e-5116-b876-67580d4ec4fd",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Published",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "catalog",
+        "noEndpointsReason": false,
+        "endpoints": 6
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Client",
+      "designId": "bac5f2f8-7829-5188-81d1-8e146f21ee40",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Published",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": null,
+        "noEndpointsReason": true,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Draft",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-DailyMetrics",
+      "designId": "25f98486-93ce-5f7f-8dce-689d21b32415",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "daily-metrics",
+        "noEndpointsReason": false,
+        "endpoints": 4
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-GarminGateway",
+      "designId": "3f71ba47-82c5-5575-8ee5-c76fd21a65b0",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "garmin",
+        "noEndpointsReason": false,
+        "endpoints": 3
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Journal",
+      "designId": "5906bb03-fbef-5c38-a46b-44405d61b637",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "journal",
+        "noEndpointsReason": false,
+        "endpoints": 13
+      },
+      "qry": {
+        "status": "Draft",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Partners",
+      "designId": "e13ee5a0-9ece-57e1-8431-3b53cb524954",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Published",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": null,
+        "noEndpointsReason": true,
+        "endpoints": 0
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Portability",
+      "designId": "80b3e5ab-8e53-5d51-a5a6-b5c9e414a34b",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "portability",
+        "noEndpointsReason": false,
+        "endpoints": 3
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    },
+    {
+      "context": "BC-Privacy",
+      "designId": "39cf3b25-f630-582f-9499-c3129cc18781",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "privacy",
+        "noEndpointsReason": false,
+        "endpoints": 5
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "BC-SomaticSeries",
+      "designId": "8b4997ee-d371-57a2-8797-afe2a2ef3f48",
+      "bcc": {
+        "status": "Published",
+        "version": null
+      },
+      "adc": {
+        "status": "Draft",
+        "version": null
+      },
+      "cmd": {
+        "status": "Published",
+        "version": null,
+        "uriName": "somatic-series",
+        "noEndpointsReason": false,
+        "endpoints": 1
+      },
+      "qry": {
+        "status": "Published",
+        "version": null
+      },
+      "mv": {
+        "status": "Published",
+        "version": null
+      }
+    },
+    {
+      "context": "Discovery",
+      "designId": "99b30137-d5f0-5358-ab3e-5e60eaeaa509",
+      "bcc": {
+        "status": null,
+        "version": null
+      },
+      "adc": {
+        "status": null,
+        "version": null
+      },
+      "cmd": {
+        "status": null,
+        "version": null
+      },
+      "qry": {
+        "status": null,
+        "version": null
+      },
+      "mv": {
+        "status": null,
+        "version": null
+      }
+    }
+  ],
+  "errors": [],
+  "note": "total — все документы реестра, ВКЛЮЧАЯ Deprecated-версии: каждый revise/deprecate создаёт версию; active — только не-Deprecated. «total» не равно количеству контекстов."
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DMA Pages — public read-only view of one five-document release, not Registry detail",
+  "type": "object", "additionalProperties": false,
+  "required": ["format", "releaseId", "project", "service", "tabs"],
+  "properties": {
+    "format": {"const": "dma-pages-v1"},
+    "releaseId": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "project": {"const": "DTF"},
+    "service": {"$ref": "#/definitions/id"},
+    "tabs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bcc", "adc", "cmd", "mv", "qry"],
+      "properties": {
+        "bcc": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "name", "relationships"],
+          "properties": {
+            "source": {"$ref": "#/definitions/plainSource"},
+            "name": {"$ref": "#/definitions/name"},
+            "relationships": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+              "type": "object", "additionalProperties": false, "required": ["targetContext", "pattern"],
+              "properties": {"targetContext": {"$ref": "#/definitions/name"}, "pattern": {"$ref": "#/definitions/name"}}
+            }}
+          }
+        },
+        "adc": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "name", "transitions"],
+          "properties": {
+            "source": {"$ref": "#/definitions/plainSource"},
+            "name": {"$ref": "#/definitions/name"},
+            "transitions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+              "type": "object", "additionalProperties": false, "required": ["from", "command", "to", "event"],
+              "properties": {
+                "from": {"$ref": "#/definitions/name"}, "command": {"$ref": "#/definitions/name"},
+                "to": {"$ref": "#/definitions/name"}, "event": {"$ref": "#/definitions/name"}
+              }
+            }}
+          }
+        },
+        "cmd": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "endpoints"],
+          "properties": {
+            "source": {"$ref": "#/definitions/apiSource"},
+            "endpoints": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["method", "path", "command", "requestDto", "parameters", "body"],
+              "properties": {
+                "method": {"const": "POST"},
+                "path": {"type": "string", "pattern": "^/api/v(0|[1-9][0-9]*)/commands/[a-z0-9][a-z0-9-]{0,59}(/[A-Za-z0-9_{}-]+)*$"},
+                "command": {"$ref": "#/definitions/name"}, "requestDto": {"$ref": "#/definitions/name"},
+                "parameters": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/parameter"}},
+                "body": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+                  "type": "object", "additionalProperties": false, "required": ["name", "type", "required"],
+                  "properties": {"name": {"$ref": "#/definitions/name"}, "type": {"$ref": "#/definitions/type"}, "required": {"type": "boolean"}}
+                }}
+              }
+            }}
+          }
+        },
+        "qry": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "endpoints"],
+          "properties": {
+            "source": {"$ref": "#/definitions/apiSource"},
+            "endpoints": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["method", "path", "responseDto", "mvSource", "parameters"],
+              "properties": {
+                "method": {"enum": ["GET", "POST"]},
+                "path": {"type": "string", "pattern": "^/api/v(0|[1-9][0-9]*)/queries/[a-z0-9][a-z0-9-]{0,59}(/[A-Za-z0-9_{}-]+)*$"},
+                "responseDto": {"$ref": "#/definitions/name"}, "mvSource": {"$ref": "#/definitions/name"},
+                "parameters": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/parameter"}}
+              }
+            }}
+          }
+        },
+        "mv": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "views"],
+          "properties": {
+            "source": {"$ref": "#/definitions/plainSource"},
+            "views": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+              "type": "object", "additionalProperties": false, "required": ["tableName", "primaryKey", "projections"],
+              "properties": {
+                "tableName": {"$ref": "#/definitions/name"},
+                "primaryKey": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/definitions/name"}},
+                "projections": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {
+                  "type": "object", "additionalProperties": false, "required": ["event", "action"],
+                  "properties": {"event": {"$ref": "#/definitions/name"}, "action": {"enum": ["INSERT", "UPSERT"]}}
+                }}
+              }
+            }}
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "name": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$", "maxLength": 128},
+    "id": {"type": "string", "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "maxLength": 36},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["designId", "documentId", "revision", "modelEdition"],
+      "properties": {
+        "designId": {"$ref": "#/definitions/id"}, "documentId": {"$ref": "#/definitions/id"},
+        "revision": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "modelEdition": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+        "apiVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "plainSource": {"allOf": [{"$ref": "#/definitions/source"}, {"not": {"required": ["apiVersion"]}}]},
+    "apiSource": {"allOf": [{"$ref": "#/definitions/source"}, {"required": ["apiVersion"]}]},
+    "type": {"enum": ["string", "boolean", "integer", "number", "object", "array"]},
+    "parameter": {
+      "type": "object", "additionalProperties": false, "required": ["name", "in", "required", "type"],
+      "properties": {
+        "name": {"$ref": "#/definitions/name"}, "in": {"enum": ["path", "query"]},
+        "required": {"type": "boolean"}, "type": {"enum": ["string", "integer", "boolean", "number"]},
+        "format": {"enum": ["uuid", "int32", "int64"]},
+        "minimum": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+      },
+      "if": {"properties": {"in": {"const": "path"}}}, "then": {"properties": {"required": {"const": true}}}
+    }
+  }
+}
