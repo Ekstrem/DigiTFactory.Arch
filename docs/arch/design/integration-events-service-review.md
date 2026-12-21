@@ -1,6 +1,8 @@
 # IntegrationEventsCanvas: проект сервиса и проверка на Chat Board
 
-Проект для ревью, не файловый источник для реализации. [Макет и семантика спецификации](integration-events-canvas.md). 16.12 через штатный API production записаны и точно прочитаны [контекст, Aggregate Design Canvas и Materialized Views](../../../5-backlog/arch/AR-007.md#рабочие-документы-1612). Все три — Draft. Разделы 3–4 остаются проектом. Для передачи нужен [опубликованный комплект](../../../5-backlog/arch/AR-007.md#план) из production, не тестовый lock. Код и GitHub Projects не менялись.
+**[Веха 1, пункт 3а](../roadmap.md#2-веха-1--рабочие-сервисы-артефактов-dma), P0.** Проект для ревью, не файловый источник реализации. [Макет и семантика спецификации](integration-events-canvas.md).
+
+16.12 через штатный API production опубликованы и повторно прочитаны [контекст, Aggregate Design Canvas и Materialized Views](../../../../Loop/5-backlog/arch/AR-007.md#рабочие-документы-1612). **3/5 Published**, редакция 1.0, ревизия 1. После создания они были Draft; повторять Start или Publish этих редакций не нужно. Разделы 3–4 остаются проектом: требуется [поддержка формата Command и Query](registry-mcp/integration-events-api-compatibility.md). Для передачи нужен [единый опубликованный комплект](../../../../Loop/5-backlog/arch/AR-007.md#план) из production, не тестовый lock. Реализация и приёмка самого сервиса — на `dtf-test`.
 
 ## 1. ОК / Bounded Context
 
