@@ -3,6 +3,7 @@
   "project": "DigiTFactory",
   "tooling_lint": "advisory",
   "tooling_allowed_paths": [
-    "docs/*"
+    "docs/*",
+    "tools/*"
   ]
 }
